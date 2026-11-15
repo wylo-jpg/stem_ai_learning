@@ -1,0 +1,3110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>三國殺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+--bg:#efe7d8; --ink:#2b2118; --muted:#6f6152;
+--panel:#fbf7ee; --panel-line:#d8c9a8;
+--board:#274435; --board-deep:#1b3025; --felt-line:#3c5c49;
+--gold:#b98a2f; --gold-bright:#d9a83f;
+--red:#a52a21; --red-deep:#7e1d16;
+--card-face:#fdfaf2; --card-line:#cbbd9c;
+--seat:#fdf9ef; --seat-line:#d8c9a8;
+--wei:#31517d; --shu:#3d7040; --wu:#a03d2a; --qun:#6d5a8a;
+--shadow:0 10px 28px rgba(43,28,8,.18);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#14100c; --ink:#efe6d4; --muted:#b3a68d;
+--panel:#221b14; --panel-line:#453723;
+--board:#1d3327; --board-deep:#12211a; --felt-line:#33503f;
+--seat:#2a2115; --seat-line:#4c3b22;
+--card-face:#f7f1df; --card-line:#8a7648;
+--shadow:0 10px 28px rgba(0,0,0,.5);
+}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+font-family:"Noto Sans TC",system-ui,sans-serif;
+background:var(--bg); color:var(--ink);
+-webkit-tap-highlight-color:transparent;
+}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:"Noto Serif TC",serif}
+
+/* ---------- top bar ---------- */
+header.topbar{
+display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+padding:.55rem.9rem;border-bottom:2px solid var(--gold);
+background:var(--panel);
+}
+header.topbar h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.35rem;margin:0;letter-spacing:.35em}
+header.topbar.sub{color:var(--muted);font-size:.82rem}
+header.topbar.spacer{flex:1}
+.btn{
+border:1.5px solid var(--gold);background:transparent;color:var(--ink);
+border-radius:.45rem;padding:.35rem.9rem;font-size:.92rem;font-weight:700;
+}
+.btn:hover{background:var(--gold);color:#fff}
+.btn.primary{background:var(--red);border-color:var(--red-deep);color:#fff}
+.btn.primary:hover{background:var(--red-deep)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn:disabled:hover{background:transparent;color:var(--ink)}
+.btn.primary:disabled:hover{background:var(--red);color:#fff}
+
+main{max-width:1180px;margin:0 auto;padding:.8rem.8rem 2rem}
+
+/* ---------- general select ---------- */
+#selectScreen h2{font-family:"Noto Serif TC",serif;font-size:1.5rem;margin:.4rem 0.2rem}
+#selectScreen p.lead{color:var(--muted);margin:.1rem 0 1rem;line-height:1.65}
+.gen-filter{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 .9rem}
+.gen-filter .fbtn.active{background:var(--gold);color:#fff}
+.gen-filter input[type="search"]{flex:1;min-width:170px;padding:.45rem.7rem;border:1.5px solid var(--panel-line);border-radius:.45rem;background:var(--panel);color:var(--ink);font-size:.95rem;font-family:inherit}
+.gen-filter .fcount{color:var(--muted);font-size:.88rem}
+/* ---------- 模式選擇（身份模式／個人對戰） ---------- */
+.mode-picker{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 .8rem}
+.mode-card{flex:1 1 16rem;text-align:left;background:var(--panel);border:2px solid var(--panel-line);border-radius:.6rem;padding:.7rem .9rem;color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.25rem}
+.mode-card:hover{border-color:var(--gold)}
+.mode-card.active{border-color:var(--red);background:linear-gradient(170deg,var(--panel),rgba(165,42,33,.07))}
+.mode-card .mname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem;display:flex;align-items:center;gap:.5rem}
+.mode-card .mtag{font-size:.7rem;font-weight:700;color:#fff;background:var(--red);border-radius:.3rem;padding:.08rem .45rem;letter-spacing:.12em}
+.mode-card .mtag.idn{background:var(--gold);color:#3a2a05}
+.mode-card .mdesc{font-size:.85rem;line-height:1.55;color:var(--muted)}
+.gen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.7rem}
+.gen-none{color:var(--muted);padding:1.2rem 0}
+.gen-card{
+text-align:left;background:var(--panel);border:1.5px solid var(--panel-line);
+border-radius:.6rem;padding:.75rem.8rem;box-shadow:var(--shadow);
+display:flex;flex-direction:column;gap:.3rem;color:var(--ink);
+}
+.gen-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gen-card.gname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.25rem;display:flex;align-items:center;gap:.5rem}
+.kbadge{font-size:.72rem;font-weight:700;color:#fff;border-radius:.3rem;padding:.08rem.45rem;letter-spacing:.15em}
+.k-wei{background:var(--wei)}.k-shu{background:var(--shu)}.k-wu{background:var(--wu)}.k-qun{background:var(--qun)}
+.gen-card.hp{color:var(--red);font-size:.85rem;letter-spacing:.15em}
+.gen-card.skill{font-size:.86rem;line-height:1.55;color:var(--ink)}
+.gen-card.skill b{color:var(--red-deep)}
+@media (prefers-color-scheme: dark){.gen-card.skill b{color:var(--gold-bright)}}
+
+/* ---------- 對局：官方手遊式全屏佈局（深啡古風枱面＋中央大圓紋） ---------- */
+#gameScreen{display:none}
+body.in-game{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.in-game main{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:.3rem .35rem calc(.3rem + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+body.in-game #gameScreen{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+body.in-game footer.note{display:none}
+/* 頂欄：左 選項／暫停／托管／音樂／整理手牌 · 中 牌堆數＋輪次 · 右 牌堆／顯示身份 */
+.hud{display:none}
+body.in-game header.topbar{flex:0 0 auto;flex-wrap:nowrap;gap:.4rem;padding:.22rem .5rem;background:#241708;border-bottom:2px solid #8a6d2f}
+body.in-game header.topbar h1,body.in-game header.topbar .sub{display:none}
+body.in-game header.topbar .spacer{flex:1}
+body.in-game header.topbar .btn{min-height:1.7rem;padding:.12rem .55rem;font-size:.78rem}
+body.in-game .hud{display:flex;align-items:center;gap:.3rem}
+body.in-game .hudbtn{color:#f3e9d2;border-color:rgba(217,168,63,.6);background:rgba(0,0,0,.45);border-radius:.35rem;white-space:nowrap}
+body.in-game .hudbtn:hover{background:rgba(217,168,63,.35);color:#fff}
+body.in-game .hudbtn.on{background:var(--gold);border-color:var(--gold-bright);color:#23180a}
+body.in-game .hud-mid{font-family:"Noto Serif TC",serif;font-weight:700;font-size:.85rem;color:#ffd97a;white-space:nowrap;letter-spacing:.08em}
+body.in-game .hud-deck{font-size:.75rem;color:#f3e9d2;background:rgba(0,0,0,.45);border:1.5px solid rgba(217,168,63,.6);border-radius:.35rem;padding:.14rem .5rem;white-space:nowrap}
+body.in-game #rulesBtn,body.in-game #restartBtn{color:#f3e9d2;border-color:rgba(217,168,63,.6);background:rgba(0,0,0,.45)}
+body.in-game #rulesBtn:hover,body.in-game #restartBtn:hover{background:rgba(217,168,63,.35);color:#fff}
+/* 枱面本體 */
+.board{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.35rem;padding:.45rem .55rem .5rem;border-radius:.6rem;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#7d6240 0%,#5f4830 52%,#453218 100%);border:2px solid #8a6d2f;box-shadow:inset 0 0 80px rgba(0,0,0,.5)}
+.table-deco{position:absolute;left:50%;top:46%;width:74vmin;height:74vmin;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,rgba(43,29,12,.16) 0 2px,transparent 2px 30px),repeating-conic-gradient(from 0deg,rgba(43,29,12,.10) 0deg 6deg,transparent 6deg 18deg),radial-gradient(circle,rgba(255,238,196,.12) 0%,rgba(255,238,196,.03) 55%,transparent 72%);border:3px solid rgba(43,29,12,.28);box-shadow:0 0 0 14px rgba(43,29,12,.10),0 0 0 16px rgba(255,238,196,.06),inset 0 0 60px rgba(43,29,12,.35)}
+.table-deco::after{content:"";position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(43,29,12,.25);background:repeating-radial-gradient(circle,rgba(43,29,12,.10) 0 2px,transparent 2px 22px)}
+/* 對手：直立大頭卡一字排開喺枱頂 */
+.opp-row{position:relative;z-index:1;flex:0 0 29%;min-height:0;display:flex;justify-content:space-evenly;gap:.55rem}
+.seat{flex:0 1 12rem;min-width:0;display:flex;flex-direction:column;align-items:stretch;color:#2b2118;position:relative}
+.gcard{position:relative;flex:1 1 auto;min-height:0;border-radius:.45rem;overflow:hidden;background:linear-gradient(165deg,#e9dcbc,#cdb586);border:2px solid #8a6d2f;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,246,220,.35)}
+.seat.turn .gcard{border-color:#ffd97a;box-shadow:0 0 0 3px rgba(255,217,122,.55),0 6px 14px rgba(0,0,0,.45)}
+.seat.targetable .gcard{border-color:#e5483c;box-shadow:0 0 0 3px rgba(229,72,60,.55),0 6px 14px rgba(0,0,0,.45);cursor:pointer}
+.seat.dead .gcard{filter:grayscale(.9);opacity:.55}
+.gc-portrait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.gc-portrait.pk-wei{background:radial-gradient(circle at 50% 28%,#5d7ea6,#31517d 68%,#223c5e)}
+.gc-portrait.pk-shu{background:radial-gradient(circle at 50% 28%,#6da36e,#3d7040 68%,#2b522d)}
+.gc-portrait.pk-wu{background:radial-gradient(circle at 50% 28%,#c96a4e,#a03d2a 68%,#752a1c)}
+.gc-portrait.pk-qun{background:radial-gradient(circle at 50% 28%,#9a85b8,#6d5a8a 68%,#4e3f63)}
+.gc-char{font-family:"Noto Serif TC",serif;font-weight:900;font-size:3.1rem;color:rgba(253,246,224,.92);text-shadow:0 3px 8px rgba(0,0,0,.6);margin-left:1.2rem}
+.gc-strip{position:absolute;left:0;top:0;bottom:0;width:1.55rem;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.3rem 0;color:#fdf6e0;z-index:2;border-right:1.5px solid rgba(217,168,63,.8)}
+.gc-strip.pk-wei{background:linear-gradient(180deg,#3c5f8c,#2a4568)}
+.gc-strip.pk-shu{background:linear-gradient(180deg,#4c814e,#2f572f)}
+.gc-strip.pk-wu{background:linear-gradient(180deg,#b34c33,#7e2f1f)}
+.gc-strip.pk-qun{background:linear-gradient(180deg,#7d669c,#55456e)}
+.gc-fac{font-family:"Noto Serif TC",serif;font-weight:900;font-size:.95rem;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,217,122,.85);border-radius:50%;width:1.3rem;height:1.3rem;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.gc-vname{writing-mode:vertical-rl;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1rem;letter-spacing:.16em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.gc-idwrap{position:absolute;top:.26rem;right:.3rem;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}
+.idbadge{font-size:.68rem;font-weight:700;border-radius:.3rem;padding:.06rem .4rem;background:#8a7a5c;color:#fff;letter-spacing:.08em;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.idbadge.lord{background:var(--gold);color:#3a2a05}
+.idbadge.loyal{background:var(--shu)}
+.idbadge.rebel{background:var(--red)}
+.idbadge.traitor{background:#4a3b63}
+.idbadge.solo{background:#59503c;color:#ffe9ad}
+.idbadge.hidden{background:rgba(20,14,6,.55);color:#e9dfc8}
+.gc-beads{position:absolute;right:.3rem;top:2.2rem;display:flex;flex-direction:column;gap:.22rem;z-index:2}
+.bead{width:.72rem;height:.72rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8f79d,#58b13c 60%,#2f7a1e);border:1.5px solid rgba(255,246,220,.85);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bead.off{background:radial-gradient(circle at 35% 30%,#6f7a63,#3c4636);opacity:.55}
+.gc-hpnum{position:absolute;left:.12rem;bottom:.12rem;z-index:3;background:linear-gradient(180deg,#5d7a94,#38536e);color:#fff;font-weight:900;font-size:.92rem;border:1.5px solid rgba(255,246,220,.8);border-radius:.3rem;padding:.02rem .35rem;box-shadow:0 2px 5px rgba(0,0,0,.5);line-height:1.25}
+.gc-equip{position:absolute;left:1.55rem;right:0;bottom:0;z-index:2;background:rgba(30,20,8,.74);color:#f3e9d2;font-size:.66rem;padding:.16rem .4rem .16rem .5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid rgba(217,168,63,.5)}
+.gc-equip .eqitem{color:#ffd97a}
+.deadstamp{position:absolute;top:36%;left:56%;transform:translate(-50%,-50%) rotate(-14deg);z-index:4;border:3px solid #c0271b;color:#c0271b;background:rgba(255,250,240,.55);font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem;letter-spacing:.25em;padding:.05rem .45rem .05rem .7rem;border-radius:.3rem;pointer-events:none}
+.gc-under{display:flex;gap:.45rem;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:.22rem;color:#e9dfc8;font-size:.7rem;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.gc-under .skillname{color:#ffd97a;font-weight:700}
+.gc-under .lastact{flex-basis:100%;text-align:center;font-size:.64rem;color:#d8c9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-under .thinking{color:#ffd97a;font-weight:700}
+.seatno{text-align:center;color:rgba(233,223,200,.8);font-size:.7rem;letter-spacing:.35em;margin-top:.08rem;font-family:"Noto Serif TC",serif}
+.chainbadge{font-size:.66rem;font-weight:700;border-radius:.3rem;padding:.04rem .38rem;background:#5b4a8a;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.eqitem,.jzitem,.dgen{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+/* 枱面中央：戰況文字行＋打出嘅牌＋牌堆／棄牌堆 */
+.center-stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:.8rem;padding:0 .4rem}
+.stage-mid{flex:0 1 46rem;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+#battleText{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1rem;color:#ffd97a;text-align:center;text-shadow:0 2px 5px rgba(0,0,0,.7);min-height:1.3em;line-height:1.35}
+#logBox{width:100%;max-height:4.7em;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:.08rem;color:#efe6cf;font-size:.78rem;line-height:1.5;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.65);scrollbar-width:thin}
+#logBox>div{flex:0 0 auto;max-width:100%}
+#logBox>div:first-child{color:#ffd97a;font-weight:700}
+#playRow{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap;min-height:2.7rem;align-items:stretch}
+#playRow .mini{background:linear-gradient(170deg,#f3e9cf,#e0cfa3);color:#2b2118;border:1.5px solid #8a6d2f;border-radius:.35rem;padding:.15rem .45rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;min-width:2.6rem;box-shadow:0 3px 7px rgba(0,0,0,.4)}
+#playRow .mini b{font-family:"Noto Serif TC",serif;font-weight:900;font-size:.95rem}
+#playRow .mini i{font-style:normal;font-size:.62rem;color:#8a6d1f}
+#playRow .mini.red b{color:var(--red)}
+#playRow .mini.empty{background:rgba(0,0,0,.25);color:rgba(233,223,200,.6);border-style:dashed;box-shadow:none;font-size:.75rem}
+.pilebox{background:rgba(20,12,4,.55);border:1.5px solid rgba(217,168,63,.55);border-radius:.5rem;color:#e9dfc8;padding:.4rem .6rem;min-width:6.4rem;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.pilebox .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:.9rem}
+.pilebox .small{font-size:.72rem;opacity:.85}
+/* 枱底：左下自己大頭卡＋技能／結束回合掣 · 底部正中手牌 · 右下裝備欄 */
+.bottom-zone{position:relative;z-index:1;flex:0 0 34%;min-height:0;display:grid;grid-template-columns:auto 1fr 9rem;gap:.6rem;align-items:stretch}
+.self-card{display:flex;flex-direction:column;gap:.25rem;width:10.5rem;min-height:0}
+.self-card .gcard{flex:1 1 auto}
+.self-under{display:flex;gap:.35rem;align-items:center;justify-content:center;flex-wrap:wrap;color:#e9dfc8;font-size:.68rem;text-shadow:0 1px 3px rgba(0,0,0,.65);line-height:1.35}
+.self-under .skillname{color:#ffd97a;font-weight:700;white-space:nowrap}
+.self-under .skillshort{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1 1 6rem;text-align:left}
+.self-mid{display:flex;flex-direction:column;min-width:0;min-height:0;gap:.3rem}
+.phasebar{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;background:rgba(20,12,4,.45);border:1px solid rgba(217,168,63,.35);border-radius:.5rem;padding:.28rem .6rem;color:#efe6cf}
+.phasebar .who{font-weight:700;font-size:.85rem;color:#ffd97a;white-space:nowrap}
+.phasebar .hint{font-size:.8rem;line-height:1.35}
+.phasebar .actions{display:flex;gap:.45rem;margin-left:auto;align-items:center}
+.phasebar .btn{background:rgba(0,0,0,.5);color:#f3e9d2;border-color:rgba(217,168,63,.65);white-space:nowrap}
+.phasebar .btn:hover{background:rgba(217,168,63,.35);color:#fff}
+.phasebar .btn.primary{background:var(--red);border-color:#5d130d;color:#fff;font-size:.95rem;padding:.3rem 1.1rem}
+.phasebar .btn.primary:hover{background:var(--red-deep)}
+.hand{display:flex;flex-wrap:nowrap;gap:0;justify-content:center;align-items:flex-end;flex:1 1 auto;min-height:0;padding-top:.4rem}
+.hcard{width:5.5rem;height:7.8rem;flex:0 0 auto;margin-left:-1.5rem;border:2px solid #8a6d2f;border-radius:.45rem;background:linear-gradient(172deg,#f6ecd2 0%,#ecdfbb 55%,#dcc794 100%);color:#2b2118;padding:.35rem .4rem .95rem;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 5px 12px rgba(0,0,0,.4);transition:transform.12s,border-color.12s}
+.hcard:first-child{margin-left:0}
+.hcard:hover{transform:translateY(-5px);z-index:2}
+.hcard.sel{border-color:#c0271b;transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.5);z-index:3}
+.hcard .corner{position:absolute;top:.22rem;left:.35rem;font-size:.82rem;font-weight:700;line-height:1.1;text-align:left;color:#2b2118}
+.hcard.red,.hcard.red .corner{color:#a52a21}
+.hcard .cname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem;margin-top:1.45rem;line-height:1.25}
+.hcard .ctype{font-size:.68rem;color:#8a6d1f;margin-top:.15rem}
+.hcard .conv{font-size:.66rem;color:#31517d;font-weight:700;margin-top:auto}
+.hcard .ceff{font-size:.6rem;color:#6f6152;line-height:1.35;margin-top:.2rem}
+.hcard .fullhint{position:absolute;bottom:.2rem;right:.35rem;font-size:.6rem;font-weight:700;color:#8a6d1f;text-decoration:underline;text-underline-offset:2px}
+.hand-empty{color:#e9dfc8;font-size:.9rem;padding:.6rem 0;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.equip-col{display:flex;flex-direction:column;gap:.3rem;background:rgba(20,12,4,.5);border:1.5px solid rgba(217,168,63,.45);border-radius:.5rem;padding:.4rem .45rem;color:#efe6cf;overflow:hidden}
+.eq-title{font-family:"Noto Serif TC",serif;font-weight:900;font-size:.8rem;color:#ffd97a;letter-spacing:.25em;text-align:center}
+.eq-row{display:flex;gap:.4rem;align-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(217,168,63,.3);border-radius:.35rem;padding:.22rem .4rem;font-size:.72rem;min-height:1.7rem}
+.eq-ic{flex:0 0 auto;min-width:1.15rem;height:1.15rem;padding:0 .1rem;display:flex;align-items:center;justify-content:center;background:rgba(165,42,33,.85);color:#fff;border-radius:.25rem;font-size:.66rem;font-weight:700}
+.eq-row .eqitem{color:#ffd97a}
+.eq-row .eq-empty{color:rgba(233,223,200,.45)}
+.eq-judge{font-size:.68rem;color:#ffca7a;line-height:1.45}
+.eq-judge .jzitem{color:#ffca7a}
+/* 提問列：浮喺枱面中央上方 */
+#promptBar{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:37%;width:min(92%,34rem);z-index:8;background:#fdf3d8;border:2px solid var(--gold);border-radius:.6rem;padding:.6rem .8rem;color:#3a2c10;box-shadow:var(--shadow);max-height:56%;overflow-y:auto}
+@media (prefers-color-scheme: dark){#promptBar{background:#3a2f16;color:#ffe9ad}}
+#promptBar .q{font-weight:700;margin-bottom:.45rem;line-height:1.5}
+#promptBar .opts{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ---------- overlay / end ---------- */
+#endOverlay{
+display:none;position:fixed;inset:0;background:rgba(10,6,2,.72);
+align-items:center;justify-content:center;z-index:50;padding:1rem;
+}
+#endOverlay.box{
+background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:1rem;
+padding:1.6rem 1.8rem;max-width:30rem;width:100%;text-align:center;box-shadow:var(--shadow);
+}
+#endOverlay h2{font-family:"Noto Serif TC",serif;font-size:2rem;margin:.2rem 0}
+#endOverlay table{margin:1rem auto;border-collapse:collapse;font-size:.92rem}
+#endOverlay td,#endOverlay th{padding:.3rem.7rem;border-bottom:1px solid var(--panel-line);text-align:left}
+
+/* ---------- rules ---------- */
+#rulesPanel,#rulesPanelSelect{display:none;margin-top:.8rem;background:var(--panel);border:1.5px solid var(--panel-line);border-radius:.6rem;padding:1rem 1.2rem;line-height:1.75;font-size:.94rem}
+#rulesPanel h3,#rulesPanelSelect h3{font-family:"Noto Serif TC",serif;margin:.8rem 0.3rem}
+#rulesPanel h3:first-child,#rulesPanelSelect h3:first-child{margin-top:0}
+#rulesPanel ul,#rulesPanelSelect ul{margin:.2rem 0.6rem;padding-left:1.3rem}
+/* Rules as a modal overlay: always appears in the viewport, whether the
+   player is on the (very tall) general-select screen or in a game. The old
+   inline panels sat below all 287 general cards, so opening them looked
+   like nothing had happened. */
+#rulesOverlay{display:none;position:fixed;inset:0;background:rgba(10,6,2,.72);align-items:flex-start;justify-content:center;z-index:60;padding:1rem;overflow-y:auto}
+#rulesBox{background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:1rem;padding:1.2rem 1.4rem;max-width:44rem;width:100%;box-shadow:var(--shadow);line-height:1.75;font-size:.94rem}
+#rulesHead{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+#rulesTitle{font-family:"Noto Serif TC",serif;font-size:1.5rem;margin:0}
+#rulesContent h3{font-family:"Noto Serif TC",serif;margin:.9rem 0 .3rem}
+#rulesContent h3:first-child{margin-top:0}
+#rulesContent ul{margin:.2rem 0 .6rem;padding-left:1.3rem}
+#rulesFoot{margin-top:1rem;text-align:right}
+footer.note{color:var(--muted);font-size:.8rem;margin-top:1rem;line-height:1.6}
+
+/* ---------- 卡面短版 + 全文彈窗 ---------- */
+/* 卡面只顯示精簡短版：武將技能最多三行、手牌效果最多四行，溢出以省略號收尾，全文入彈窗睇。 */
+.gen-card .skill{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gen-card .ghint{font-size:.74rem;color:var(--muted)}
+.hcard{padding-bottom:.95rem}
+.hcard .ceff{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hcard .fullhint{position:absolute;bottom:.22rem;right:1.7rem;z-index:10;font-size:.62rem;font-weight:700;color:#7a5c14;background:#fdf6dd;border:1.5px solid #8a6d2f;border-radius:999px;padding:.1rem .4rem;line-height:1.3;text-decoration:none;box-shadow:0 2px 5px rgba(0,0,0,.35);white-space:nowrap;pointer-events:auto}
+.hcard .fullhint:hover,.hcard .fullhint:focus-visible{background:#d9a83f;color:#23180a}
+.hcard .conv{margin-bottom:.45rem}
+.fullbtn{border:none;background:none;color:var(--red-deep);font-weight:700;font-size:.8rem;text-decoration:underline;text-underline-offset:2px;padding:0 .2rem;min-height:0;cursor:pointer}
+@media (prefers-color-scheme: dark){.fullbtn{color:var(--gold-bright)}}
+.seat .dgen,.seat .eqitem,.seat .jzitem,.myhead .eqitem{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+#cardOverlay{display:none;position:fixed;inset:0;background:rgba(10,6,2,.72);align-items:flex-start;justify-content:center;z-index:70;padding:1rem;overflow-y:auto}
+#cardBox{background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:1rem;padding:1.2rem 1.4rem;max-width:34rem;width:100%;box-shadow:var(--shadow)}
+#cardHead{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+#cardTitle{font-family:"Noto Serif TC",serif;font-size:1.6rem;margin:0}
+#cardMeta{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.45rem 0 .2rem;color:var(--muted);font-size:.9rem}
+#cardBody{max-height:60vh;overflow-y:auto;line-height:1.8;font-size:1rem;padding-right:.2rem}
+#cardBody .skilline{font-weight:900;color:var(--red-deep);font-size:1.05rem;margin-bottom:.2rem}
+@media (prefers-color-scheme: dark){#cardBody .skilline{color:var(--gold-bright)}}
+#cardFoot{margin-top:1rem;display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+
+/* ---------- 選項／暫停彈窗 ---------- */
+#optOverlay,#pauseOverlay{display:none;position:fixed;inset:0;background:rgba(10,6,2,.72);align-items:center;justify-content:center;z-index:80;padding:1rem}
+#optOverlay .optbox,#pauseOverlay .optbox{background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:1rem;padding:1.2rem 1.4rem;max-width:20rem;width:100%;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.6rem}
+#optOverlay h2,#pauseOverlay h2{font-family:"Noto Serif TC",serif;margin:.1rem 0.3rem}
+/* ---------- 直向手機：同一套官方佈局，尺寸收細，一屏睇晒 ---------- */
+@media (max-width:760px){
+body.in-game header.topbar{flex-wrap:wrap;row-gap:.15rem;padding:.18rem .35rem}
+body.in-game .hudbtn{min-height:1.5rem;padding:.06rem .4rem;font-size:.68rem}
+body.in-game .hud-mid{font-size:.74rem}
+body.in-game .hud-deck{font-size:.66rem;padding:.1rem .4rem}
+body.in-game header.topbar .btn{min-height:1.5rem;padding:.06rem .4rem;font-size:.68rem}
+.board{padding:.35rem .35rem .4rem;gap:.25rem}
+.opp-row{flex:0 0 23%;gap:.3rem}
+.seat{flex:1 1 0}
+.gc-char{font-size:1.6rem;margin-left:.7rem}
+.gc-strip{width:1.12rem;gap:.18rem;padding:.2rem 0}
+.gc-fac{width:1rem;height:1rem;font-size:.72rem}
+.gc-vname{font-size:.78rem}
+.gc-beads{top:1.9rem;right:.18rem;gap:.15rem}
+.bead{width:.55rem;height:.55rem}
+.gc-hpnum{font-size:.74rem;padding:0 .25rem}
+.gc-equip{left:1.12rem;font-size:.54rem;padding:.1rem .3rem}
+.gc-under{font-size:.56rem;gap:.25rem;margin-top:.14rem}
+.gc-under .lastact{display:none}
+.seatno{font-size:.55rem;margin-top:.02rem}
+.idbadge{font-size:.56rem;padding:.03rem .3rem}
+.deadstamp{font-size:.8rem;border-width:2px}
+.center-stage{gap:.35rem;padding:0 .1rem}
+.pilebox{min-width:0;padding:.22rem .35rem}
+.pilebox .big{font-size:.72rem}
+.pilebox .small{font-size:.6rem}
+#battleText{font-size:.82rem}
+#logBox{font-size:.66rem;max-height:3.7em}
+#playRow{min-height:2.1rem;gap:.22rem}
+#playRow .mini{min-width:2rem;padding:.1rem .3rem}
+#playRow .mini b{font-size:.78rem}
+.bottom-zone{flex:0 0 41%;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr) auto;gap:.35rem}
+.self-card{width:6.4rem}
+.self-under{font-size:.58rem;gap:.2rem}
+.equip-col{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.25rem .35rem;gap:.25rem}
+.eq-title{display:none}
+.eq-row{flex:1 1 6.5rem;min-height:1.45rem;font-size:.64rem;padding:.14rem .3rem}
+.eq-judge{flex:1 1 100%}
+.phasebar{padding:.2rem .4rem;gap:.35rem}
+.phasebar .who{font-size:.72rem}
+.phasebar .hint{font-size:.66rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.phasebar .btn{min-height:1.8rem;padding:.12rem .5rem;font-size:.76rem}
+.phasebar .btn.primary{font-size:.82rem;padding:.18rem .7rem}
+.hand{padding-top:.25rem}
+.hcard{width:3.35rem;height:4.9rem;margin-left:-1.05rem;padding:.22rem .26rem .7rem;border-width:1.5px}
+.hcard .corner{font-size:.6rem;top:.12rem;left:.22rem}
+.hcard .cname{font-size:.84rem;margin-top:.95rem}
+.hcard .ctype{font-size:.52rem}
+.hcard .ceff{font-size:.5rem;-webkit-line-clamp:2}
+.hcard .conv{font-size:.5rem;margin-bottom:.25rem}
+.hcard .fullhint{font-size:.5rem;bottom:.12rem;right:1.2rem;padding:.07rem .32rem}
+#promptBar{bottom:44%;width:94%}
+}
+/* ---------- 橫向矮屏（手機打橫）：進一步壓縮，確保一屏 ---------- */
+@media (orientation:landscape) and (max-height:520px){
+.opp-row{flex:0 0 27%}
+.gc-char{font-size:1.9rem}
+.gc-vname{font-size:.85rem}
+.gc-strip{width:1.3rem}
+.gc-equip{left:1.3rem;font-size:.58rem}
+.gc-under{font-size:.6rem;margin-top:.12rem}
+.gc-under .lastact{display:none}
+.seatno{font-size:.58rem;margin-top:0}
+.bottom-zone{flex:0 0 36%}
+.self-card{width:7.2rem}
+.hcard{width:4.3rem;height:6rem;margin-left:-1.6rem;padding:.26rem .3rem .8rem}
+.hcard .cname{font-size:.95rem;margin-top:1.05rem}
+.hcard .ceff{-webkit-line-clamp:2}
+.hcard .fullhint{right:1.8rem}
+#logBox{max-height:3.6em;font-size:.7rem}
+#battleText{font-size:.88rem}
+#playRow{min-height:2.2rem}
+.phasebar{padding:.18rem .5rem}
+}
+@media (prefers-reduced-motion: reduce){.hcard{transition:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<h1>三國殺</h1>
+<span class="sub" id="headSub">標準版 · 身份局 · 五人場</span>
+<div class="hud hud-left" role="group" aria-label="對局工具">
+<button class="btn hudbtn" id="optBtn" type="button">選項</button>
+<button class="btn hudbtn" id="pauseBtn" type="button">暫停</button>
+<button class="btn hudbtn" id="trusteeBtn" type="button" aria-pressed="false">托管</button>
+<button class="btn hudbtn" id="musicBtn" type="button" aria-pressed="false" aria-label="音樂開關">♪</button>
+<button class="btn hudbtn" id="sortBtn" type="button">整理手牌</button>
+</div>
+<span class="spacer"></span>
+<div class="hud hud-mid" id="hudMid">牌堆 — · 第 1 輪</div>
+<span class="spacer s2"></span>
+<button class="btn" id="rulesBtn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="rulesOverlay">規則說明</button>
+<button class="btn" id="restartBtn" type="button" style="display:none">重新開局</button>
+<div class="hud hud-right">
+<span class="hud-deck" id="hudDeck">牌堆 —</span>
+<button class="btn hudbtn" id="showIdBtn" type="button" aria-pressed="false">顯示身份</button>
+</div>
+</header>
+<main>
+<!-- ======== 選將畫面 ======== -->
+<section id="selectScreen">
+<h2 class="serif">點將</h2>
+<div class="mode-picker" role="group" aria-label="遊戲模式選擇">
+<button type="button" class="mode-card active" data-mode="identity" aria-pressed="true"><span class="mname">身份模式<span class="mtag idn">經典</span></span><span class="mdesc">五人身份制：主公、忠臣、反賊 ×2、內奸。身份隨機分配，只有主公公開，按陣營分勝負。</span></button>
+<button type="button" class="mode-card" data-mode="solo" aria-pressed="false"><span class="mname">個人對戰<span class="mtag">新模式</span></span><span class="mdesc">純粹個人比賽：沒有身份、沒有隊友，五人各自為戰，最後生存的一人獨贏。</span></button>
+</div>
+<p class="lead" id="modeLead">五人身份局：主公、忠臣、反賊 ×2、內奸各就其位。選一位武將出戰，其餘四位由電腦操控的對手隨機領將。身份隨機分配，只有主公公開身份，你的身份只有你自己知道。武將共 287 位，每位都有獨特個人技，實際效果以武將卡上的說明為準；可用下方勢力篩選或搜尋找人。卡面只顯示精簡短版，撳任何一張武將卡會彈出窗口睇技能全文，再決定是否出戰。</p>
+<div class="gen-filter" role="group" aria-label="勢力篩選">
+<button type="button" class="btn fbtn" data-k="all">全部</button>
+<button type="button" class="btn fbtn" data-k="wei">魏</button>
+<button type="button" class="btn fbtn" data-k="shu">蜀</button>
+<button type="button" class="btn fbtn" data-k="wu">吳</button>
+<button type="button" class="btn fbtn" data-k="qun">群雄</button>
+<input type="search" id="genSearch" placeholder="搜尋武將名或技能名…" aria-label="搜尋武將名或技能名" />
+<span class="fcount" id="genCount"></span>
+</div>
+<div class="gen-grid" id="genGrid"></div>
+<div id="rulesPanelSelect"></div>
+</section>
+
+<!-- ======== 對局畫面 ======== -->
+<section id="gameScreen">
+<div class="board">
+<div class="table-deco" aria-hidden="true"></div>
+<div class="opp-row" id="seats"></div>
+<div class="center-stage">
+<div class="pilebox"><div class="big">牌堆</div><div class="small" id="deckCount">—</div></div>
+<div class="stage-mid">
+<div id="battleText" aria-live="polite"></div>
+<div id="logBox" aria-live="polite" aria-label="戰況"></div>
+<div id="playRow" aria-label="最近打出的牌"></div>
+</div>
+<div class="pilebox"><div class="big">棄牌堆</div><div class="small" id="discardTop">—</div></div>
+</div>
+<div class="bottom-zone">
+<div class="self-card" id="myHead"></div>
+<div class="self-mid">
+<div class="phasebar">
+<span class="who" id="phaseWho">—</span>
+<span class="hint" id="phaseHint">—</span>
+<span class="actions">
+<button class="btn" id="skillBtn" type="button" style="display:none">發動技能</button>
+<button class="btn" id="cancelBtn" type="button" style="display:none">取消</button>
+<button class="btn primary" id="endBtn" type="button" style="display:none">結束回合</button>
+</span>
+</div>
+<div class="hand" id="myHand"></div>
+</div>
+<div class="equip-col" id="myEquip" aria-label="你的裝備欄"></div>
+</div>
+<div id="promptBar"><div class="q" id="promptQ"></div><div class="opts" id="promptOpts"></div></div>
+</div>
+<footer class="note" id="gameNote">牌堆共 202 張，含基本牌、錦囊牌、延時錦囊、裝備牌（武器、防具、進攻／防禦坐騎）與 71 件道具牌（藥物、醫書兵書、印信法器、名兵利器），每件道具效果各不相同，抽到即可在出牌階段使用（金瘡藥、麻沸散更可在瀕死時作救援牌）。流程依標準身份局規則：判定 → 摸牌 → 出牌 → 棄牌（棄至體力值）。判定以翻開牌堆頂一張牌進行。距離按座位計算，相鄰為 1，再計坐騎與武器攻擊範圍。</footer>
+</section>
+</main>
+
+<div id="rulesOverlay"><div id="rulesBox" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div id="rulesHead"><h2 id="rulesTitle">規則說明</h2><button class="btn" id="rulesCloseBtn" type="button">關閉</button></div><div id="rulesContent"></div><div id="rulesFoot"><button class="btn primary" id="rulesCloseBtn2" type="button">知道了</button></div></div></div>
+
+<div id="cardOverlay"><div id="cardBox" role="dialog" aria-modal="true" aria-labelledby="cardTitle"><div id="cardHead"><h2 id="cardTitle">卡牌詳情</h2><button class="btn" id="cardCloseBtn" type="button">關閉</button></div><div id="cardMeta"></div><div id="cardBody"></div><div id="cardFoot"><button class="btn primary" id="cardPickBtn" type="button" style="display:none">以此武將出戰</button><button class="btn" id="cardCloseBtn2" type="button">知道了</button></div></div></div>
+
+<div id="optOverlay"><div class="optbox" role="dialog" aria-modal="true" aria-label="選項"><h2>選項</h2><button class="btn" id="optRulesBtn" type="button">規則說明</button><button class="btn" id="optRestartBtn" type="button">重新開局</button><button class="btn primary" id="optCloseBtn" type="button">返回對局</button></div></div>
+
+<div id="pauseOverlay"><div class="optbox" role="dialog" aria-modal="true" aria-label="暫停"><h2>已暫停</h2><p style="margin:0">對局已暫停，按「繼續」返回。</p><button class="btn primary" id="resumeBtn" type="button">繼續</button></div></div>
+
+<div id="endOverlay"><div class="box" id="endBox"></div></div>
+
+<script>
+"use strict";
+/* ================= 武將資料 ================= */
+var GENERALS = [
+{id:"liubei", name:"劉備", kingdom:"shu", kname:"蜀", hp:4, skill:"仁德", skillDesc:"（本作簡化）出牌階段限一次：將一張手牌交給另一名角色，然後摸一張牌。"},
+{id:"guanyu", name:"關羽", kingdom:"shu", kname:"蜀", hp:4, skill:"武聖", skillDesc:"你可以將一張紅色牌當【殺】使用或打出。"},
+{id:"zhangfei",name:"張飛", kingdom:"shu", kname:"蜀", hp:4, skill:"咆哮", skillDesc:"出牌階段使用【殺】的次數不限。"},
+{id:"zhaoyun", name:"趙雲", kingdom:"shu", kname:"蜀", hp:4, skill:"龍膽", skillDesc:"你可以將【殺】當【閃】、【閃】當【殺】使用或打出。"},
+{id:"zhugeliang",name:"諸葛亮",kingdom:"shu",kname:"蜀",hp:3, skill:"空城", skillDesc:"若你沒有手牌，你不能成為【殺】或【決鬥】的目標。"},
+{id:"machao", name:"馬超", kingdom:"shu", kname:"蜀", hp:4, skill:"馬術", skillDesc:"鎖定技：你計算與其他角色的距離時，始終 −1。"},
+{id:"caocao", name:"曹操", kingdom:"wei", kname:"魏", hp:4, skill:"奸雄", skillDesc:"當你受到牌造成的傷害後，你可以獲得造成此傷害的牌。"},
+{id:"simayi", name:"司馬懿",kingdom:"wei", kname:"魏", hp:3, skill:"反饋", skillDesc:"當你受到傷害後，你可以獲得傷害來源的一張手牌。"},
+{id:"xiahoudun",name:"夏侯惇",kingdom:"wei", kname:"魏", hp:4, skill:"剛烈", skillDesc:"當你受到傷害後，翻開牌堆頂一張牌作判定：若為紅色，傷害來源受到 1 點傷害；否則傷害來源可選擇棄置兩張手牌，或受到 1 點傷害。"},
+{id:"guojia", name:"郭嘉", kingdom:"wei", kname:"魏", hp:3, skill:"遺計", skillDesc:"當你受到 1 點傷害後，你摸兩張牌。"},
+{id:"zhenji", name:"甄姬", kingdom:"wei", kname:"魏", hp:3, skill:"傾國", skillDesc:"你可以將一張黑色手牌當【閃】打出。"},
+{id:"sunquan", name:"孫權", kingdom:"wu", kname:"吳", hp:4, skill:"制衡", skillDesc:"出牌階段限一次：棄置任意張手牌，然後摸取等量的牌。"},
+{id:"zhouyu", name:"周瑜", kingdom:"wu", kname:"吳", hp:3, skill:"反間", skillDesc:"英姿：摸牌階段多摸一張牌。反間：（本作簡化）出牌階段限一次：指定一名角色猜一花色，翻開牌堆頂一張牌；花色不同，目標受到 1 點傷害並獲得該牌；相同，目標獲得該牌。"},
+{id:"lvbu", name:"呂布", kingdom:"qun", kname:"群", hp:4, skill:"無雙", skillDesc:"鎖定技：你使用的【殺】需兩張【閃】才能抵消；你【決鬥】時，對方每次需打出兩張【殺】。"},
+{id:"diaochan",name:"貂蟬", kingdom:"qun", kname:"群", hp:3, skill:"閉月", skillDesc:"回合結束時，你摸一張牌。"},
+{id:"huatuo", name:"華佗", kingdom:"qun", kname:"群", hp:3, skill:"青囊", skillDesc:"出牌階段限一次：棄置一張手牌，令一名角色回復 1 點體力。"}
+];
+/* ---- 擴充武將（spec 為技能代碼，引擎於下方 parseSpec 解析；每人技能名稱與效果均不重複） ---- */
+GENERALS.push(
+{id:"w01",name:"荀彧",kingdom:"wei",kname:"魏",hp:4,skill:"王佐之才",skillDesc:"摸牌階段多摸一張牌。荀彧為曹操規劃大局，深謀遠慮。",spec:"db1"},
+{id:"w02",name:"荀攸",kingdom:"wei",kname:"魏",hp:3,skill:"謀主奇策",skillDesc:"回合開始時摸一張牌。荀攸奇策百出，曹操稱其為謀主。",spec:"st1"},
+{id:"w03",name:"賈詡",kingdom:"wei",kname:"魏",hp:3,skill:"毒士自保",skillDesc:"當你受到傷害後，隨機棄置傷害來源一張手牌。賈詡算計人心，明哲保身。",spec:"hdsc1"},
+{id:"w04",name:"程昱",kingdom:"wei",kname:"魏",hp:3,skill:"剛戾守城",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1。程昱剛戾多謀，守鄄城而名揚。",spec:"sblow"},
+{id:"w05",name:"劉曄",kingdom:"wei",kname:"魏",hp:3,skill:"佐世洞察",skillDesc:"回合結束時摸一張牌。劉曄洞察人心，佐世之才。",spec:"ed1"},
+{id:"w06",name:"陳群",kingdom:"wei",kname:"魏",hp:3,skill:"九品中正",skillDesc:"你的手牌上限 +1。陳群創九品中正制，奠定選官之法。",spec:"hl1"},
+{id:"w07",name:"鍾繇",kingdom:"wei",kname:"魏",hp:3,skill:"鎮守關中",skillDesc:"回合結束時，若你沒有手牌，摸一張牌。鍾繇鎮守關中，書法冠絕當世。",spec:"ednh1"},
+{id:"w08",name:"華歆",kingdom:"wei",kname:"魏",hp:3,skill:"名士清望",skillDesc:"你的手牌上限 +2。華歆清望著稱，位列三公。",spec:"hl2"},
+{id:"w09",name:"王朗",kingdom:"wei",kname:"魏",hp:3,skill:"經學宗師",skillDesc:"摸牌階段多摸一張牌，且回合開始時摸一張牌。王朗經學大家，位至司徒。",spec:"db1+st1"},
+{id:"w10",name:"董昭",kingdom:"wei",kname:"魏",hp:3,skill:"勸進籌劃",skillDesc:"回合結束時摸一張牌，且你的手牌上限 +1。董昭勸進魏公，籌劃遷都許昌。",spec:"ed1+hl1"},
+{id:"w11",name:"蔣濟",kingdom:"wei",kname:"魏",hp:3,skill:"四朝元老",skillDesc:"當你受到傷害後，摸一張牌。蔣濟歷仕四朝，諫言每中要害。",spec:"hd1"},
+{id:"w12",name:"劉劭",kingdom:"wei",kname:"魏",hp:3,skill:"人物志",skillDesc:"你計算與其他角色的距離 −1。劉劭著《人物志》，品評人才入木三分。",spec:"do1"},
+{id:"w13",name:"杜畿",kingdom:"wei",kname:"魏",hp:3,skill:"河東治績",skillDesc:"起始手牌 +1。杜畿治河東為天下之最，能臣之名遠播。",spec:"sh1"},
+{id:"w14",name:"裴潛",kingdom:"wei",kname:"魏",hp:3,skill:"清廉治代",skillDesc:"其他角色計算與你的距離 +1。裴潛清廉守正，治理代郡有方。",spec:"dd1"},
+{id:"w15",name:"衛覬",kingdom:"wei",kname:"魏",hp:3,skill:"律法定制",skillDesc:"回合開始時摸一張牌，且你的手牌上限 +1。衛覬精通律法制度，議定國政。",spec:"st1+hl1"},
+{id:"w16",name:"何晏",kingdom:"wei",kname:"魏",hp:3,skill:"玄學清談",skillDesc:"摸牌階段多摸兩張牌。何晏倡玄學清談，著《論語集解》。",spec:"db2"},
+{id:"w17",name:"鄧颺",kingdom:"wei",kname:"魏",hp:3,skill:"浮華結黨",skillDesc:"回合結束時摸一張牌，且回合開始時摸一張牌。鄧颺為曹爽心腹，浮華結黨。",spec:"ed1+st1"},
+{id:"w18",name:"桓範",kingdom:"wei",kname:"魏",hp:3,skill:"智囊畫策",skillDesc:"當你受到傷害後，摸兩張牌。桓範為曹爽智囊，臨危畫策惜未被用。",spec:"hd2"},
+{id:"w19",name:"張遼",kingdom:"wei",kname:"魏",hp:4,skill:"威震逍遙津",skillDesc:"每回合可額外使用一張【殺】。張遼八百破十萬，威震逍遙津。",spec:"xs1"},
+{id:"w20",name:"樂進",kingdom:"wei",kname:"魏",hp:4,skill:"驍果先登",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1。樂進每戰先登，驍果無雙。",spec:"sbfull"},
+{id:"w21",name:"于禁",kingdom:"wei",kname:"魏",hp:4,skill:"毅重治軍",skillDesc:"其他角色計算與你的距離 +1，且你的手牌上限 +1。于禁毅重治軍，假節鉞以整軍紀。",spec:"dd1+hl1"},
+{id:"w22",name:"張郃",kingdom:"wei",kname:"魏",hp:4,skill:"巧變善戰",skillDesc:"你的攻擊範圍 +1。張郃巧變善戰，街亭一戰成名。",spec:"rg1"},
+{id:"w23",name:"徐晃",kingdom:"wei",kname:"魏",hp:4,skill:"治軍嚴整",skillDesc:"你計算與其他角色的距離 −1，且每回合可額外使用一張【殺】。徐晃治軍嚴整，有周亞夫之風。",spec:"do1+xs1"},
+{id:"w24",name:"夏侯淵",kingdom:"wei",kname:"魏",hp:4,skill:"虎步關右",skillDesc:"你的攻擊範圍 +2。夏侯淵虎步關右，三日五百、六日一千。",spec:"rg2"},
+{id:"w25",name:"曹仁",kingdom:"wei",kname:"魏",hp:4,skill:"天人守城",skillDesc:"當你受到傷害後，摸一張牌，且其他角色計算與你的距離 +1。曹仁善守，江陵死守稱天人。",spec:"hd1+dd1"},
+{id:"w26",name:"曹洪",kingdom:"wei",kname:"魏",hp:4,skill:"捨命獻馬",skillDesc:"當你擊殺一名角色後，回復 1 點體力。曹洪捨命獻馬救曹操於滎陽。",spec:"kh1"},
+{id:"w27",name:"曹純",kingdom:"wei",kname:"魏",hp:4,skill:"虎豹騎",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1。曹純統領虎豹騎，長坂追劉備。",spec:"sbfar"},
+{id:"w28",name:"夏侯尚",kingdom:"wei",kname:"魏",hp:4,skill:"征南統兵",skillDesc:"回合開始時摸一張牌，且你的攻擊範圍 +1。夏侯尚任征南大將軍，統荊州軍事。",spec:"st1+rg1"},
+{id:"w29",name:"曹休",kingdom:"wei",kname:"魏",hp:4,skill:"千里駒",skillDesc:"起始手牌 +1，且你計算與其他角色的距離 −1。曹休被曹操譽為千里駒。",spec:"sh1+do1"},
+{id:"w30",name:"曹真",kingdom:"wei",kname:"魏",hp:4,skill:"大司馬抗蜀",skillDesc:"摸牌階段多摸一張牌，且其他角色計算與你的距離 +1。曹真任大司馬，屢拒諸葛亮北伐。",spec:"db1+dd1"},
+{id:"w31",name:"典韋",kingdom:"wei",kname:"魏",hp:4,skill:"古之惡來",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且每回合可額外使用一張【殺】。典韋宛城死戰護主，古之惡來。",spec:"sblow+xs1"},
+{id:"w32",name:"許褚",kingdom:"wei",kname:"魏",hp:4,skill:"虎癡裸衣",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1。許褚裸衣鬥馬超，虎癡之名震敵膽。",spec:"sbnh"},
+{id:"w33",name:"龐德",kingdom:"wei",kname:"魏",hp:4,skill:"抬棺決戰",skillDesc:"當你擊殺一名角色後，摸三張牌。龐德抬棺決戰關羽，寧死不降。",spec:"kd3"},
+{id:"w34",name:"李典",kingdom:"wei",kname:"魏",hp:4,skill:"儒雅不記仇",skillDesc:"回合結束時摸一張牌，且當你受到傷害後摸一張牌。李典儒雅好學，合肥之戰不記私仇。",spec:"ed1+hd1"},
+{id:"w35",name:"文聘",kingdom:"wei",kname:"魏",hp:4,skill:"鎮守江夏",skillDesc:"其他角色計算與你的距離 +1，且當你受到傷害後隨機棄置來源一張手牌。文聘鎮守江夏數十年，石陽退孫權。",spec:"dd1+hdsc1"},
+{id:"w36",name:"臧霸",kingdom:"wei",kname:"魏",hp:4,skill:"泰山豪傑",skillDesc:"每回合可額外使用一張【殺】，且你的攻擊範圍 +1。臧霸為泰山諸將之首，威震青徐。",spec:"xs1+rg1"},
+{id:"w37",name:"郭淮",kingdom:"wei",kname:"魏",hp:4,skill:"抗蜀名將",skillDesc:"摸牌階段多摸一張牌，且當你受到傷害後摸一張牌。郭淮長年抗蜀，料敵如神。",spec:"db1+hd1"},
+{id:"w38",name:"鄧艾",kingdom:"wei",kname:"魏",hp:4,skill:"偷渡陰平",skillDesc:"你計算與其他角色的距離 −1，且你的【殺】對距離 2 或以上的目標傷害 +1。鄧艾偷渡陰平，裹氈下山滅蜀。",spec:"do1+sbfar"},
+{id:"w39",name:"鍾會",kingdom:"wei",kname:"魏",hp:4,skill:"鎮西野心",skillDesc:"摸牌階段多摸兩張牌，且每回合可額外使用一張【殺】。鍾會才高志大，與鄧艾同滅蜀漢。",spec:"db2+xs1"},
+{id:"w40",name:"王雙",kingdom:"wei",kname:"魏",hp:4,skill:"流星錘",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且你的攻擊範圍 +1。王雙善使流星錘，追擊諸葛亮。",spec:"sbfull+rg1"},
+{id:"w41",name:"郝昭",kingdom:"wei",kname:"魏",hp:4,skill:"陳倉死守",skillDesc:"當你受到傷害後，摸兩張牌，且其他角色計算與你的距離 +1。郝昭死守陳倉二十餘日，退諸葛亮大軍。",spec:"hd2+dd1"},
+{id:"w42",name:"滿寵",kingdom:"wei",kname:"魏",hp:4,skill:"合肥新城",skillDesc:"你的手牌上限 +1，且當你受到傷害後摸一張牌。滿寵善守，築合肥新城以拒吳。",spec:"hl1+hd1"},
+{id:"w43",name:"牽招",kingdom:"wei",kname:"魏",hp:4,skill:"鎮北安邊",skillDesc:"回合開始時摸一張牌，且你計算與其他角色的距離 −1。牽招鎮守北疆，鮮卑烏桓皆服。",spec:"st1+do1"},
+{id:"w44",name:"田豫",kingdom:"wei",kname:"魏",hp:4,skill:"威震烏桓",skillDesc:"回合結束時摸一張牌，且你的攻擊範圍 +1。田豫鎮守北疆，威震烏桓鮮卑。",spec:"ed1+rg1"},
+{id:"w45",name:"毌丘儉",kingdom:"wei",kname:"魏",hp:4,skill:"征遼東",skillDesc:"當你擊殺一名角色後，摸兩張牌，且每回合可額外使用一張【殺】。毌丘儉征高句麗，刻石紀功。",spec:"kd2+xs1"},
+{id:"w46",name:"諸葛誕",kingdom:"wei",kname:"魏",hp:4,skill:"壽春據守",skillDesc:"當你受到傷害後，隨機棄置傷害來源兩張手牌。諸葛誕據壽春反司馬，死守至最後。",spec:"hdsc2"},
+{id:"w47",name:"文欽",kingdom:"wei",kname:"魏",hp:4,skill:"驍勇善戰",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1，且每回合可額外使用一張【殺】。文欽驍勇，與毌丘儉同起淮南二叛。",spec:"sbnh+xs1"},
+{id:"w48",name:"文鴦",kingdom:"wei",kname:"魏",hp:4,skill:"單騎退雄兵",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且你計算與其他角色的距離 −1。文鴦單騎屢入敵陣，退司馬師雄兵。",spec:"sblow+do1"},
+{id:"w49",name:"牛金",kingdom:"wei",kname:"魏",hp:4,skill:"破吳先鋒",skillDesc:"起始手牌 +1，且當你擊殺一名角色後回復 1 點體力。牛金為曹仁部將，破吳立功。",spec:"sh1+kh1"},
+{id:"w50",name:"朱靈",kingdom:"wei",kname:"魏",hp:4,skill:"宿將次晃",skillDesc:"摸牌階段多摸一張牌，且你的手牌上限 +1。朱靈為魏國宿將，功績僅次徐晃。",spec:"db1+hl1"},
+{id:"w51",name:"路招",kingdom:"wei",kname:"魏",hp:4,skill:"早期宿將",skillDesc:"回合結束時，若你沒有手牌，摸兩張牌。路招為曹操早期宿將，征戰多年。",spec:"ednh2"},
+{id:"w52",name:"韓浩",kingdom:"wei",kname:"魏",hp:4,skill:"屯田倡議",skillDesc:"起始手牌 +2。韓浩建議推行屯田制，解曹操糧荒之困。",spec:"sh2"},
+{id:"w53",name:"史渙",kingdom:"wei",kname:"魏",hp:4,skill:"忠勇校尉",skillDesc:"回合開始時摸一張牌，且當你擊殺一名角色後摸兩張牌。史渙忠勇，任中領軍校尉護衛曹操。",spec:"st1+kd2"},
+{id:"w54",name:"王凌",kingdom:"wei",kname:"魏",hp:4,skill:"太尉謀晉",skillDesc:"你的手牌上限 +2，且回合結束時摸一張牌。王凌位至太尉，謀立楚王彪抗司馬。",spec:"hl2+ed1"},
+{id:"w55",name:"陳泰",kingdom:"wei",kname:"魏",hp:4,skill:"抗維名將",skillDesc:"你的攻擊範圍 +1，且當你受到傷害後摸一張牌。陳泰繼郭淮抗姜維，狄道解圍。",spec:"rg1+hd1"},
+{id:"w56",name:"胡遵",kingdom:"wei",kname:"魏",hp:4,skill:"征東將軍",skillDesc:"每回合可額外使用一張【殺】，且起始手牌 +1。胡遵任征東將軍，東興之戰統兵伐吳。",spec:"xs1+sh1"},
+{id:"w57",name:"州泰",kingdom:"wei",kname:"魏",hp:3,skill:"荊州料敵",skillDesc:"摸牌階段多摸一張牌，且回合結束時摸一張牌。州泰料敵先機，鄧艾嘆其謀略。",spec:"db1+ed1"},
+{id:"w58",name:"張特",kingdom:"wei",kname:"魏",hp:4,skill:"新城緩兵",skillDesc:"當你受到傷害後，摸一張牌，且回合結束時若你沒有手牌，摸一張牌。張特以緩兵之計智退諸葛恪於合肥新城。",spec:"hd1+ednh1"},
+{id:"w59",name:"費耀",kingdom:"wei",kname:"魏",hp:4,skill:"抗蜀偏將",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1，且起始手牌 +1。費耀為抗蜀將領，隴右征戰。",spec:"sbfar+sh1"},
+{id:"w60",name:"戴陵",kingdom:"wei",kname:"魏",hp:4,skill:"征蜀驍將",skillDesc:"你計算與其他角色的距離 −1，且當你擊殺一名角色後摸兩張牌。戴陵隨張郃征蜀，驍勇善戰。",spec:"do1+kd2"},
+{id:"w61",name:"秦朗",kingdom:"wei",kname:"魏",hp:4,skill:"驍騎將軍",skillDesc:"回合開始時摸一張牌，且每回合可額外使用一張【殺】。秦朗為曹操養子，任驍騎將軍北征鮮卑。",spec:"st1+xs1"},
+{id:"w62",name:"夏侯霸",kingdom:"wei",kname:"魏",hp:4,skill:"奔蜀名將",skillDesc:"你的攻擊範圍 +2，且當你的體力值不大於 2 時你的【殺】傷害 +1。夏侯霸奔蜀後屢與姜維北伐。",spec:"rg2+sblow"},
+{id:"w63",name:"夏侯威",kingdom:"wei",kname:"魏",hp:3,skill:"識人刺史",skillDesc:"回合結束時摸一張牌，且你的手牌上限 +2，且手牌上限 +1。夏侯威任兗州刺史，識人有據。",spec:"ed1+hl2+hl1"},
+{id:"w64",name:"夏侯惠",kingdom:"wei",kname:"魏",hp:3,skill:"文采辯才",skillDesc:"摸牌階段多摸一張牌，回合開始時摸一張牌，且手牌上限 +1。夏侯惠文采辯才兼備，與鍾會齊名。",spec:"db1+st1+hl1"},
+{id:"w65",name:"夏侯和",kingdom:"wei",kname:"魏",hp:3,skill:"河南尹才",skillDesc:"起始手牌 +1，且回合結束時摸一張牌。夏侯和歷任河南尹，以才幹著稱。",spec:"sh1+ed1"},
+{id:"w66",name:"王基",kingdom:"wei",kname:"魏",hp:4,skill:"文武雙全",skillDesc:"摸牌階段多摸一張牌，且你的攻擊範圍 +1。王基文武雙全，平定淮南之亂。",spec:"db1+rg1"},
+{id:"w67",name:"石苞",kingdom:"wei",kname:"魏",hp:4,skill:"司馬心腹",skillDesc:"當你擊殺一名角色後，回復 1 點體力並摸兩張牌。石苞為司馬氏心腹，位至大司馬。",spec:"kh1+kd2"},
+{id:"w68",name:"羊祜",kingdom:"wei",kname:"魏",hp:4,skill:"仁德名將",skillDesc:"你對自己使用【桃】時，額外回復 1 點體力。羊祜鎮守襄陽，與陸抗以德相交。",spec:"ph1"},
+{id:"w69",name:"杜預",kingdom:"wei",kname:"魏",hp:4,skill:"滅吳統帥",skillDesc:"回合開始時摸一張牌，且摸牌階段多摸一張牌，且回合結束時若你沒有手牌，摸一張牌。杜預為滅吳統帥，著《春秋左傳集解》。",spec:"st1+db1+ednh1"}
+);
+GENERALS.push(
+{id:"s01",name:"龐統",kingdom:"shu",kname:"蜀",hp:3,skill:"鳳雛連環",skillDesc:"摸牌階段多摸兩張牌，且回合結束時若你沒有手牌，摸一張牌。龐統獻連環計於赤壁，號鳳雛。",spec:"db2+ednh1"},
+{id:"s02",name:"法正",kingdom:"shu",kname:"蜀",hp:3,skill:"奇謀百出",skillDesc:"回合開始時摸一張牌，且你的【殺】對沒有手牌的目標傷害 +1。法正奇謀百出，劉備最信任的謀士。",spec:"st1+sbnh"},
+{id:"s03",name:"徐庶",kingdom:"shu",kname:"蜀",hp:3,skill:"走馬薦賢",skillDesc:"回合結束時摸一張牌，且起始手牌 +1，且手牌上限 +1。徐庶走馬薦諸葛，身在曹營心在漢。",spec:"ed1+sh1+hl1"},
+{id:"s04",name:"蔣琬",kingdom:"shu",kname:"蜀",hp:3,skill:"大司馬繼相",skillDesc:"你的手牌上限 +2，且摸牌階段多摸一張牌。蔣琬繼諸葛亮執政，雅量容眾。",spec:"hl2+db1"},
+{id:"s05",name:"費禕",kingdom:"shu",kname:"蜀",hp:3,skill:"調和能臣",skillDesc:"回合結束時摸一張牌，且你的手牌上限 +1，且回合結束時若你沒有手牌，摸一張牌。費禕調和魏延楊儀，政務敏捷。",spec:"ed1+hl1+ednh1"},
+{id:"s06",name:"董允",kingdom:"shu",kname:"蜀",hp:3,skill:"剛正匡君",skillDesc:"當你受到傷害後，摸一張牌，且其他角色計算與你的距離 +1，且手牌上限 +1。董允剛正不阿，匡正劉禪。",spec:"hd1+dd1+hl1"},
+{id:"s07",name:"陳震",kingdom:"shu",kname:"蜀",hp:3,skill:"使吳外交",skillDesc:"起始手牌 +2，且回合結束時摸一張牌。陳震出使東吳，訂立蜀吳盟約。",spec:"sh2+ed1"},
+{id:"s08",name:"鄧芝",kingdom:"shu",kname:"蜀",hp:3,skill:"聯吳使節",skillDesc:"回合開始時摸一張牌，且回合結束時摸一張牌，且手牌上限 +1。鄧芝使吳重修盟好，聯吳抗魏。",spec:"st1+ed1+hl1"},
+{id:"s09",name:"馬良",kingdom:"shu",kname:"蜀",hp:3,skill:"白眉最良",skillDesc:"摸牌階段多摸一張牌，且回合結束時若你沒有手牌，摸一張牌。馬良白眉最良，賢才著稱。",spec:"db1+ednh1"},
+{id:"s10",name:"馬謖",kingdom:"shu",kname:"蜀",hp:3,skill:"才器過人",skillDesc:"摸牌階段多摸兩張牌，且每回合可額外使用一張【殺】，且手牌上限 +1。馬謖才器過人，惜失街亭。",spec:"db2+xs1+hl1"},
+{id:"s11",name:"楊儀",kingdom:"shu",kname:"蜀",hp:3,skill:"籌劃糧草",skillDesc:"你的手牌上限 +1，且起始手牌 +1。楊儀籌劃糧草軍需，分合井然。",spec:"hl1+sh1"},
+{id:"s12",name:"李恢",kingdom:"shu",kname:"蜀",hp:4,skill:"平定南中",skillDesc:"當你擊殺一名角色後，摸兩張牌。李恢平定南中，功封漢興亭侯。",spec:"kd2"},
+{id:"s13",name:"呂凱",kingdom:"shu",kname:"蜀",hp:3,skill:"永昌堅守",skillDesc:"其他角色計算與你的距離 +1，且當你受到傷害後摸兩張牌，且手牌上限 +1。呂凱閉境堅守永昌，抗雍闓之叛。",spec:"dd1+hd2+hl1"},
+{id:"s14",name:"張裔",kingdom:"shu",kname:"蜀",hp:3,skill:"留府公允",skillDesc:"回合結束時摸一張牌，且當你受到傷害後摸一張牌，且手牌上限 +1。張裔處事公允，留府長史稱職。",spec:"ed1+hd1+hl1"},
+{id:"s15",name:"楊洪",kingdom:"shu",kname:"蜀",hp:3,skill:"識人善任",skillDesc:"你計算與其他角色的距離 −1，且摸牌階段多摸一張牌。楊洪識人善任，漢嘉太守急公。",spec:"do1+db1"},
+{id:"s16",name:"費詩",kingdom:"shu",kname:"蜀",hp:3,skill:"直言敢諫",skillDesc:"回合開始時摸一張牌，且你的手牌上限 +1，且回合結束時若你沒有手牌，摸一張牌。費詩敢於直言，勸劉備勿稱帝被貶仍不屈。",spec:"st1+hl1+ednh1"},
+{id:"s17",name:"譙周",kingdom:"shu",kname:"蜀",hp:3,skill:"儒學讖緯",skillDesc:"回合結束時，若你沒有手牌，摸兩張牌，且你的手牌上限 +1。譙周儒學大家，著《仇國論》。",spec:"ednh2+hl1"},
+{id:"s18",name:"郤正",kingdom:"shu",kname:"蜀",hp:3,skill:"秘書令筆",skillDesc:"起始手牌 +1，且回合結束時摸一張牌，且回合結束時若你沒有手牌，摸一張牌。郤正任秘書令，文筆典正。",spec:"sh1+ed1+ednh1"},
+{id:"s19",name:"簡雍",kingdom:"shu",kname:"蜀",hp:3,skill:"滑稽善辯",skillDesc:"當你受到傷害後，摸一張牌，且回合開始時摸一張牌。簡雍滑稽善辯，說降劉璋。",spec:"hd1+st1"},
+{id:"s20",name:"孫乾",kingdom:"shu",kname:"蜀",hp:3,skill:"早期使節",skillDesc:"你的手牌上限 +1，且回合結束時若你沒有手牌，摸一張牌。孫乾為劉備早期外交使節，奔走聯袁。",spec:"hl1+ednh1"},
+{id:"s21",name:"麋竺",kingdom:"shu",kname:"蜀",hp:3,skill:"傾家資助",skillDesc:"起始手牌 +2，且你的手牌上限 +1。麋竺傾家蕩產資助劉備，長坂送奴客金銀。",spec:"sh2+hl1"},
+{id:"s22",name:"麋芳",kingdom:"shu",kname:"蜀",hp:4,skill:"江陵變節",skillDesc:"當你擊殺一名角色後，回復 1 點體力，且每回合可額外使用一張【殺】。麋芳守江陵終降吳，背棄關羽。",spec:"kh1+xs1"},
+{id:"s23",name:"伊籍",kingdom:"shu",kname:"蜀",hp:3,skill:"蜀科機辯",skillDesc:"摸牌階段多摸一張牌，且你計算與其他角色的距離 −1，且手牌上限 +1。伊籍機辯善談，參定《蜀科》。",spec:"db1+do1+hl1"},
+{id:"s24",name:"秦宓",kingdom:"shu",kname:"蜀",hp:3,skill:"舌辯天文",skillDesc:"回合結束時摸兩張牌。秦宓博學善辯，論天文折服吳使張溫。",spec:"ed2"},
+{id:"s25",name:"許靖",kingdom:"shu",kname:"蜀",hp:3,skill:"名滿天下",skillDesc:"你的手牌上限 +2，且起始手牌 +1。許靖名滿天下，月旦評人物。",spec:"hl2+sh1"},
+{id:"s26",name:"劉巴",kingdom:"shu",kname:"蜀",hp:3,skill:"直百錢策",skillDesc:"摸牌階段多摸一張牌，且起始手牌 +1。劉巴鑄直百錢，平定物價，財政奇才。",spec:"db1+sh1"},
+{id:"s27",name:"彭羕",kingdom:"shu",kname:"蜀",hp:3,skill:"狂士傲物",skillDesc:"每回合可額外使用兩張【殺】。彭羕狂傲自負，終以謀反被殺。",spec:"xs2"},
+{id:"s28",name:"廖立",kingdom:"shu",kname:"蜀",hp:3,skill:"自視甚高",skillDesc:"回合開始時摸兩張牌。廖立自視僅次諸葛亮，被廢後聞亮卒而垂泣。",spec:"st2"},
+{id:"s29",name:"李邈",kingdom:"shu",kname:"蜀",hp:3,skill:"狂直妄言",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且回合結束時摸一張牌。李邈性格狂直，妄言諸葛亮被殺。",spec:"sbfull+ed1"},
+{id:"s30",name:"黃忠",kingdom:"shu",kname:"蜀",hp:4,skill:"老當益壯",skillDesc:"你的攻擊範圍 +2，且你的【殺】對距離 2 或以上的目標傷害 +1。黃忠定軍山斬夏侯淵，老當益壯。",spec:"rg2+sbfar"},
+{id:"s31",name:"魏延",kingdom:"shu",kname:"蜀",hp:4,skill:"子午奇謀",skillDesc:"每回合可額外使用一張【殺】，且你計算與其他角色的距離 −1，且手牌上限 +1。魏延獻子午谷奇謀，鎮守漢中。",spec:"xs1+do1+hl1"},
+{id:"s32",name:"姜維",kingdom:"shu",kname:"蜀",hp:4,skill:"繼志北伐",skillDesc:"摸牌階段多摸一張牌，且每回合可額外使用一張【殺】。姜維繼諸葛亮遺志，九伐中原。",spec:"db1+xs1"},
+{id:"s33",name:"嚴顏",kingdom:"shu",kname:"蜀",hp:4,skill:"斷頭將軍",skillDesc:"當你受到傷害後，隨機棄置傷害來源兩張手牌，且其他角色計算與你的距離 +1。嚴顏寧死不屈，自稱斷頭將軍。",spec:"hdsc2+dd1"},
+{id:"s34",name:"李嚴",kingdom:"shu",kname:"蜀",hp:4,skill:"託孤重臣",skillDesc:"你的手牌上限 +2，且當你受到傷害後摸一張牌。李嚴受託孤之重，後以矯詔被廢。",spec:"hl2+hd1"},
+{id:"s35",name:"王平",kingdom:"shu",kname:"蜀",hp:4,skill:"無當飛軍",skillDesc:"其他角色計算與你的距離 +1，且你的手牌上限 +1，且回合結束時若你沒有手牌，摸一張牌。王平統無當飛軍，街亭獨全，漢水退曹爽。",spec:"dd1+hl1+ednh1"},
+{id:"s36",name:"張嶷",kingdom:"shu",kname:"蜀",hp:4,skill:"南中戰死",skillDesc:"當你擊殺一名角色後，摸三張牌，且回合結束時摸一張牌。張嶷平定南中，臨陣戰死。",spec:"kd3+ed1"},
+{id:"s37",name:"張翼",kingdom:"shu",kname:"蜀",hp:4,skill:"北伐副將",skillDesc:"你的攻擊範圍 +1，且回合結束時摸一張牌，且手牌上限 +1。張翼歷任要職，為姜維北伐副將。",spec:"rg1+ed1+hl1"},
+{id:"s38",name:"廖化",kingdom:"shu",kname:"蜀",hp:4,skill:"歷經三代",skillDesc:"回合結束時摸一張牌，且當你受到傷害後摸一張牌，且回合結束時若你沒有手牌，摸一張牌。廖化歷經蜀漢三代，官至右車騎將軍。",spec:"ed1+hd1+ednh1"},
+{id:"s39",name:"馬岱",kingdom:"shu",kname:"蜀",hp:4,skill:"斬延平叛",skillDesc:"當你擊殺一名角色後，回復 1 點體力，且你的攻擊範圍 +1。馬岱奉命斬魏延，平定叛亂。",spec:"kh1+rg1"},
+{id:"s40",name:"關平",kingdom:"shu",kname:"蜀",hp:4,skill:"隨父征戰",skillDesc:"每回合可額外使用一張【殺】，且起始手牌 +1，且手牌上限 +1。關平隨關羽征戰，臨沮同殉。",spec:"xs1+sh1+hl1"},
+{id:"s41",name:"關興",kingdom:"shu",kname:"蜀",hp:4,skill:"安國繼父",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1，且回合開始時摸一張牌，且手牌上限 +1。關興繼父志，伐吳先鋒。",spec:"sbnh+st1+hl1"},
+{id:"s42",name:"張苞",kingdom:"shu",kname:"蜀",hp:4,skill:"燕人之後",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且每回合可額外使用一張【殺】，且手牌上限 +1。張苞為張飛長子，北伐先鋒。",spec:"sblow+xs1+hl1"},
+{id:"s43",name:"周倉",kingdom:"shu",kname:"蜀",hp:4,skill:"扛刀忠僕",skillDesc:"你計算與其他角色的距離 −1，且當你擊殺一名角色後摸兩張牌，且手牌上限 +1。周倉為關羽扛刀部將，忠義隨主。",spec:"do1+kd2+hl1"},
+{id:"s44",name:"黃權",kingdom:"shu",kname:"蜀",hp:4,skill:"夷陵無路",skillDesc:"當你受到傷害後，摸兩張牌，且手牌上限 +1。黃權夷陵敗後退路斷絕，無奈降魏而劉備不罪其家。",spec:"hd2+hl1"},
+{id:"s45",name:"吳懿",kingdom:"shu",kname:"蜀",hp:4,skill:"車騎國戚",skillDesc:"摸牌階段多摸一張牌，且其他角色計算與你的距離 +1，且手牌上限 +1。吳懿官至車騎將軍，皇親國戚。",spec:"db1+dd1+hl1"},
+{id:"s46",name:"吳班",kingdom:"shu",kname:"蜀",hp:4,skill:"驍勇先登",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且每回合可額外使用一張【殺】。吳班驍勇善戰，伐吳屢立戰功。",spec:"sbfull+xs1"},
+{id:"s47",name:"陳到",kingdom:"shu",kname:"蜀",hp:4,skill:"白毦精兵",skillDesc:"你的攻擊範圍 +1，且你計算與其他角色的距離 −1。陳到統白毦兵，名位亞於趙雲。",spec:"rg1+do1"},
+{id:"s48",name:"霍峻",kingdom:"shu",kname:"蜀",hp:4,skill:"葭萌死守",skillDesc:"其他角色計算與你的距離 +1，且當你受到傷害後隨機棄置來源一張手牌，且手牌上限 +1。霍峻以數百人守葭萌關一年，破劉璋萬軍。",spec:"dd1+hdsc1+hl1"},
+{id:"s49",name:"霍弋",kingdom:"shu",kname:"蜀",hp:4,skill:"鎮守南中",skillDesc:"回合開始時摸一張牌，且你的手牌上限 +1，且起始手牌 +1。霍弋繼父鎮守南中，蜀亡始降。",spec:"st1+hl1+sh1"},
+{id:"s50",name:"向寵",kingdom:"shu",kname:"蜀",hp:4,skill:"宿衛嚴整",skillDesc:"你的手牌上限 +1，且當你受到傷害後摸一張牌，且回合結束時若你沒有手牌，摸一張牌。向寵為諸葛亮《出師表》稱許的宿衛將領。",spec:"hl1+hd1+ednh1"},
+{id:"s51",name:"羅憲",kingdom:"shu",kname:"蜀",hp:4,skill:"永安死守",skillDesc:"當你受到傷害後，摸一張牌，且其他角色計算與你的距離 +1，且回合結束時若你沒有手牌，摸一張牌。羅憲以二千人死守永安半年，抗吳大軍。",spec:"hd1+dd1+ednh1"},
+{id:"s52",name:"傅肜",kingdom:"shu",kname:"蜀",hp:4,skill:"夷陵斷後",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且當你擊殺一名角色後摸兩張牌。傅肜夷陵斷後，罵吳戰死。",spec:"sblow+kd2"},
+{id:"s53",name:"傅僉",kingdom:"shu",kname:"蜀",hp:4,skill:"陽平殉國",skillDesc:"每回合可額外使用兩張【殺】，且你的【殺】對沒有手牌的目標傷害 +1。傅僉守陽平關，力戰殉國。",spec:"xs2+sbnh"},
+{id:"s54",name:"句扶",kingdom:"shu",kname:"蜀",hp:4,skill:"勇猛寬厚",skillDesc:"當你擊殺一名角色後，摸兩張牌，且你的攻擊範圍 +1。句扶勇猛寬厚，官至左將軍，時人比之馬超。",spec:"kd2+rg1"},
+{id:"s55",name:"柳隱",kingdom:"shu",kname:"蜀",hp:4,skill:"黃金圍守",skillDesc:"回合結束時，若你沒有手牌，摸兩張牌，且其他角色計算與你的距離 +1。柳隱鎮守黃金圍，蜀亡後才降。",spec:"ednh2+dd1"},
+{id:"s56",name:"高翔",kingdom:"shu",kname:"蜀",hp:4,skill:"北伐主力",skillDesc:"你的攻擊範圍 +2，且起始手牌 +1。高翔為北伐主力將領，官至雜號將軍。",spec:"rg2+sh1"},
+{id:"s57",name:"陳式",kingdom:"shu",kname:"蜀",hp:4,skill:"克復二郡",skillDesc:"你計算與其他角色的距離 −1，且回合結束時摸一張牌。陳式攻克武都、陰平二郡。",spec:"do1+ed1"},
+{id:"s58",name:"劉封",kingdom:"shu",kname:"蜀",hp:4,skill:"養子剛強",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1，且每回合可額外使用一張【殺】。劉封剛強勇猛，以不救關羽被賜死。",spec:"sbfar+xs1"},
+{id:"s59",name:"孟達",kingdom:"shu",kname:"蜀",hp:4,skill:"反覆無常",skillDesc:"摸牌階段多摸兩張牌，且當你受到傷害後隨機棄置來源一張手牌。孟達反覆降叛，終為司馬懿所滅。",spec:"db2+hdsc1"},
+{id:"s60",name:"雷銅",kingdom:"shu",kname:"蜀",hp:4,skill:"下辨戰死",skillDesc:"當你擊殺一名角色後，摸三張牌，且你計算與其他角色的距離 −1。雷銅隨劉備入川，戰死下辨。",spec:"kd3+do1"},
+{id:"s61",name:"吳蘭",kingdom:"shu",kname:"蜀",hp:4,skill:"入川先鋒",skillDesc:"每回合可額外使用一張【殺】，且你的【殺】對沒有手牌的目標傷害 +1，且手牌上限 +1。吳蘭為入川先鋒，戰死下辨。",spec:"xs1+sbnh+hl1"},
+{id:"s62",name:"張南",kingdom:"shu",kname:"蜀",hp:4,skill:"夷陵前鋒",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且起始手牌 +1。張南為夷陵之戰前鋒，戰死疆場。",spec:"sbfull+sh1"},
+{id:"s63",name:"馮習",kingdom:"shu",kname:"蜀",hp:4,skill:"夷陵大督",skillDesc:"回合開始時摸一張牌，且當你擊殺一名角色後回復 1 點體力。馮習任夷陵大督，兵敗戰死。",spec:"st1+kh1"},
+{id:"s64",name:"馬忠",kingdom:"shu",kname:"蜀",hp:4,skill:"庲降都督",skillDesc:"摸牌階段多摸一張牌，且當你擊殺一名角色後摸兩張牌。馬忠平定南中，任庲降都督恩威並施。",spec:"db1+kd2"},
+{id:"s65",name:"諸葛瞻",kingdom:"shu",kname:"蜀",hp:3,skill:"綿竹殉父志",skillDesc:"回合開始時摸一張牌，且摸牌階段多摸一張牌，且起始手牌 +1。諸葛瞻承父志，綿竹戰死殉國。",spec:"st1+db1+sh1"},
+{id:"s66",name:"諸葛尚",kingdom:"shu",kname:"蜀",hp:4,skill:"隨父死節",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且當你擊殺一名角色後回復 1 點體力。諸葛尚隨父諸葛瞻衝陣戰死。",spec:"sblow+kh1"},
+{id:"s67",name:"趙統",kingdom:"shu",kname:"蜀",hp:4,skill:"虎臣之嗣",skillDesc:"你的手牌上限 +1，且回合開始時摸一張牌，且攻擊範圍 +1。趙統為趙雲長子，領雲部曲宿衛。",spec:"hl1+st1+rg1"},
+{id:"s68",name:"趙廣",kingdom:"shu",kname:"蜀",hp:4,skill:"沓中戰死",skillDesc:"每回合可額外使用一張【殺】，且當你擊殺一名角色後摸三張牌。趙廣隨姜維戰沓中，臨陣死節。",spec:"xs1+kd3"}
+);
+GENERALS.push(
+{id:"u01",name:"魯肅",kingdom:"wu",kname:"吳",hp:4,skill:"榻上對",skillDesc:"起始手牌 +2，且摸牌階段多摸一張牌。魯肅榻上對定鼎足之策，力主聯劉抗曹。",spec:"sh2+db1"},
+{id:"u02",name:"呂蒙",kingdom:"wu",kname:"吳",hp:4,skill:"白衣渡江",skillDesc:"你計算與其他角色的距離 −1，且你的【殺】對沒有手牌的目標傷害 +1。呂蒙白衣渡江，奇襲荊州。",spec:"do1+sbnh"},
+{id:"u03",name:"陸遜",kingdom:"wu",kname:"吳",hp:3,skill:"火燒連營",skillDesc:"摸牌階段多摸一張牌，且你的【殺】對體力值等於上限的目標傷害 +1。陸遜火燒連營七百里，夷陵大破劉備。",spec:"db1+sbfull"},
+{id:"u04",name:"張昭",kingdom:"wu",kname:"吳",hp:3,skill:"內事問昭",skillDesc:"你的手牌上限 +2，且回合開始時摸一張牌。張昭為江東重臣，孫策託孤之首。",spec:"hl2+st1"},
+{id:"u05",name:"張紘",kingdom:"wu",kname:"吳",hp:3,skill:"江東二張",skillDesc:"回合開始時摸一張牌，且摸牌階段多摸一張牌，且攻擊範圍 +1。張紘與張昭並稱江東二張，謀劃大局。",spec:"st1+db1+rg1"},
+{id:"u06",name:"顧雍",kingdom:"wu",kname:"吳",hp:3,skill:"丞相謹慎",skillDesc:"你的手牌上限 +2，且起始手牌 +1，且手牌上限 +1。顧雍謹慎寡言，任吳國丞相十九年。",spec:"hl2+sh1+hl1"},
+{id:"u07",name:"諸葛瑾",kingdom:"wu",kname:"吳",hp:3,skill:"外交重臣",skillDesc:"回合結束時摸一張牌，且你計算與其他角色的距離 −1，且手牌上限 +1。諸葛瑾為諸葛亮之兄，屢使蜀漢維繫盟約。",spec:"ed1+do1+hl1"},
+{id:"u08",name:"步騭",kingdom:"wu",kname:"吳",hp:3,skill:"平定交州",skillDesc:"當你受到傷害後，摸一張牌，且你的手牌上限 +1，且起始手牌 +1。步騭平定交州，後任丞相。",spec:"hd1+hl1+sh1"},
+{id:"u09",name:"闞澤",kingdom:"wu",kname:"吳",hp:3,skill:"獻詐降書",skillDesc:"回合開始時摸兩張牌，且你的手牌上限 +1。闞澤博學多才，為黃蓋獻詐降書於曹操。",spec:"st2+hl1"},
+{id:"u10",name:"虞翻",kingdom:"wu",kname:"吳",hp:3,skill:"易學狂直",skillDesc:"回合結束時摸兩張牌，且你計算與其他角色的距離 −1。虞翻精通易學，性格狂直屢諫孫權。",spec:"ed2+do1"},
+{id:"u11",name:"陸績",kingdom:"wu",kname:"吳",hp:3,skill:"懷橘天文",skillDesc:"起始手牌 +1，且回合開始時摸一張牌。陸績懷橘遺母，精天文曆法。",spec:"sh1+st1"},
+{id:"u12",name:"薛綜",kingdom:"wu",kname:"吳",hp:3,skill:"博學能文",skillDesc:"摸牌階段多摸一張牌，且回合結束時摸一張牌，且手牌上限 +1。薛綜博學能文，任太子太傅。",spec:"db1+ed1+hl1"},
+{id:"u13",name:"是儀",kingdom:"wu",kname:"吳",hp:3,skill:"清廉無過",skillDesc:"其他角色計算與你的距離 +1，且你的手牌上限 +2。是儀清廉忠謹，事吳三代從無過失。",spec:"dd1+hl2"},
+{id:"u14",name:"胡綜",kingdom:"wu",kname:"吳",hp:3,skill:"掌管機密",skillDesc:"回合結束時，若你沒有手牌，摸一張牌，且回合開始時摸一張牌。胡綜掌管機密文書，文采斐然。",spec:"ednh1+st1"},
+{id:"u15",name:"張溫",kingdom:"wu",kname:"吳",hp:3,skill:"才華辯捷",skillDesc:"摸牌階段多摸兩張牌，且回合結束時若你沒有手牌，摸一張牌，且手牌上限 +1。張溫才華橫溢，出使蜀漢應對秦宓。",spec:"db2+ednh1+hl1"},
+{id:"u16",name:"駱統",kingdom:"wu",kname:"吳",hp:3,skill:"關心民生",skillDesc:"當你受到傷害後，摸兩張牌，且回合結束時摸一張牌。駱統關心民生，屢勸孫權輕徭薄賦。",spec:"hd2+ed1"},
+{id:"u17",name:"陸凱",kingdom:"wu",kname:"吳",hp:3,skill:"忠直丞相",skillDesc:"你的手牌上限 +1，且當你受到傷害後隨機棄置來源一張手牌。陸凱為孫皓時期忠直丞相，臨終上疏切諫。",spec:"hl1+hdsc1"},
+{id:"u18",name:"韋曜",kingdom:"wu",kname:"吳",hp:3,skill:"吳書史筆",skillDesc:"起始手牌 +2，且回合開始時摸一張牌。韋曜為史學家，主編《吳書》。",spec:"sh2+st1"},
+{id:"u19",name:"樓玄",kingdom:"wu",kname:"吳",hp:3,skill:"清廉剛正",skillDesc:"其他角色計算與你的距離 +1，且回合結束時若你沒有手牌，摸兩張牌，且手牌上限 +1。樓玄於孫皓朝清廉剛正，終遭貶死。",spec:"dd1+ednh2+hl1"},
+{id:"u20",name:"賀邵",kingdom:"wu",kname:"吳",hp:3,skill:"忠諫不屈",skillDesc:"當你受到傷害後，摸一張牌，且回合結束時摸一張牌，且起始手牌 +1。賀邵忠諫孫皓，被誣而死不屈。",spec:"hd1+ed1+sh1"},
+{id:"u21",name:"程普",kingdom:"wu",kname:"吳",hp:4,skill:"三代元老",skillDesc:"你的攻擊範圍 +1，且當你擊殺一名角色後摸兩張牌，且手牌上限 +1。程普為孫氏三代元老，江表虎臣之首。",spec:"rg1+kd2+hl1"},
+{id:"u22",name:"黃蓋",kingdom:"wu",kname:"吳",hp:4,skill:"苦肉火攻",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且當你受到傷害後摸一張牌。黃蓋苦肉計詐降，火攻赤壁。",spec:"sblow+hd1"},
+{id:"u23",name:"韓當",kingdom:"wu",kname:"吳",hp:4,skill:"弓馬嫻熟",skillDesc:"你的攻擊範圍 +2，且每回合可額外使用一張【殺】。韓當弓馬嫻熟，為孫氏元老宿將。",spec:"rg2+xs1"},
+{id:"u24",name:"蔣欽",kingdom:"wu",kname:"吳",hp:4,skill:"折節讀書",skillDesc:"摸牌階段多摸一張牌，且當你擊殺一名角色後回復 1 點體力。蔣欽折節讀書，為吳國水軍名將。",spec:"db1+kh1"},
+{id:"u25",name:"周泰",kingdom:"wu",kname:"吳",hp:4,skill:"數創護主",skillDesc:"當你受到傷害後，摸兩張牌，且其他角色計算與你的距離 +1，且回合結束時若你沒有手牌，摸一張牌。周泰身被數十創，捨命護孫權。",spec:"hd2+dd1+ednh1"},
+{id:"u26",name:"陳武",kingdom:"wu",kname:"吳",hp:4,skill:"仁厚勇猛",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且當你擊殺一名角色後摸兩張牌。陳武仁厚勇猛，戰死逍遙津。",spec:"sbfull+kd2"},
+{id:"u27",name:"董襲",kingdom:"wu",kname:"吳",hp:4,skill:"勇烈沉船",skillDesc:"當你擊殺一名角色後，摸三張牌，且你的攻擊範圍 +1。董襲勇烈過人，守船溺死不棄職。",spec:"kd3+rg1"},
+{id:"u28",name:"甘寧",kingdom:"wu",kname:"吳",hp:4,skill:"百騎劫營",skillDesc:"每回合可額外使用一張【殺】，且你的【殺】對距離 2 或以上的目標傷害 +1，且手牌上限 +1。甘寧百騎劫魏營，全身而退。",spec:"xs1+sbfar+hl1"},
+{id:"u29",name:"凌統",kingdom:"wu",kname:"吳",hp:4,skill:"國士之風",skillDesc:"當你受到傷害後，隨機棄置傷害來源一張手牌，且每回合可額外使用一張【殺】。凌統有國士之風，逍遙津死戰護主。",spec:"hdsc1+xs1"},
+{id:"u30",name:"徐盛",kingdom:"wu",kname:"吳",hp:4,skill:"疑城退敵",skillDesc:"其他角色計算與你的距離 +1，且你的攻擊範圍 +1。徐盛築疑城退曹丕，濡須拒魏。",spec:"dd1+rg1"},
+{id:"u31",name:"潘璋",kingdom:"wu",kname:"吳",hp:4,skill:"擒獲關羽",skillDesc:"當你擊殺一名角色後，摸兩張牌，且你的【殺】對沒有手牌的目標傷害 +1。潘璋部將馬忠擒獲關羽父子。",spec:"kd2+sbnh"},
+{id:"u32",name:"丁奉",kingdom:"wu",kname:"吳",hp:4,skill:"雪中奮短兵",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且你的攻擊範圍 +1。丁奉雪中奮短兵，東興大破魏軍。",spec:"sblow+rg1"},
+{id:"u33",name:"太史慈",kingdom:"wu",kname:"吳",hp:4,skill:"神射北海",skillDesc:"你的攻擊範圍 +2，且你的【殺】對體力值等於上限的目標傷害 +1。太史慈神射無雙，北海救孔融。",spec:"rg2+sbfull"},
+{id:"u34",name:"孫策",kingdom:"wu",kname:"吳",hp:4,skill:"江東小霸王",skillDesc:"每回合可額外使用兩張【殺】，且起始手牌 +1。孫策橫掃江東，小霸王之名震天下。",spec:"xs2+sh1"},
+{id:"u35",name:"孫堅",kingdom:"wu",kname:"吳",hp:4,skill:"江東猛虎",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且當你擊殺一名角色後回復 1 點體力。孫堅為江東猛虎，討董先鋒破洛陽。",spec:"sbfull+kh1"},
+{id:"u36",name:"朱然",kingdom:"wu",kname:"吳",hp:4,skill:"江陵死守",skillDesc:"當你受到傷害後，摸一張牌，且起始手牌 +1。朱然死守江陵半年，退曹真大軍。",spec:"hd1+sh1"},
+{id:"u37",name:"朱桓",kingdom:"wu",kname:"吳",hp:4,skill:"濡須破仁",skillDesc:"每回合可額外使用一張【殺】，且當你受到傷害後摸一張牌。朱桓濡須口大破曹仁，斬常雕。",spec:"xs1+hd1"},
+{id:"u38",name:"賀齊",kingdom:"wu",kname:"吳",hp:4,skill:"平定山越",skillDesc:"摸牌階段多摸一張牌，且你的手牌上限 +2，且手牌上限 +1。賀齊平定山越，軍容華麗著稱。",spec:"db1+hl2+hl1"},
+{id:"u39",name:"全琮",kingdom:"wu",kname:"吳",hp:4,skill:"鎮守牛渚",skillDesc:"你的手牌上限 +1，且當你擊殺一名角色後摸兩張牌。全琮鎮守牛渚，芍陂之戰屢立戰功。",spec:"hl1+kd2"},
+{id:"u40",name:"呂範",kingdom:"wu",kname:"吳",hp:4,skill:"大司馬理財",skillDesc:"回合結束時摸兩張牌，且起始手牌 +1。呂範為孫策心腹，官至大司馬，理財嚴正。",spec:"ed2+sh1"},
+{id:"u41",name:"陸抗",kingdom:"wu",kname:"吳",hp:4,skill:"吳國長城",skillDesc:"你對自己使用【桃】時額外回復 1 點體力，且摸牌階段多摸一張牌。陸抗為陸遜之子，西陵破步闡，吳國最後長城。",spec:"ph1+db1"},
+{id:"u42",name:"諸葛恪",kingdom:"wu",kname:"吳",hp:3,skill:"東興大捷",skillDesc:"摸牌階段多摸兩張牌，且回合開始時摸一張牌。諸葛恪東興堤大破魏軍，後專權被誅。",spec:"db2+st1"},
+{id:"u43",name:"留贊",kingdom:"wu",kname:"吳",hp:4,skill:"戰必高歌",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且當你擊殺一名角色後摸三張牌。留贊臨戰高歌，勇猛無比。",spec:"sblow+kd3"},
+{id:"u44",name:"朱異",kingdom:"wu",kname:"吳",hp:4,skill:"季文冤死",skillDesc:"回合開始時摸一張牌，且當你受到傷害後隨機棄置來源一張手牌。朱異為朱桓之子，被孫綝冤殺。",spec:"st1+hdsc1"},
+{id:"u45",name:"祖茂",kingdom:"wu",kname:"吳",hp:4,skill:"戴幘引敵",skillDesc:"其他角色計算與你的距離 +1，且當你擊殺一名角色後回復 1 點體力。祖茂戴孫堅赤幘引開追兵，護主脫險。",spec:"dd1+kh1"},
+{id:"u46",name:"宋謙",kingdom:"wu",kname:"吳",hp:4,skill:"宿將戰死",skillDesc:"每回合可額外使用一張【殺】，且起始手牌 +2。宋謙為孫策宿將，戰死逍遙津。",spec:"xs1+sh2"},
+{id:"u47",name:"賈華",kingdom:"wu",kname:"吳",hp:4,skill:"護衛近臣",skillDesc:"你的手牌上限 +1，且你的攻擊範圍 +1。賈華為孫權護衛將領，近侍宿衛。",spec:"hl1+rg1"},
+{id:"u48",name:"呂據",kingdom:"wu",kname:"吳",hp:4,skill:"忠於吳室",skillDesc:"你的攻擊範圍 +1，且當你受到傷害後摸兩張牌。呂據為呂範之子，謀誅孫綝事敗自殺。",spec:"rg1+hd2"},
+{id:"u49",name:"滕胤",kingdom:"wu",kname:"吳",hp:3,skill:"輔政重臣",skillDesc:"回合結束時摸一張牌，且你的手牌上限 +2，且回合結束時若你沒有手牌，摸一張牌。滕胤為孫權女婿，輔政重臣，謀誅孫綝失敗被殺。",spec:"ed1+hl2+ednh1"},
+{id:"u50",name:"孫韶",kingdom:"wu",kname:"吳",hp:4,skill:"廣陵養士",skillDesc:"起始手牌 +1，且摸牌階段多摸兩張牌。孫韶鎮守廣陵數十年，善養死士探敵情。",spec:"sh1+db2"},
+{id:"u51",name:"孫桓",kingdom:"wu",kname:"吳",hp:4,skill:"夷道堅守",skillDesc:"當你受到傷害後，摸一張牌，且你的攻擊範圍 +2。孫桓於夷陵堅守夷道，拒劉備大軍。",spec:"hd1+rg2"},
+{id:"u52",name:"吾粲",kingdom:"wu",kname:"吳",hp:3,skill:"寒微出身",skillDesc:"回合結束時，若你沒有手牌，摸兩張牌，且回合開始時摸一張牌。吾粲出身寒微，因太子之爭被殺。",spec:"ednh2+st1"},
+{id:"u53",name:"鍾離牧",kingdom:"wu",kname:"吳",hp:4,skill:"平定五溪",skillDesc:"當你擊殺一名角色後，回復 1 點體力，且摸牌階段多摸一張牌，且手牌上限 +1。鍾離牧鎮守武陵，平定五溪蠻。",spec:"kh1+db1+hl1"},
+{id:"u54",name:"步闡",kingdom:"wu",kname:"吳",hp:4,skill:"西陵叛降",skillDesc:"每回合可額外使用一張【殺】，且當你受到傷害後摸兩張牌。步闡據西陵叛降晉國，被陸抗所滅。",spec:"xs1+hd2"},
+{id:"u55",name:"陶濬",kingdom:"wu",kname:"吳",hp:4,skill:"末路水軍",skillDesc:"你的攻擊範圍 +2，且回合結束時摸一張牌。陶濬為吳國末期水軍將領，迎戰晉軍時兵散。",spec:"rg2+ed1"},
+{id:"u56",name:"張悌",kingdom:"wu",kname:"吳",hp:3,skill:"最後丞相",skillDesc:"摸牌階段多摸一張牌，且當你的體力值不大於 2 時你的【殺】傷害 +1。張悌為吳國最後丞相，力戰晉軍而死。",spec:"db1+sblow"},
+{id:"u57",name:"沈瑩",kingdom:"wu",kname:"吳",hp:4,skill:"丹陽青巾",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1，且當你擊殺一名角色後摸三張牌。沈瑩統丹陽青巾兵，隨張悌戰死。",spec:"sbnh+kd3"}
+);
+GENERALS.push(
+{id:"q01",name:"李儒",kingdom:"qun",kname:"群",hp:3,skill:"毒士鴆酒",skillDesc:"當你受到傷害後，隨機棄置傷害來源一張手牌，且摸牌階段多摸一張牌。李儒為董卓頭號毒士，鴆殺少帝。",spec:"hdsc1+db1"},
+{id:"q02",name:"陳宮",kingdom:"qun",kname:"群",hp:3,skill:"剛直謀呂",skillDesc:"回合開始時摸一張牌，且你的【殺】對體力值等於上限的目標傷害 +1。陳宮剛直不屈，寧死不叛呂布。",spec:"st1+sbfull"},
+{id:"q03",name:"張邈",kingdom:"qun",kname:"群",hp:3,skill:"迎布反曹",skillDesc:"回合結束時摸一張牌，且當你擊殺一名角色後摸兩張牌。張邈本為曹操舊友，迎呂布反曹。",spec:"ed1+kd2"},
+{id:"q04",name:"華雄",kingdom:"qun",kname:"群",hp:4,skill:"汜水猛將",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1，且你的攻擊範圍 +1。華雄鎮守汜水關，連斬聯軍數將。",spec:"sbnh+rg1"},
+{id:"q05",name:"高順",kingdom:"qun",kname:"群",hp:4,skill:"陷陣營",skillDesc:"每回合可額外使用兩張【殺】，且起始手牌 +2。高順統陷陣營，攻無不克，忠義清白。",spec:"xs2+sh2"},
+{id:"q06",name:"張繡",kingdom:"qun",kname:"群",hp:4,skill:"北地槍王",skillDesc:"你的攻擊範圍 +2，且每回合可額外使用兩張【殺】。張繡號北地槍王，宛城夜襲大敗曹操。",spec:"rg2+xs2"},
+{id:"q07",name:"李傕",kingdom:"qun",kname:"群",hp:4,skill:"禍亂長安",skillDesc:"當你擊殺一名角色後，摸三張牌，且當你受到傷害後摸一張牌。李傕為董卓部將，攻入長安禍亂朝綱。",spec:"kd3+hd1"},
+{id:"q08",name:"郭汜",kingdom:"qun",kname:"群",hp:4,skill:"長安內鬥",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且每回合可額外使用兩張【殺】。郭汜與李傕內鬥長安，劫持獻帝。",spec:"sblow+xs2"},
+{id:"q09",name:"徐榮",kingdom:"qun",kname:"群",hp:4,skill:"滎陽破曹",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1，且你計算與其他角色的距離 −1，且手牌上限 +1。徐榮滎陽大破曹操，梁東敗孫堅。",spec:"sbfar+do1+hl1"},
+{id:"q10",name:"牛輔",kingdom:"qun",kname:"群",hp:4,skill:"董氏女婿",skillDesc:"你的手牌上限 +1，且起始手牌 +2，且回合結束時若你沒有手牌，摸一張牌。牛輔為董卓女婿，屯兵陝縣。",spec:"hl1+sh2+ednh1"},
+{id:"q11",name:"樊稠",kingdom:"qun",kname:"群",hp:4,skill:"涼州勇將",skillDesc:"每回合可額外使用一張【殺】，且當你擊殺一名角色後回復 1 點體力，且手牌上限 +1。樊稠為董卓部將，長安之戰勇猛。",spec:"xs1+kh1+hl1"},
+{id:"q12",name:"張濟",kingdom:"qun",kname:"群",hp:4,skill:"涼州宿將",skillDesc:"回合開始時摸一張牌，且你的攻擊範圍 +2。張濟為董卓部將，張繡叔父。",spec:"st1+rg2"},
+{id:"q13",name:"宋憲",kingdom:"qun",kname:"群",hp:4,skill:"八健將首",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且起始手牌 +1，且手牌上限 +1。宋憲為呂布八健將之一，下邳擒呂布獻曹。",spec:"sbfull+sh1+hl1"},
+{id:"q14",name:"魏續",kingdom:"qun",kname:"群",hp:4,skill:"下邳內應",skillDesc:"當你受到傷害後，摸一張牌，且每回合可額外使用一張【殺】，且手牌上限 +1。魏續為呂布姻親，下邳開城降曹。",spec:"hd1+xs1+hl1"},
+{id:"q15",name:"侯成",kingdom:"qun",kname:"群",hp:4,skill:"獻城健將",skillDesc:"回合結束時摸一張牌，且你的攻擊範圍 +2，且手牌上限 +1。侯成為呂布八健將之一，因酒遭責而獻城。",spec:"ed1+rg2+hl1"},
+{id:"q16",name:"成廉",kingdom:"qun",kname:"群",hp:4,skill:"驍騎先鋒",skillDesc:"你計算與其他角色的距離 −1，且當你擊殺一名角色後摸兩張牌，且回合結束時若你沒有手牌，摸一張牌。成廉為呂布驍將，常為先鋒。",spec:"do1+kd2+ednh1"},
+{id:"q17",name:"曹性",kingdom:"qun",kname:"群",hp:4,skill:"射傷夏侯",skillDesc:"你的攻擊範圍 +2，且你的【殺】對沒有手牌的目標傷害 +1。曹性於小沛射傷夏侯惇左眼。",spec:"rg2+sbnh"},
+{id:"q18",name:"田豐",kingdom:"qun",kname:"群",hp:3,skill:"剛直預言",skillDesc:"摸牌階段多摸兩張牌，且回合結束時摸一張牌。田豐剛直敢諫，預言官渡之敗，被袁紹所殺。",spec:"db2+ed1"},
+{id:"q19",name:"沮授",kingdom:"qun",kname:"群",hp:3,skill:"監軍持久",skillDesc:"你的手牌上限 +2，且摸牌階段多摸兩張牌。沮授為袁紹監軍，主張持久戰略不被採納。",spec:"hl2+db2"},
+{id:"q20",name:"許攸",kingdom:"qun",kname:"群",hp:3,skill:"烏巢獻計",skillDesc:"回合開始時摸兩張牌，且當你受到傷害後隨機棄置來源一張手牌。許攸夜奔曹操，獻火燒烏巢之計。",spec:"st2+hdsc1"},
+{id:"q21",name:"審配",kingdom:"qun",kname:"群",hp:4,skill:"死守鄴城",skillDesc:"其他角色計算與你的距離 +1，且當你受到傷害後隨機棄置來源兩張手牌，且手牌上限 +1。審配死守鄴城，城破面北而死忠烈。",spec:"dd1+hdsc2+hl1"},
+{id:"q22",name:"郭圖",kingdom:"qun",kname:"群",hp:3,skill:"挑撥內鬥",skillDesc:"回合結束時摸兩張牌，且你的攻擊範圍 +1。郭圖挑撥袁氏內鬥，誤導袁紹。",spec:"ed2+rg1"},
+{id:"q23",name:"逢紀",kingdom:"qun",kname:"群",hp:3,skill:"袁紹心腹",skillDesc:"起始手牌 +1，且回合開始時摸兩張牌。逢紀為袁紹心腹謀士，獻計奪冀州。",spec:"sh1+st2"},
+{id:"q24",name:"辛評",kingdom:"qun",kname:"群",hp:3,skill:"袁譚謀主",skillDesc:"回合結束時，若你沒有手牌，摸一張牌，且你的手牌上限 +2。辛評為袁譚謀士，家屬被審配所殺。",spec:"ednh1+hl2"},
+{id:"q25",name:"辛毗",kingdom:"qun",kname:"群",hp:3,skill:"持節止戰",skillDesc:"回合開始時摸一張牌，且回合結束時若你沒有手牌，摸一張牌，且起始手牌 +1。辛毗持節止曹丕伐吳，後歸曹魏。",spec:"st1+ednh1+sh1"},
+{id:"q26",name:"閻象",kingdom:"qun",kname:"群",hp:3,skill:"勸阻稱帝",skillDesc:"你的手牌上限 +1，且回合開始時摸兩張牌，且回合結束時若你沒有手牌，摸一張牌。閻象為袁術主簿，力勸勿稱帝不被納。",spec:"hl1+st2+ednh1"},
+{id:"q27",name:"楊弘",kingdom:"qun",kname:"群",hp:3,skill:"袁術長史",skillDesc:"摸牌階段多摸一張牌，且回合結束時若你沒有手牌，摸兩張牌。楊弘為袁術長史，淮南謀臣。",spec:"db1+ednh2"},
+{id:"q28",name:"顏良",kingdom:"qun",kname:"群",hp:4,skill:"河北名將",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且每回合可額外使用兩張【殺】。顏良為河北名將，白馬坡被關羽所斬。",spec:"sbfull+xs2"},
+{id:"q29",name:"文醜",kingdom:"qun",kname:"群",hp:4,skill:"延津猛將",skillDesc:"當你擊殺一名角色後，摸兩張牌，且你計算與其他角色的距離 −1，且起始手牌 +1。文醜為河北名將，延津戰死。",spec:"kd2+do1+sh1"},
+{id:"q30",name:"麴義",kingdom:"qun",kname:"群",hp:4,skill:"先登死士",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1，且每回合可額外使用兩張【殺】。麴義統先登死士，界橋大破公孫瓚。",spec:"sbfar+xs2"},
+{id:"q31",name:"淳于瓊",kingdom:"qun",kname:"群",hp:4,skill:"烏巢守將",skillDesc:"你的手牌上限 +2，且當你受到傷害後摸兩張牌。淳于瓊鎮守烏巢，醉酒失守糧倉。",spec:"hl2+hd2"},
+{id:"q32",name:"高覽",kingdom:"qun",kname:"群",hp:4,skill:"河北庭柱",skillDesc:"你的攻擊範圍 +2，且當你擊殺一名角色後回復 1 點體力。高覽為河北四庭柱之一，官渡降曹。",spec:"rg2+kh1"},
+{id:"q33",name:"蔣義渠",kingdom:"qun",kname:"群",hp:4,skill:"收容袁紹",skillDesc:"回合結束時摸一張牌，且當你受到傷害後隨機棄置來源一張手牌。蔣義渠於官渡戰敗後收容袁紹。",spec:"ed1+hdsc1"},
+{id:"q34",name:"韓猛",kingdom:"qun",kname:"群",hp:4,skill:"運糧驍將",skillDesc:"起始手牌 +2，且每回合可額外使用一張【殺】，且手牌上限 +1。韓猛為袁紹運糧將領，雞洛山糧車被燒。",spec:"sh2+xs1+hl1"},
+{id:"q35",name:"紀靈",kingdom:"qun",kname:"群",hp:4,skill:"三尖兩刃",skillDesc:"你的攻擊範圍 +3，且當你的體力值不大於 2 時你的【殺】傷害 +1。紀靈使三尖兩刃刀，為袁術大將。",spec:"rg3+sblow"},
+{id:"q36",name:"張勳",kingdom:"qun",kname:"群",hp:4,skill:"七路統帥",skillDesc:"摸牌階段多摸一張牌，且當你擊殺一名角色後摸三張牌。張勳為袁術大將，統七路大軍伐呂布。",spec:"db1+kd3"},
+{id:"q37",name:"橋蕤",kingdom:"qun",kname:"群",hp:4,skill:"袁術大將",skillDesc:"當你擊殺一名角色後，摸三張牌，且回合結束時摸兩張牌。橋蕤為袁術大將，蘄陽之戰被擒。",spec:"kd3+ed2"},
+{id:"q38",name:"蒯良",kingdom:"qun",kname:"群",hp:3,skill:"雍容有謀",skillDesc:"回合開始時摸兩張牌，且你的手牌上限 +2。蒯良為劉表謀士，雍容有謀，兄弟共定荊州。",spec:"st2+hl2"},
+{id:"q39",name:"蒯越",kingdom:"qun",kname:"群",hp:3,skill:"平定宗賊",skillDesc:"回合開始時摸一張牌，且摸牌階段多摸兩張牌，且手牌上限 +1。蒯越為劉表謀士，誘殺宗賊平定荊州。",spec:"st1+db2+hl1"},
+{id:"q40",name:"韓嵩",kingdom:"qun",kname:"群",hp:3,skill:"別駕使許",skillDesc:"回合結束時摸一張牌，且回合開始時摸兩張牌。韓嵩任劉表別駕，奉使許昌察曹。",spec:"ed1+st2"},
+{id:"q41",name:"王粲",kingdom:"qun",kname:"群",hp:3,skill:"建安七子",skillDesc:"摸牌階段多摸一張牌，且回合開始時摸兩張牌。王粲為建安七子之首，著《登樓賦》。",spec:"db1+st2"},
+{id:"q42",name:"張松",kingdom:"qun",kname:"群",hp:3,skill:"過目不忘",skillDesc:"摸牌階段多摸三張牌。張松過目不忘，獻西川地圖給劉備。",spec:"db3"},
+{id:"q43",name:"王累",kingdom:"qun",kname:"群",hp:3,skill:"倒懸死諫",skillDesc:"回合結束時若你沒有手牌，摸一張牌，且其他角色計算與你的距離 +1。王累倒懸城門死諫劉璋，忠烈可嘉。",spec:"ednh1+dd1"},
+{id:"q44",name:"鄭度",kingdom:"qun",kname:"群",hp:3,skill:"堅壁清野",skillDesc:"你的手牌上限 +1，且回合結束時摸兩張牌。鄭度獻堅壁清野之計抗劉備，惜未被用。",spec:"hl1+ed2"},
+{id:"q45",name:"黃祖",kingdom:"qun",kname:"群",hp:4,skill:"江夏太守",skillDesc:"你的攻擊範圍 +1，且你的【殺】對距離 2 或以上的目標傷害 +1。黃祖為江夏太守，射殺孫堅。",spec:"rg1+sbfar"},
+{id:"q46",name:"蔡瑁",kingdom:"qun",kname:"群",hp:4,skill:"水軍都督",skillDesc:"摸牌階段多摸一張牌，且當你受到傷害後隨機棄置來源一張手牌，且手牌上限 +1。蔡瑁為荊州水軍都督，襄陽豪族。",spec:"db1+hdsc1+hl1"},
+{id:"q47",name:"張允",kingdom:"qun",kname:"群",hp:4,skill:"水軍副將",skillDesc:"每回合可額外使用一張【殺】，且其他角色計算與你的距離 +1。張允為蔡瑁外甥，同掌荊州水軍。",spec:"xs1+dd1"},
+{id:"q48",name:"張任",kingdom:"qun",kname:"群",hp:4,skill:"落鳳坡箭",skillDesc:"你的攻擊範圍 +2，且當你擊殺一名角色後摸兩張牌。張任為劉璋第一名將，落鳳坡射殺龐統。",spec:"rg2+kd2"},
+{id:"q49",name:"冷苞",kingdom:"qun",kname:"群",hp:4,skill:"決水之計",skillDesc:"當你受到傷害後，摸一張牌，且你的攻擊範圍 +3。冷苞為劉璋名將，曾決水淹劉備軍。",spec:"hd1+rg3"},
+{id:"q50",name:"劉璝",kingdom:"qun",kname:"群",hp:4,skill:"雒城死守",skillDesc:"當你的體力值不大於 2 時，你的【殺】傷害 +1，且你的攻擊範圍 +2，且手牌上限 +1。劉璝死守雒城，力抗劉備。",spec:"sblow+rg2+hl1"},
+{id:"q51",name:"鄧賢",kingdom:"qun",kname:"群",hp:4,skill:"益州驍將",skillDesc:"每回合可額外使用一張【殺】，且你的攻擊範圍 +2，且手牌上限 +1。鄧賢為劉璋將領，守雒城。",spec:"xs1+rg2+hl1"},
+{id:"q52",name:"馬騰",kingdom:"qun",kname:"群",hp:4,skill:"西涼軍閥",skillDesc:"你計算與其他角色的距離 −1，且你的攻擊範圍 +2。馬騰為西涼軍閥，與韓遂雄踞涼州。",spec:"do1+rg2"},
+{id:"q53",name:"韓遂",kingdom:"qun",kname:"群",hp:4,skill:"涼州梟雄",skillDesc:"摸牌階段多摸兩張牌，且你計算與其他角色的距離 −1。韓遂為涼州梟雄，縱橫西涼數十年。",spec:"db2+do1"},
+{id:"q54",name:"成公英",kingdom:"qun",kname:"群",hp:3,skill:"忠心謀主",skillDesc:"回合開始時摸一張牌，且回合結束時摸兩張牌。成公英為韓遂忠心謀士，至死不離。",spec:"st1+ed2"},
+{id:"q55",name:"閻行",kingdom:"qun",kname:"群",hp:4,skill:"矛折馬超",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且你的攻擊範圍 +3。閻行曾以斷矛刺馬超喉，差點得手。",spec:"sbfull+rg3"},
+{id:"q56",name:"梁興",kingdom:"qun",kname:"群",hp:4,skill:"關中十將",skillDesc:"當你擊殺一名角色後，摸兩張牌，且你的攻擊範圍 +2，且手牌上限 +1。梁興為關中十將之一，據藍田抗曹。",spec:"kd2+rg2+hl1"},
+{id:"q57",name:"候選",kingdom:"qun",kname:"群",hp:4,skill:"關中驍將",skillDesc:"每回合可額外使用兩張【殺】，且你的攻擊範圍 +1。候選為關中十將之一，渭南之戰敗走。",spec:"xs2+rg1"},
+{id:"q58",name:"程銀",kingdom:"qun",kname:"群",hp:4,skill:"關中諸將",skillDesc:"起始手牌 +2，且每回合可額外使用兩張【殺】，且手牌上限 +1。程銀為關中十將之一，後降曹操。",spec:"sh2+xs2+hl1"},
+{id:"q59",name:"楊秋",kingdom:"qun",kname:"群",hp:4,skill:"安定守將",skillDesc:"回合結束時摸一張牌，且你對自己使用【桃】時額外回復 1 點體力。楊秋為關中十將之一，守安定降曹。",spec:"ed1+ph1"},
+{id:"q60",name:"公孫瓚",kingdom:"qun",kname:"群",hp:4,skill:"白馬義從",skillDesc:"每回合可額外使用一張【殺】，且你的攻擊範圍 +3。公孫瓚統白馬義從，威震塞北。",spec:"xs1+rg3"},
+{id:"q61",name:"嚴綱",kingdom:"qun",kname:"群",hp:4,skill:"白馬先鋒",skillDesc:"你的【殺】對距離 2 或以上的目標傷害 +1，且你的攻擊範圍 +2，且手牌上限 +1。嚴綱為白馬義從先鋒，界橋戰死。",spec:"sbfar+rg2+hl1"},
+{id:"q62",name:"田楷",kingdom:"qun",kname:"群",hp:4,skill:"青州刺史",skillDesc:"回合開始時摸一張牌，且你的攻擊範圍 +3。田楷為公孫瓚部將，任青州刺史。",spec:"st1+rg3"},
+{id:"q63",name:"公孫淵",kingdom:"qun",kname:"群",hp:4,skill:"遼東燕王",skillDesc:"當你擊殺一名角色後，摸三張牌，且你的攻擊範圍 +2。公孫淵割據遼東自立燕王，被司馬懿所滅。",spec:"kd3+rg2"},
+{id:"q64",name:"卑衍",kingdom:"qun",kname:"群",hp:4,skill:"遼東大將",skillDesc:"當你受到傷害後，摸兩張牌，且你的攻擊範圍 +2。卑衍為公孫淵大將，守遼隧抗司馬懿。",spec:"hd2+rg2"},
+{id:"q65",name:"楊祚",kingdom:"qun",kname:"群",hp:4,skill:"遼東守將",skillDesc:"其他角色計算與你的距離 +1，且你的攻擊範圍 +2。楊祚為公孫淵大將，襄平城破而降。",spec:"dd1+rg2"},
+{id:"q66",name:"張魯",kingdom:"qun",kname:"群",hp:4,skill:"五斗米師君",skillDesc:"你的手牌上限 +2，且起始手牌 +2。張魯以五斗米道治漢中近三十年。",spec:"hl2+sh2"},
+{id:"q67",name:"閻圃",kingdom:"qun",kname:"群",hp:3,skill:"漢中智謀",skillDesc:"回合結束時若你沒有手牌，摸一張牌，且回合開始時摸兩張牌。閻圃為張魯功曹，獻不稱王之智謀。",spec:"ednh1+st2"},
+{id:"q68",name:"楊任",kingdom:"qun",kname:"群",hp:4,skill:"陽平死戰",skillDesc:"你的【殺】對沒有手牌的目標傷害 +1，且你的攻擊範圍 +2，且手牌上限 +1。楊任為張魯大將，戰死陽平關。",spec:"sbnh+rg2+hl1"},
+{id:"q69",name:"楊昂",kingdom:"qun",kname:"群",hp:4,skill:"漢中大將",skillDesc:"當你擊殺一名角色後，摸兩張牌，且起始手牌 +1。楊昂為張魯大將，守陽平關。",spec:"kd2+sh1"},
+{id:"q70",name:"楊松",kingdom:"qun",kname:"群",hp:3,skill:"貪財誤事",skillDesc:"摸牌階段多摸一張牌，且當你受到傷害後隨機棄置來源兩張手牌。楊松貪財收賄，屢誤張魯大事。",spec:"db1+hdsc2"},
+{id:"q71",name:"孟獲",kingdom:"qun",kname:"群",hp:4,skill:"南蠻王",skillDesc:"每回合可額外使用兩張【殺】，且當你擊殺一名角色後摸兩張牌。孟獲為南蠻王，七擒七縱終心服諸葛亮。",spec:"xs2+kd2"},
+{id:"q72",name:"祝融夫人",kingdom:"qun",kname:"群",hp:3,skill:"飛刀女將",skillDesc:"你的【殺】對體力值等於上限的目標傷害 +1，且你計算與其他角色的距離 −1。祝融夫人善飛刀，為孟獲之妻。",spec:"sbfull+do1"},
+{id:"q73",name:"兀突骨",kingdom:"qun",kname:"群",hp:4,skill:"藤甲兵主",skillDesc:"當你受到傷害後，摸三張牌。兀突骨統烏戈國藤甲兵，身長鱗甲刀箭不入。",spec:"hd3"},
+{id:"q74",name:"沙摩柯",kingdom:"qun",kname:"群",hp:4,skill:"五溪蠻王",skillDesc:"你的攻擊範圍 +3，且你的【殺】對沒有手牌的目標傷害 +1。沙摩柯為五溪蠻王，夷陵助蜀射殺甘寧。",spec:"rg3+sbnh"},
+{id:"q75",name:"軻比能",kingdom:"qun",kname:"群",hp:4,skill:"漠南鮮卑王",skillDesc:"你計算與其他角色的距離 −1，且當你擊殺一名角色後摸三張牌，且手牌上限 +1。軻比能統一漠南鮮卑，威脅曹魏北疆。",spec:"do1+kd3+hl1"},
+{id:"q76",name:"步度根",kingdom:"qun",kname:"群",hp:4,skill:"鮮卑首領",skillDesc:"回合開始時摸一張牌，且當你擊殺一名角色後摸三張牌。步度根為鮮卑首領，與軻比能爭雄漠南。",spec:"st1+kd3"},
+{id:"q77",name:"蹋頓",kingdom:"qun",kname:"群",hp:4,skill:"烏桓單于",skillDesc:"當你擊殺一名角色後摸三張牌，且你的【殺】對距離 2 或以上的目標傷害 +1。蹋頓為烏桓單于，白狼山被張遼斬殺。",spec:"kd3+sbfar"}
+);
+function genById(id){ for(var i=0;i<GENERALS.length;i++) if(GENERALS[i].id===id) return GENERALS[i]; return null;}
+/* 技能代碼解析：st 回合開始摸 / db 摸牌多摸 / ed 回合結束摸 / ednh 結束無手牌摸 / hd 受傷摸 / hdsc 受傷棄來源 / sbnh·sbfull·sblow·sbfar 殺增傷條件 / xs 額外殺 / hl 手牌上限 / rg 攻擊範圍 / do·dd 距離 / kd 擊殺摸 / kh 擊殺回復 / sh 起始手牌 / ph 桃增益 / wn 酒殺增益 */
+function parseSpec(code){
+  if(!code) return null;
+  var o = {};
+  code.split("+").forEach(function(part){
+    var m = part.match(/^([a-z]+)(\d*)$/); if(!m) return;
+    o[m[1]] = m[2]==="" ? 1 : parseInt(m[2],10);
+  });
+  return o;
+}
+
+/* ================= 牌組 ================= */
+var SUITS = [{s:"♠",red:false},{s:"♥",red:true},{s:"♣",red:false},{s:"♦",red:true}];
+var RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+var uid = 1;
+function mkCard(name,type,suit,rank){ return {uid:uid++, name:name, type:type, suit:suit.s, red:suit.red, rank:rank};}
+function buildDeck(){
+var d=[], i, s, r;
+function add(name,type,n,suitPool){
+for(i=0;i<n;i++){ s = suitPool[i % suitPool.length]; r = RANKS[Math.floor(Math.random()*RANKS.length)]; d.push(mkCard(name,type,s,r));}
+}
+add("殺","basic",26,[SUITS[0],SUITS[2],SUITS[1],SUITS[3]]);
+add("閃","basic",15,[SUITS[3],SUITS[1],SUITS[3],SUITS[1]]);
+add("桃","basic",8,[SUITS[1],SUITS[3]]);
+add("酒","basic",4,[SUITS[0],SUITS[2]]);
+add("決鬥","trick",3,[SUITS[0],SUITS[2]]);
+add("南蠻入侵","trick",3,[SUITS[0],SUITS[2]]);
+add("萬箭齊發","trick",2,[SUITS[1]]);
+add("過河拆橋","trick",5,[SUITS[0],SUITS[2],SUITS[1]]);
+add("順手牽羊","trick",4,[SUITS[3],SUITS[0]]);
+add("無懈可擊","trick",4,SUITS);
+add("無中生有","trick",2,[SUITS[1]]);
+add("桃園結義","trick",2,[SUITS[1]]);
+add("五穀豐登","trick",2,[SUITS[1]]);
+add("借刀殺人","trick",2,[SUITS[2]]);
+add("火攻","trick",2,[SUITS[1],SUITS[3]]);
+add("鐵索連環","trick",2,[SUITS[0],SUITS[2]]);
+add("樂不思蜀","delay",2,[SUITS[1],SUITS[2]]);
+add("兵糧寸斷","delay",2,[SUITS[0],SUITS[2]]);
+add("閃電","delay",1,[SUITS[0]]);
+function addEquip(name,kind,wid,range,effect,suitPool){
+  var c = mkCard(name,"equip",suitPool[0],RANKS[Math.floor(Math.random()*RANKS.length)]);
+  c.equipKind = kind; c.wid = wid; c.range = range||0; c.effect = effect; d.push(c);
+}
+addEquip("諸葛連弩","weapon","liannu",1,"攻擊範圍 1 · 使用【殺】次數不限",[SUITS[2]]);
+addEquip("雌雄雙股劍","weapon","shuanggu",2,"攻擊範圍 2 · 【殺】造成傷害後，摸一張牌",[SUITS[0]]);
+addEquip("青釭劍","weapon","qinggang",2,"攻擊範圍 2 · 【殺】無視目標的防具",[SUITS[0]]);
+addEquip("古錠刀","weapon","guding",2,"攻擊範圍 2 · 目標沒有手牌時，【殺】傷害 +1",[SUITS[0]]);
+addEquip("青龍偃月刀","weapon","qinglong",3,"攻擊範圍 3 · 【殺】被【閃】抵消後，可再出一張【殺】追擊",[SUITS[0]]);
+addEquip("貫石斧","weapon","guanshi",3,"攻擊範圍 3 · 【殺】被【閃】抵消後，可棄兩張牌強制命中",[SUITS[3]]);
+addEquip("方天畫戟","weapon","fangtian",4,"攻擊範圍 4 · 若此【殺】是你最後一張手牌，可額外指定最多兩名目標",[SUITS[3]]);
+addEquip("麒麟弓","weapon","qilin",5,"攻擊範圍 5 · 【殺】造成傷害後，可棄置目標的一匹坐騎",[SUITS[1]]);
+addEquip("八卦陣","armor","bagua",0,"需要打出【閃】時，可翻開牌堆頂判定：紅色視為打出【閃】",[SUITS[0]]);
+addEquip("八卦陣","armor","bagua",0,"需要打出【閃】時，可翻開牌堆頂判定：紅色視為打出【閃】",[SUITS[2]]);
+addEquip("仁王盾","armor","renwang",0,"鎖定技：黑色的【殺】對你無效",[SUITS[2]]);
+addEquip("藤甲","armor","tengjia",0,"普通【殺】、【南蠻入侵】、【萬箭齊發】的傷害無效；【火攻】傷害 +1",[SUITS[0]]);
+addEquip("白銀獅子","armor","baiyin",0,"鎖定技：你每次受到的傷害最多為 1 點",[SUITS[0]]);
+addEquip("赤兔","horseOff","chitu",0,"進攻坐騎：你計算與其他角色的距離 −1",[SUITS[1]]);
+addEquip("大宛","horseOff","dawan",0,"進攻坐騎：你計算與其他角色的距離 −1",[SUITS[0]]);
+addEquip("的盧","horseDef","dilu",0,"防禦坐騎：其他角色計算與你的距離 +1",[SUITS[1]]);
+addEquip("絕影","horseDef","jueying",0,"防禦坐騎：其他角色計算與你的距離 +1",[SUITS[0]]);
+addEquip("爪黃飛電","horseDef","zhuahuang",0,"防禦坐騎：其他角色計算與你的距離 +1",[SUITS[1]]);
+addEquip("丈八蛇矛","weapon","zhangba",3,"攻擊範圍 3 · 【殺】被【閃】抵消後，摸兩張牌",[SUITS[0]]);
+addEquip("龍膽亮銀槍","weapon","liangyin",2,"攻擊範圍 2 · 【殺】被【閃】抵消後，獲得對方打出的那張【閃】",[SUITS[2]]);
+addEquip("虎頭湛金槍","weapon","hujin",3,"攻擊範圍 3 · 每回合你的第一張【殺】傷害 +1",[SUITS[1]]);
+addEquip("三尖兩刃刀","weapon","sanjian",3,"攻擊範圍 3 · 【殺】造成傷害後，棄置目標的武器（無武器則棄其一張手牌）",[SUITS[2]]);
+addEquip("大鐵戟","weapon","datieji",2,"攻擊範圍 2 · 【殺】對有防具的目標傷害 +1",[SUITS[0]]);
+addEquip("流星錘","weapon","liuxing",2,"攻擊範圍 2 · 【殺】造成傷害後，目標隨機棄置一張手牌",[SUITS[3]]);
+addEquip("七星寶刀","weapon","qixingdao",1,"攻擊範圍 1 · 【殺】造成傷害後，你回復 1 點體力",[SUITS[0]]);
+addEquip("倚天劍","weapon","yitian",2,"攻擊範圍 2 · 【殺】無視【八卦陣】；造成傷害後，獲得目標一張手牌",[SUITS[2]]);
+addEquip("寶雕弓","weapon","baodiao",4,"攻擊範圍 4 · 【殺】被【閃】抵消後，棄置目標一件裝備",[SUITS[1]]);
+addEquip("獸面吞頭連環鎧","armor","shoumian",0,"你受到【殺】的傷害後，傷害來源隨機棄置一張手牌",[SUITS[0]]);
+addEquip("白銀鎧","armor","baiyinkai",0,"你每回合第一次受到的傷害 −1",[SUITS[2]]);
+addEquip("鎖子黃金甲","armor","suozijia",0,"鎖定技：錦囊牌對你造成的傷害無效",[SUITS[1]]);
+addEquip("鶴氅","armor","hechang",0,"需要打出【閃】而你沒有【閃】時，先摸一張牌再尋找【閃】",[SUITS[3]]);
+addEquip("夜照玉獅子","horseDef","yezhao",0,"防禦坐騎：他人與你的距離 +1，且你的攻擊範圍 +1",[SUITS[1]]);
+addEquip("烏雲踏雪","horseOff","wuyun",0,"進攻坐騎：你與他人的距離 −1，且你的攻擊範圍 +1",[SUITS[0]]);
+addEquip("里飛沙","horseOff","lifeisha",0,"進攻坐騎：你與他人的距離 −1，且回合開始時摸一張牌",[SUITS[3]]);
+addEquip("快航","horseDef","kuaihang",0,"防禦坐騎：其他角色計算與你的距離額外 +1（共 +2）",[SUITS[1]]);
+addEquip("驚帆","horseOff","jingfan",0,"進攻坐騎：你與他人的距離 −1，且你的手牌上限 +1",[SUITS[1]]);
+addEquip("紫騂","horseDef","zisao",0,"防禦坐騎：他人與你的距離 +1，且你的手牌上限 +1",[SUITS[3]]);
+addEquip("燎原火","horseOff","liaoyuan",0,"進攻坐騎：你與他人的距離 −1，且你的【殺】對體力 3 或以上的目標傷害 +1",[SUITS[1]]);
+addEquip("白鶴","horseOff","baihe",0,"進攻坐騎：你與他人的距離 −1；裝備此馬時，摸一張牌",[SUITS[2]]);
+addEquip("灰影","horseOff","huiying",0,"進攻坐騎：你與他人的距離 −1；當你擊殺一名角色後，摸一張牌",[SUITS[0]]);
+/* ---- 道具牌（每件一件，洗入牌堆；itemId 對應 useItem 的獨立效果） ---- */
+function addItem(name, iid, effect, suitPool){
+  var c = mkCard(name,"item",suitPool[0],RANKS[Math.floor(Math.random()*RANKS.length)]);
+  c.itemId = iid; c.effect = effect; d.push(c);
+}
+addItem("麻沸散","mafei","回復 2 點體力；亦可在瀕死時作救援牌使用（華佗麻醉方）",[SUITS[1]]);
+addItem("五禽戲","wuqin","回復 1 點體力，並摸一張牌（華佗養生功法）",[SUITS[1]]);
+addItem("漆葉青黏散","qiye","回復 1 點體力，並摸兩張牌（華佗傳樊阿之藥散）",[SUITS[3]]);
+addItem("金瘡藥","jinchuang","回復 1 點體力；亦可在瀕死時作救援牌使用（軍中療傷藥）",[SUITS[0]]);
+addItem("玉真散","yuzhen","回復 1 點體力，並棄置你判定區的一張牌（民間止血藥粉）",[SUITS[3]]);
+addItem("桃花散","taohua","令一名其他角色回復 1 點體力（軍中常備止血散）",[SUITS[1]]);
+addItem("薤葉芸香","haixiang","棄置你判定區的全部牌，並摸一張牌（含於口中可避瘴解毒）",[SUITS[2]]);
+addItem("安樂菜","anlecai","令一名其他角色回復 1 點體力，並棄置其判定區全部牌（孟節解啞泉之毒）",[SUITS[1]]);
+addItem("龍膽草","longdan","回復 1 點體力，並免疫下一次受到的傷害（解黑泉劇毒之草）",[SUITS[2]]);
+addItem("烏頭毒藥","wutou","對一名角色造成 1 點傷害（關羽所中箭毒）",[SUITS[0]]);
+addItem("鴆毒","zhendu","對一名角色造成 2 點傷害，然後你摸一張牌（董卓賜死少帝之劇毒）",[SUITS[0]]);
+addItem("五石散","wushi","摸三張牌，然後受到 1 點傷害（寒食散發熱之效）",[SUITS[2]]);
+addItem("金丹","jindan","回復 2 點體力，並免疫下一次受到的傷害（方士煉製仙丹）",[SUITS[1]]);
+addItem("符水","fushui","令一名其他角色回復 1 點體力並摸一張牌（于吉符水治病）",[SUITS[3]]);
+addItem("太平清領道","taiping","所有存活角色各摸一張牌（張角以符咒聚眾）",[SUITS[1]]);
+addItem("青囊書","qingnang","摸兩張牌，並回復 1 點體力（華佗畢生醫術心血）",[SUITS[2]]);
+addItem("太平要術","taipingshu","翻開牌堆頂三張牌，選一張加入手牌，其餘棄置（南華老仙授張角之天書）",[SUITS[0]]);
+addItem("遁甲天書","dunjia","免疫下一次受到的傷害，並摸一張牌（左慈所修奇書）",[SUITS[2]]);
+addItem("孟德新書","mengde","摸兩張牌，且本回合使用【殺】次數不限（曹操兵法十三篇）",[SUITS[0]]);
+addItem("兵法二十四篇","bingfa24","摸兩張牌，且本回合攻擊範圍 +3（諸葛亮傳姜維之兵法）",[SUITS[3]]);
+addItem("孫子兵法","sunzi","查看一名角色的手牌，並棄置其中一張（魏武註孫子，知彼知己）",[SUITS[2]]);
+addItem("平蠻指掌圖","pingman","獲得一名角色的一張牌，並摸一張牌（呂凱所繪南中地圖）",[SUITS[3]]);
+addItem("西川地理圖","xichuan","從牌堆中搜尋一張裝備牌，加入手牌（張松獻劉備之圖）",[SUITS[1]]);
+addItem("傳國玉璽","yuxi","摸三張牌（受命於天，既壽永昌）",[SUITS[1]]);
+addItem("漢中王印","wangyin","本回合你的【殺】傷害 +1（漢中王印信號令）",[SUITS[1]]);
+addItem("漢壽亭侯印","houyin","摸一張牌，且本回合攻擊範圍 +2（關羽掛印封金之金印）",[SUITS[3]]);
+addItem("虎符","hufu","指定一名裝備武器的角色，令其攻擊其範圍內的另一名角色（調兵最高憑證）",[SUITS[0]]);
+addItem("尚方寶劍","shangfang","對一名角色造成 1 點傷害，並棄置其一件裝備（御賜先斬後奏）",[SUITS[3]]);
+addItem("五色棒","wusebang","令一名角色隨機棄置兩張手牌（曹操棒殺豪強之棒）",[SUITS[0]]);
+addItem("衣帶詔","yidaizhao","所有其他存活角色各棄置一張手牌，你摸兩張牌（獻帝血詔討賊）",[SUITS[1]]);
+addItem("七星燈","qixingdeng","回復 1 點體力；若你體力值不大於 1，額外再回復 1 點（諸葛亮續命之燈）",[SUITS[1]]);
+addItem("木牛流馬","muniu","從棄牌堆取回一張裝備牌；若棄牌堆沒有裝備牌，改為摸兩張牌（諸葛運糧機械）",[SUITS[2]]);
+addItem("孔明燈","kongmingdeng","所有其他存活角色各摸一張牌（升空傳遞求救訊號）",[SUITS[3]]);
+addItem("八陣圖","bazhen","免疫接下來兩次受到的傷害（魚腹浦亂石奇陣）",[SUITS[0]]);
+addItem("饅頭","mantou","所有其他存活角色各回復 1 點體力（渡瀘水代人頭祭祀所創）",[SUITS[1]]);
+addItem("銅雀","tongque","摸兩張牌，然後棄置一張手牌（漳河挖出銅雀，荀攸解為吉兆）",[SUITS[3]]);
+addItem("白玉連環","baiyu","令最多兩名角色進入連環狀態，你摸一張牌（王允連環計之珍寶）",[SUITS[1]]);
+addItem("蜀錦","shujin","令一名其他角色摸兩張牌，你摸一張牌（蜀漢外交珍品）",[SUITS[1]]);
+addItem("羽扇","yushan","本回合你使用的錦囊牌不能被【無懈可擊】抵消（軍師指揮調度之象徵）",[SUITS[3]]);
+addItem("綸巾","lunjin","摸一張牌，且本回合手牌上限 +3（羽扇綸巾，談笑自若）",[SUITS[2]]);
+addItem("赤幘","chize","本回合你的【殺】傷害 +1，且可額外使用一張【殺】（孫堅戰場標誌紅頭巾）",[SUITS[1]]);
+addItem("戰袍","zhanpao","免疫下一次受到的傷害，且本回合攻擊範圍 +1（許褚裸衣惡鬥之戰袍）",[SUITS[0]]);
+addItem("鐵車","tieche","對所有與你距離 1 的角色各造成 1 點傷害（西羌鐵蒺藜戰車）",[SUITS[0]]);
+addItem("袖箭","xiujian","對一名角色造成 1 點傷害，並令其隨機棄置一張手牌（暗器袖箭）",[SUITS[2]]);
+addItem("飛刀","feidao","對最多兩名角色各造成 1 點傷害（祝融夫人五口飛刀）",[SUITS[3]]);
+addItem("手戟","shouji","對距離 2 內的一名角色造成 1 點傷害（典韋飛戟，五步必中）",[SUITS[0]]);
+addItem("鐵鞭","tiebian","對一名角色造成 1 點傷害，並棄置其一匹坐騎（黃蓋水戰鐵鞭）",[SUITS[2]]);
+addItem("銅錘","tongchui","對一名體力 3 或以上的角色造成 2 點傷害（越吉元帥銅錘）",[SUITS[0]]);
+addItem("狼牙棒","langya","對一名連環狀態的角色造成 2 點傷害（兀突骨狼牙棒破軍）",[SUITS[0]]);
+addItem("鐵蒺藜骨朵","jili","對一名角色造成 1 點傷害，並令其進入連環狀態（沙摩柯鐵蒺藜骨朵）",[SUITS[0]]);
+addItem("大鐵鎚","datiechui","棄置一名角色的全部裝備（忙牙長大鐵鎚砸陣）",[SUITS[2]]);
+addItem("雙鐵錘","shuangtiechui","令最多兩名角色各棄置一張手牌（武安國雙鐵錘）",[SUITS[0]]);
+addItem("大槊","dashuo","本回合攻擊範圍 +2，且你的第一張【殺】傷害 +1（顏良文醜所使大槊）",[SUITS[0]]);
+addItem("梨花開山斧","lihua","對一名角色造成 1 點傷害；若其裝備了武器，棄置其武器（邢道榮梨花開山斧）",[SUITS[2]]);
+addItem("象鼻刀","xiangbi","對距離 1 的一名角色造成 1 點傷害，並摸一張牌（潘璋象鼻刀奪青龍刀）",[SUITS[3]]);
+addItem("綠沉槍","lvchen","對距離 3 內的一名角色造成 1 點傷害（姜維綠沉槍）",[SUITS[2]]);
+addItem("梨花槍","lihuaqiang","對距離 2 內的一名角色造成 1 點傷害，並摸一張牌（張繡梨花槍絕技）",[SUITS[1]]);
+addItem("點鋼槍","diangang","對一名角色造成 1 點傷害；若其裝備了防具，改為 2 點（文醜點鋼槍）",[SUITS[0]]);
+addItem("梅花槍","meihua","對一名角色造成 1 點傷害，並回復自己 1 點體力（霍峻梅花槍）",[SUITS[1]]);
+addItem("鐵脊蛇矛","tieji","對一名角色造成 1 點傷害，並令其進入連環狀態（程普鐵脊蛇矛）",[SUITS[0]]);
+addItem("鑌鐵點鋼槍","bintie","對距離 1 的一名角色造成 2 點傷害（太史慈鑌鐵點鋼槍）",[SUITS[0]]);
+addItem("雕翎弓","diaoling","對一名角色造成 1 點傷害，並棄置其防具（太史慈雕翎弓弦不虛發）",[SUITS[1]]);
+addItem("雀畫弓","quehua","對一名角色造成 1 點傷害，並棄置其判定區一張牌（趙雲江上射斷帆索）",[SUITS[3]]);
+addItem("神臂弓","shenbi","棄置你一張手牌，對一名角色造成 2 點傷害（姜維神臂弓）",[SUITS[0]]);
+addItem("鐵胎弓","tietai","對一名角色造成 1 點傷害；若其體力全滿，改為 2 點（曹彰鐵胎弓）",[SUITS[2]]);
+addItem("養由基弓","yangyouji","對一名角色造成 1 點傷害；然後翻開牌堆頂一張牌，若為紅色，你摸一張牌（黃忠寶雕弓，百步穿楊）",[SUITS[1]]);
+addItem("李廣弓","liguang","對距離 2 或以上的一名角色造成 2 點傷害（呂布轅門射戟所用強弓）",[SUITS[0]]);
+addItem("思召劍","sizhao","摸兩張牌，並查看牌堆頂的一張牌（袁紹思召劍，夜間發光）",[SUITS[3]]);
+addItem("松紋古定劍","songwen","回復 1 點體力，棄置你判定區全部牌，並免疫下一次傷害（諸葛亮儀仗佩劍）",[SUITS[2]]);
+addItem("七寶金冠","jinguan","獲得一名角色的武器（王允以七寶嵌花金冠交好呂布）",[SUITS[1]]);
+addItem("孫權佩劍","peijian","本回合使用【殺】次數不限，且攻擊範圍 +1（孫權白虹、紫電等六柄名劍）",[SUITS[3]]);
+shuffle(d); return d;
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;} return a;}
+
+/* ================= 遊戲狀態 ================= */
+var G = null; // game state
+var IDNAME = {lord:"主公", loyal:"忠臣", rebel:"反賊", traitor:"內奸", solo:"個人對戰"};
+var GAME_MODE = "identity"; // "identity" 身份模式 | "solo" 個人對戰（選將頁揀）
+
+function newGame(playerGenId, mode){
+var solo = (mode === "solo");
+var gens = GENERALS.slice(); shuffle(gens);
+var ids = solo ? ["solo","solo","solo","solo","solo"] : ["lord","loyal","rebel","rebel","traitor"];
+if(!solo) shuffle(ids);
+// 保證玩家不是必定主公：隨機分配即可；找出主公後將其排到先手位
+var players = [];
+var chosen = genById(playerGenId);
+var rest = gens.filter(function(g){ return g.id!==playerGenId;}).slice(0,4);
+var genFor = [chosen, rest[0], rest[1], rest[2], rest[3]];
+for(var i=0;i<5;i++){
+var g = genFor[i];
+var isLord = !solo && ids[i]==="lord";
+players.push({
+seat:i, isAI:i!==0, gen:g, identity:ids[i],
+maxHp:g.hp + (isLord?1:0), hp:g.hp + (isLord?1:0),
+hand:[], alive:true, shaUsed:0, skillUsed:false, drunk:false,
+equip:{weapon:null, armor:null, horseOff:null, horseDef:null}, judge:[], chained:false,
+spec: parseSpec(g.spec),
+flags:{immune:0, dmgPlus:0, rangePlus:0, handPlus:0, shaFree:false, trickShield:false, firstShaPlus:false},
+lastAct:"", suspicion: solo? 0 : (i===0?0: (isLord?-99:0))
+});
+}
+G = { players:players, deck:buildDeck(), discard:[], turn:0, round:1, showIds:false, over:false, busy:false,
+humanPlayResolver:null, promptResolver:null, mode:null, selCard:null, selCards:[],
+gameMode: solo? "solo" : "identity",
+lordSeat: solo? 0 : players.findIndex(function(p){return p.identity==="lord";})};
+// 起始手牌 4 張（技能 sh 可增加）
+players.forEach(function(p){ drawCards(p, 4 + (p.spec && p.spec.sh ? p.spec.sh : 0));});
+if(solo){
+// 個人對戰：冇主公、冇先手加成，由你（座位一）率先行動，輪次以你的回合計
+G.turn = 0;
+log("個人對戰開始！五人各自為戰，沒有身份、沒有隊友，最後生存的一人獲勝。");
+log("由你率先行動。所有對手都會攻擊任何人——包括你。");
+} else {
+// 主公先行：將回合次序設為主公
+G.turn = G.lordSeat;
+log("對局開始！" + players[G.lordSeat].gen.name + "（" + players[G.lordSeat].gen.kname + "）為主公，率先行動。");
+log("你的身份是，武將——" + chosen.skill + "。");
+}
+}
+
+function drawCards(p, n){
+var got=[];
+for(var i=0;i<n;i++){
+if(G.deck.length===0){ G.deck = shuffle(G.discard); G.discard=[]; if(G.deck.length===0) break; log("牌堆已空，將棄牌堆洗混重用。");}
+var c = G.deck.pop(); p.hand.push(c); got.push(c);
+}
+return got;
+}
+function removeFromHand(p, card){
+var i = p.hand.findIndex(function(c){ return c.uid===card.uid;});
+if(i>=0) p.hand.splice(i,1);
+}
+function discardCard(p, card){ removeFromHand(p, card); G.discard.push(card);}
+function seatDistance(a, b){
+// a,b 為 players 物件；回傳 a 到 b 的距離（含坐騎與馬超【馬術】）
+var alive = G.players.filter(function(p){return p.alive;});
+var ia = alive.indexOf(a), ib = alive.indexOf(b);
+var n = alive.length;
+var d = Math.abs(ia-ib); d = Math.min(d, n-d);
+if(b.equip && b.equip.horseDef) d += 1;
+if(b.equip && b.equip.horseDef && b.equip.horseDef.wid==="kuaihang") d += 1;
+if(a.equip && a.equip.horseOff) d -= 1;
+if(a.gen.id==="machao") d -= 1;
+if(a.spec && a.spec.do) d -= 1;
+if(b.spec && b.spec.dd) d += 1;
+return Math.max(1, d);
+}
+function attackRange(p){
+  var r = ((p.equip && p.equip.weapon) ? p.equip.weapon.range : 1) + (p.spec && p.spec.rg ? p.spec.rg : 0) + (p.flags && p.flags.rangePlus ? p.flags.rangePlus : 0);
+  if(p.equip && p.equip.horseDef && p.equip.horseDef.wid==="yezhao") r += 1;
+  if(p.equip && p.equip.horseOff && p.equip.horseOff.wid==="wuyun") r += 1;
+  return r;
+}
+function handLimitOf(p){
+  var h = p.hp + (p.spec && p.spec.hl ? p.spec.hl : 0) + (p.flags && p.flags.handPlus ? p.flags.handPlus : 0);
+  if(p.equip && p.equip.horseOff && p.equip.horseOff.wid==="jingfan") h += 1;
+  if(p.equip && p.equip.horseDef && p.equip.horseDef.wid==="zisao") h += 1;
+  return h;
+}
+function hasAnyCard(p){
+return p.hand.length>0 || (p.equip && (p.equip.weapon||p.equip.armor||p.equip.horseOff||p.equip.horseDef)) || (p.judge && p.judge.length>0);
+}
+function nextAlive(fromPlayer){
+var start = G.players.indexOf(fromPlayer);
+for(var i=1;i<=5;i++){ var p = G.players[(start+i)%5]; if(p.alive) return p; }
+return null;
+}
+function othersAlive(p){ return G.players.filter(function(x){ return x.alive && x!==p;});}
+
+/* ================= 畫面渲染 ================= */
+var $ = function(id){ return document.getElementById(id);};
+function hearts(p){
+var s="";
+for(var i=0;i<p.maxHp;i++) s += i<p.hp? "♥": '<span class="off">♥</span>';
+return s;
+}
+function beads(p){
+var out = "";
+for(var i=0;i<p.maxHp;i++) out += '<span class="bead' + (i<p.hp? "": " off") + '"></span>';
+return out;
+}
+var SEAT_CN = ["一","二","三","四","五","六","七","八"];
+function idBadge(p){
+if(G && G.gameMode==="solo") return '<span class="idbadge solo">個人</span>';
+var show = (p.identity==="lord") ||!p.alive || p===G.players[0] || G.showIds;
+if(!show) return '<span class="idbadge hidden">身份未明</span>';
+return '<span class="idbadge '+p.identity+'">'+IDNAME[p.identity]+'</span>';
+}
+function render(){
+if(!G) return;
+var me = G.players[0];
+// 對手座位（依座位次序，主公在前亦可）
+var seatsHtml = "";
+G.players.slice(1).concat([]).forEach(function(p){
+seatsHtml += seatHtml(p);
+});
+// 依回合順序由主公起排對手，視覺更清楚：直接用 seat 次序
+$("seats").innerHTML = seatsHtml;
+$("deckCount").textContent = "餘 " + G.deck.length + " 張";
+$("discardTop").textContent = G.discard.length? ("頂：" + G.discard[G.discard.length-1].name): "（空）";
+// 手機橫向頂欄與枱面：牌堆數＋輪次、最近打出嘅牌（棄牌堆頂五張）
+var hm = $("hudMid"); if(hm) hm.textContent = (G.gameMode==="solo" ? "個人對戰 · " : "") + "牌堆 " + G.deck.length + " · 第 " + (G.round || 1) + " 輪";
+var hdk = $("hudDeck"); if(hdk) hdk.textContent = "牌堆 " + G.deck.length;
+var pr = $("playRow");
+if(pr){
+var rec = G.discard.slice(-5);
+pr.innerHTML = rec.length? rec.map(function(c){ return '<span class="mini' + (c.red? " red":"") + '"><b>' + c.name + '</b><i>' + c.suit + c.rank + '</i></span>'; }).join("") : '<span class="mini empty">枱面未有牌</span>';
+}
+// 自己：左下大頭卡（官方卡面格式）＋右下裝備欄
+var mh = '<div class="gcard">'
++ '<div class="gc-portrait pk-'+me.gen.kingdom+'" aria-hidden="true"><span class="gc-char">'+me.gen.name.charAt(0)+'</span></div>'
++ '<div class="gc-strip pk-'+me.gen.kingdom+'"><span class="gc-fac">'+me.gen.kname+'</span><span class="gc-vname">'+me.gen.name+'</span></div>'
++ '<div class="gc-idwrap">'+idBadge(me)+(me.chained? ' <span class="chainbadge">連環</span>': "")+'</div>'
++ '<div class="gc-beads" role="img" aria-label="體力 '+me.hp+'/'+me.maxHp+'">'+beads(me)+'</div>'
++ '<span class="gc-hpnum">'+me.hp+'</span>'
++ '<div class="gc-equip">技能【' + me.gen.skill + '】</div>'
++ '</div>'
++ '<div class="self-under"><span class="skillname">'+me.gen.skill+'</span><span class="skillshort">'+skillShort(me.gen)+'</span><button type="button" class="fullbtn" id="mySkillFull">技能全文</button></div>';
+$("myHead").innerHTML = mh;
+var eqBox = $("myEquip");
+if(eqBox){
+var eqRowHtml = function(ic, slot){
+var c = me.equip[slot];
+return '<div class="eq-row"><span class="eq-ic">'+ic+'</span>' + (c? '<span class="eqitem" data-slot="' + slot + '" title="撳睇【' + c.name + '】全文">' + c.name + '</span>': '<span class="eq-empty">（空）</span>') + '</div>';
+};
+eqBox.innerHTML = '<div class="eq-title">裝備</div>'
++ eqRowHtml("武", "weapon") + eqRowHtml("防", "armor") + eqRowHtml("−1", "horseOff") + eqRowHtml("+1", "horseDef")
++ (me.judge.length? '<div class="eq-judge">判定區：' + me.judge.map(function(c){return '<span class="jzitem" data-uid="' + c.uid + '" title="撳睇【' + c.name + '】全文">【' + c.name + '】</span>';}).join(" ") + '</div>': "")
++ '<div class="eq-judge">手牌 ' + me.hand.length + ' 張</div>';
+}
+renderHand();
+// 座位點擊（選目標）
+Array.prototype.forEach.call(document.querySelectorAll(".seat.targetable"), function(el){
+el.addEventListener("click", function(){ onSeatClick(parseInt(el.getAttribute("data-seat"),10));});
+});
+// 卡牌全文入口（技能名／裝備名撳開彈窗；stopPropagation 避免誤觸選目標）
+var sfBtn = $("mySkillFull");
+if(sfBtn) sfBtn.addEventListener("click", function(){ showGeneralDetail(me.gen, false); });
+Array.prototype.forEach.call(document.querySelectorAll(".eqitem"), function(el){
+el.addEventListener("click", function(e){
+e.stopPropagation();
+var seatEl = el.closest(".seat");
+var p = seatEl ? G.players.find(function(x){ return x.seat===parseInt(seatEl.getAttribute("data-seat"),10); }) : me;
+var c = p && p.equip[el.getAttribute("data-slot")];
+if(c) showCardDetail(c);
+});
+});
+Array.prototype.forEach.call(document.querySelectorAll(".seat .dgen"), function(el){
+el.addEventListener("click", function(e){
+e.stopPropagation();
+var g = genById(el.getAttribute("data-genid"));
+if(g) showGeneralDetail(g, false);
+});
+});
+Array.prototype.forEach.call(document.querySelectorAll(".seat .jzitem"), function(el){
+el.addEventListener("click", function(e){
+e.stopPropagation();
+var seatEl = el.closest(".seat");
+var p = seatEl ? G.players.find(function(x){ return x.seat===parseInt(seatEl.getAttribute("data-seat"),10); }) : G.players[0];
+var c = p && p.judge.find(function(x){ return x.uid===parseInt(el.getAttribute("data-uid"),10); });
+if(c) showCardDetail(c);
+});
+});
+}
+function equipText(p){
+var parts = [];
+if(p.equip.weapon) parts.push("武【" + p.equip.weapon.name + "】");
+if(p.equip.armor) parts.push("防【" + p.equip.armor.name + "】");
+if(p.equip.horseOff) parts.push("−1馬【" + p.equip.horseOff.name + "】");
+if(p.equip.horseDef) parts.push("+1馬【" + p.equip.horseDef.name + "】");
+return parts.length? parts.join(" ") : "（無）";
+}
+function seatHtml(p){
+var me = G.players[0];
+var dist = p.alive? seatDistance(me, p): "—";
+var cls = "seat" + (p.alive?"":" dead") + (G.players[G.turn]===p && p.alive? " turn":"") + (isTargetable(p)?" targetable":"");
+var thinking = (G.busy && G.players[G.turn]===p && p.isAI && p.alive)? '<span class="thinking">思考中…</span>': "";
+var eq = (p.equip.weapon||p.equip.armor||p.equip.horseOff||p.equip.horseDef)? equipHtml(p): "未裝備";
+var jz = p.judge.length? '　判定：' + p.judge.map(function(c){return '<span class="jzitem" data-uid="' + c.uid + '" title="撳睇【' + c.name + '】全文">【' + c.name + '】</span>';}).join(" "): "";
+var chain = p.chained? ' <span class="chainbadge">連環</span>': "";
+var last = p.lastAct? '<span class="lastact">'+escapeHtml(p.lastAct)+'</span>': "";
+return '<div class="'+cls+'" data-seat="'+p.seat+'"' + (isTargetable(p)? ' role="button" tabindex="0" aria-label="選擇 ' + p.gen.name + ' 為目標"': "") + '>'
++ '<div class="gcard">'
++ '<div class="gc-portrait pk-'+p.gen.kingdom+'" aria-hidden="true"><span class="gc-char">'+p.gen.name.charAt(0)+'</span></div>'
++ '<div class="gc-strip pk-'+p.gen.kingdom+'"><span class="gc-fac">'+p.gen.kname+'</span><span class="gc-vname">'+p.gen.name+'</span></div>'
++ '<div class="gc-idwrap">'+idBadge(p)+chain+'</div>'
++ '<div class="gc-beads" role="img" aria-label="體力 '+p.hp+'/'+p.maxHp+'">'+beads(p)+'</div>'
++ (p.alive? "": '<span class="deadstamp">陣亡</span>')
++ '<span class="gc-hpnum">'+p.hp+'</span>'
++ '<div class="gc-equip">'+eq+jz+'</div>'
++ '</div>'
++ '<div class="gc-under"><span class="skillname dgen" data-genid="'+p.gen.id+'" title="撳睇 '+p.gen.name+' 技能全文">'+p.gen.skill+'</span><span>手牌 '+p.hand.length+'</span><span>距離 '+dist+'</span>'+thinking+last+'</div>'
++ '<div class="seatno">'+(SEAT_CN[p.seat]||(p.seat+1))+'</div></div>';
+}
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function isTargetable(p){
+if(!G || G.over ||!p.alive || p===G.players[0]) return false;
+if(G.mode==="target" && G.selCard) return validTargets(G.players[0], G.selCard).indexOf(p)>=0;
+if(G.mode==="skillTarget") return true;
+return false;
+}
+function cardConvNote(p, c){
+if(p.gen.id==="guanyu" && c.red) return "武聖：可當殺";
+if(p.gen.id==="zhaoyun" && c.name==="殺") return "龍膽：可當閃";
+if(p.gen.id==="zhaoyun" && c.name==="閃") return "龍膽：可當殺";
+if(p.gen.id==="zhenji" &&!c.red) return "傾國：可當閃";
+return "";
+}
+/* ================= 卡面短版與全文彈窗 =================
+   卡面只出精簡短版（保留關鍵效果）；撳卡（或卡上「全文」標籤）彈出大窗睇全文。
+   武將短版：擴充武將的 skillDesc 首句即完整效果，典故句不入卡面；個別長技能另有手寫短版。
+   裝備／道具短版：c.effect 尾部括號內為典故出處，不入卡面；效果本體全保留。
+   基本／錦囊／延時錦囊原本無 effect 文字，短版與全文由 CARD_INFO 提供。 */
+var CARD_INFO = {
+"殺":{short:"攻擊範圍內一名角色：出【閃】抵消，否則受 1 點傷害",full:"出牌階段對攻擊範圍內的一名角色使用。目標須打出一張【閃】抵消，否則受到 1 點傷害。攻擊範圍由武器決定（未裝備武器為 1）；每回合通常限用一張，諸葛連弩、張飛咆哮等情況除外。"},
+"閃":{short:"抵消一張【殺】的效果（回應時打出）",full:"回應牌：當【殺】或【萬箭齊發】指向你時打出，抵消其效果，不能在出牌階段主動使用。趙雲的龍膽可將【閃】當【殺】使用。"},
+"桃":{short:"回復 1 點體力；瀕死時可救任何人",full:"出牌階段對自己使用，回復 1 點體力（不能超過體力上限）；任何角色瀕死時，可對其使用，令其回復 1 點體力。"},
+"酒":{short:"下一張【殺】傷害 +1；瀕死時可自救",full:"出牌階段對自己使用：你本回合下一張【殺】造成的傷害 +1。瀕死時可對自己使用，回復 1 點體力。"},
+"決鬥":{short:"與目標輪流出【殺】，先出不了者受 1 點傷害",full:"指定一名角色與你決鬥：由目標先出【殺】，雙方輪流出【殺】回應，先出不了的一方受到 1 點傷害。與呂布決鬥時，對方每次需打出兩張【殺】。"},
+"南蠻入侵":{short:"所有其他角色須出【殺】，否則受 1 點傷害",full:"所有其他角色須各打出一張【殺】，否則受到 1 點傷害。藤甲可免疫此傷害。"},
+"萬箭齊發":{short:"所有其他角色須出【閃】，否則受 1 點傷害",full:"所有其他角色須各打出一張【閃】，否則受到 1 點傷害。藤甲可免疫此傷害。"},
+"過河拆橋":{short:"棄置一名角色的一張牌（手牌／裝備／判定）",full:"棄置一名角色的一張牌：可選其一張手牌、裝備牌或判定區的牌棄置。"},
+"順手牽羊":{short:"獲得距離 1 內一名角色的一張牌",full:"獲得與你距離 1 的一名角色的一張牌：可選其一張手牌、裝備牌或判定區的牌。"},
+"無懈可擊":{short:"抵消一張指向自己的錦囊（回應時打出）",full:"回應牌：當一張錦囊牌對一名角色生效前打出，抵消該錦囊對該角色的效果，不能在出牌階段主動使用。"},
+"無中生有":{short:"摸兩張牌",full:"使用後立即摸兩張牌。"},
+"桃園結義":{short:"所有存活角色各回復 1 點體力",full:"所有存活角色各回復 1 點體力（不能超過各自的體力上限）。"},
+"五穀豐登":{short:"亮出存活人數張牌，各人依次揀一張",full:"亮出牌堆頂等同存活角色數量的牌，由你開始，每名存活角色依次揀一張加入手牌。"},
+"借刀殺人":{short:"令持武器者攻擊其範圍內角色，否則奪其武器",full:"指定一名裝備了武器的角色：其須對其攻擊範圍內由你指定的另一名角色使用一張【殺】，否則你獲得其武器。"},
+"火攻":{short:"目標展示手牌，你棄同花色牌造成 1 點火焰傷害",full:"指定一名有手牌的角色：其展示一張手牌，你棄置一張同花色的手牌，對其造成 1 點火焰傷害（對藤甲傷害 +1）。"},
+"鐵索連環":{short:"橫置／解除最多兩名角色連環狀態；或重鑄摸一張",full:"選擇最多兩名角色，橫置或解除其連環狀態；或重鑄此牌：棄置並摸一張牌。處於連環狀態的角色受到火焰或雷電傷害時，傷害會傳導至所有連環狀態的角色，結算後解除連環。"},
+"樂不思蜀":{short:"延時錦囊：判定非紅桃，跳過出牌階段",full:"延時錦囊：置入目標的判定區。其回合判定階段翻開牌堆頂一張牌作判定：若不為紅桃，跳過其出牌階段；判定後棄置此牌。"},
+"兵糧寸斷":{short:"延時錦囊：判定非草花，跳過摸牌階段",full:"延時錦囊：置入目標的判定區。其回合判定階段翻開牌堆頂一張牌作判定：若不為草花，跳過其摸牌階段；判定後棄置此牌。"},
+"閃電":{short:"延時錦囊：判定黑桃 2–9 受 3 點雷電傷害，否則移交下家",full:"延時錦囊：置入自己的判定區。角色回合判定階段翻開牌堆頂一張牌作判定：若為黑桃 2–9，該角色受到 3 點雷電傷害並棄置此牌；否則將【閃電】移交下家的判定區。"}
+};
+var SKILL_SHORT_OVERRIDE = {
+xiahoudun:"受傷害後判定：紅色，來源受 1 點傷害；黑色，來源棄兩張手牌或受 1 點傷害。",
+zhouyu:"英姿：摸牌多摸一張。反間：限一次，目標猜一花色後翻牌堆頂驗證，猜錯受 1 點傷害；驗證的牌歸目標。"
+};
+function skillShort(g){
+  if(SKILL_SHORT_OVERRIDE[g.id]) return SKILL_SHORT_OVERRIDE[g.id];
+  var d = g.skillDesc || "";
+  if(g.spec){ var i = d.indexOf("。"); if(i > 0) return d.slice(0, i + 1); }
+  return d;
+}
+function shortEffect(c){
+  if(c.effect){
+    var t = c.effect, li = t.lastIndexOf("（");
+    if(li > 0 && t.charAt(t.length - 1) === "）") t = t.slice(0, li);
+    return t;
+  }
+  var info = CARD_INFO[c.name];
+  return info ? info.short : "";
+}
+function fullEffect(c){
+  if(c.effect) return c.effect;
+  var info = CARD_INFO[c.name];
+  return info ? info.full : "";
+}
+function cardTypeLabel(c){
+  if(c.type === "basic") return "基本牌";
+  if(c.type === "delay") return "延時錦囊";
+  if(c.type === "item") return "道具牌";
+  if(c.type === "equip"){
+    if(c.equipKind === "weapon") return "裝備牌 · 武器";
+    if(c.equipKind === "armor") return "裝備牌 · 防具";
+    if(c.equipKind === "horseOff") return "裝備牌 · 進攻坐騎";
+    return "裝備牌 · 防禦坐騎";
+  }
+  return "錦囊牌";
+}
+function equipHtml(p){
+  var parts = [];
+  function it(slot, label, c){ if(c) parts.push('<span class="eqitem" data-slot="' + slot + '" title="撳睇【' + c.name + '】全文">' + label + '【' + c.name + '】</span>'); }
+  it("weapon", "武", p.equip.weapon);
+  it("armor", "防", p.equip.armor);
+  it("horseOff", "−1馬", p.equip.horseOff);
+  it("horseDef", "+1馬", p.equip.horseDef);
+  return parts.length ? parts.join(" ") : "（無）";
+}
+var cardDetailOpen = false, cardPickGenId = null;
+function closeCardDetail(){
+  cardDetailOpen = false; cardPickGenId = null;
+  var ov = $("cardOverlay"); if(ov) ov.style.display = "none";
+}
+function fillCardDetail(title, metaHtml, skillLine, bodyText, pickGenId){
+  $("cardTitle").textContent = title;
+  $("cardMeta").innerHTML = metaHtml || "";
+  var body = $("cardBody"); body.innerHTML = "";
+  if(skillLine){
+    var s = document.createElement("div"); s.className = "skilline"; s.textContent = skillLine; body.appendChild(s);
+  }
+  var p = document.createElement("div"); p.textContent = bodyText || ""; body.appendChild(p);
+  cardPickGenId = pickGenId || null;
+  $("cardPickBtn").style.display = cardPickGenId ? "" : "none";
+  cardDetailOpen = true;
+  var ov = $("cardOverlay"); ov.style.display = "flex"; ov.scrollTop = 0;
+  $("cardBox").scrollTop = 0; body.scrollTop = 0;
+  var cb = $("cardCloseBtn"); if(cb) cb.focus();
+}
+function showGeneralDetail(g, canPick){
+  if(!g) return;
+  var heartsStr = ""; for(var i = 0; i < g.hp; i++) heartsStr += "♥";
+  fillCardDetail(g.name,
+    '<span class="kbadge k-' + g.kingdom + '">' + g.kname + '</span><span>體力 ' + g.hp + '（' + heartsStr + '）</span><span>武將卡</span>',
+    "技能【" + g.skill + "】", g.skillDesc, canPick ? g.id : null);
+}
+function showCardDetail(c){
+  if(!c) return;
+  var meta = '<span>' + cardTypeLabel(c) + '</span><span>' + c.suit + ' ' + c.rank + '</span>'
+    + ((c.type === "equip" && c.equipKind === "weapon" && c.range) ? '<span>攻擊範圍 ' + c.range + '</span>' : "");
+  fillCardDetail(c.name, meta, "", fullEffect(c), null);
+}
+(function(){
+  var ov = $("cardOverlay");
+  if(ov) ov.addEventListener("click", function(e){ if(e.target === ov) closeCardDetail(); });
+  var cb = $("cardCloseBtn"); if(cb) cb.addEventListener("click", closeCardDetail);
+  var cb2 = $("cardCloseBtn2"); if(cb2) cb2.addEventListener("click", closeCardDetail);
+  var pb = $("cardPickBtn");
+  if(pb) pb.addEventListener("click", function(){ var id = cardPickGenId; closeCardDetail(); if(id) startGame(id); });
+  document.addEventListener("keydown", function(e){
+    if(cardDetailOpen && (e.key === "Escape" || e.keyCode === 27)) closeCardDetail();
+  });
+})();
+
+function renderHand(){
+var me = G.players[0];
+var box = $("myHand");
+if(!me.hand.length){ box.innerHTML = '<div class="hand-empty">（沒有手牌）</div>'; return;}
+box.innerHTML = me.hand.map(function(c){
+var sel = (G.selCard && G.selCard.uid===c.uid) || G.selCards.indexOf(c)>=0;
+var conv = cardConvNote(me, c);
+var ctypeText = c.type==="basic" ? "基本牌" : c.type==="equip" ? "裝備牌" : c.type==="delay" ? "延時錦囊" : c.type==="item" ? "道具牌" : "錦囊牌";
+return '<button type="button" class="hcard'+(c.red?" red":"")+(sel?" sel":"")+'" data-uid="'+c.uid+'">'
++ '<span class="corner">'+c.rank+'<br>'+c.suit+'</span>'
++ '<span class="cname">'+c.name+'</span>'
++ '<span class="ctype">'+ctypeText+'</span>'
++ (shortEffect(c)?'<span class="ceff">'+shortEffect(c)+'</span>':"")
++ (conv?'<span class="conv">'+conv+'</span>':"")
++ '<span class="fullhint" role="button" aria-label="睇【'+c.name+'】全文">全文</span>'
++ '</button>';
+}).join("");
+Array.prototype.forEach.call(box.querySelectorAll(".hcard"), function(el){
+el.addEventListener("click", function(){
+var c = me.hand.find(function(x){ return x.uid===parseInt(el.getAttribute("data-uid"),10);});
+if(c) onCardClick(c);
+});
+});
+Array.prototype.forEach.call(box.querySelectorAll(".fullhint"), function(el){
+el.addEventListener("click", function(e){
+e.stopPropagation();
+var host = el.parentNode;
+var c = me.hand.find(function(x){ return x.uid===parseInt(host.getAttribute("data-uid"),10);});
+if(c) showCardDetail(c);
+});
+});
+}
+function log(msg){
+var box = $("logBox"); if(!box) return;
+var d = document.createElement("div"); d.textContent = msg;
+box.insertBefore(d, box.firstChild);
+while(box.children.length>60) box.removeChild(box.lastChild);
+// 枱面中央戰況文字：顯示最新兩條戰況（判定結果、技能發動等）
+var bt = $("battleText");
+if(bt){ bt.textContent = box.children.length? box.children[0].textContent : ""; }
+}
+function setPhase(who, hint){ $("phaseWho").textContent = who; $("phaseHint").textContent = hint;}
+function sleep(ms){ return new Promise(function(r){ var left = ms; var iv = setInterval(function(){ if(!window.__sgkPaused){ left -= 40; if(left <= 0){ clearInterval(iv); r(); } } }, 40); });}
+</script>
+<script>
+"use strict";
+/* ================= 通用詢問（人類回應） ================= */
+function askHuman(question, options){
+  return new Promise(function(resolve){
+    var bar = $("promptBar");
+    $("promptQ").textContent = question;
+    var box = $("promptOpts"); box.innerHTML = "";
+    options.forEach(function(o){
+      var b = document.createElement("button");
+      b.type="button"; b.className="btn" + (o.primary?" primary":"");
+      b.textContent = o.label; b.disabled = !!o.disabled;
+      b.addEventListener("click", function(){
+        bar.style.display="none"; box.innerHTML="";
+        G.promptResolver = null; resolve(o.value);
+      });
+      box.appendChild(b);
+    });
+    bar.style.display="block";
+    G.promptResolver = resolve;
+  });
+}
+function aiThink(){
+  // 個人對戰中玩家陣亡後自動觀戰：加快 AI 對打，唔使等太耐先分到勝負
+  if(G && G.gameMode==="solo" && G.players[0] && !G.players[0].alive) return sleep(70);
+  return sleep(550 + Math.random()*450);
+}
+
+/* ================= 出牌合法性 ================= */
+function canUseSha(p){ return p.gen.id==="zhangfei" || (p.equip.weapon && p.equip.weapon.wid==="liannu") || (p.flags && p.flags.shaFree) || p.shaUsed <= (p.spec && p.spec.xs ? p.spec.xs : 0) + (p.flags && p.flags.xsPlus ? p.flags.xsPlus : 0); }
+function shaTargetsIgnoreLimit(p){
+  return othersAlive(p).filter(function(t){ return seatDistance(p,t)<=attackRange(p) && !(t.gen.id==="zhugeliang" && t.hand.length===0); });
+}
+function validTargets(p, card){
+  var alive = othersAlive(p);
+  function kongcheng(t){ return t.gen.id==="zhugeliang" && t.hand.length===0; }
+  if(card.type==="item") return itemTargets(p, card);
+  switch(card.name){
+    case "殺": return canUseSha(p) ? shaTargetsIgnoreLimit(p) : [];
+    case "決鬥": return alive.filter(function(t){ return !kongcheng(t); });
+    case "過河拆橋": return alive.filter(function(t){ return hasAnyCard(t); });
+    case "順手牽羊": return alive.filter(function(t){ return hasAnyCard(t) && seatDistance(p,t)<=1; });
+    case "樂不思蜀": return alive.filter(function(t){ return !t.judge.some(function(c){ return c.name==="樂不思蜀"; }); });
+    case "兵糧寸斷": return alive.filter(function(t){ return !t.judge.some(function(c){ return c.name==="兵糧寸斷"; }); });
+    case "借刀殺人": return alive.filter(function(t){ return !!t.equip.weapon; });
+    case "火攻": return alive.filter(function(t){ return t.hand.length>0; });
+    case "鐵索連環": return alive;
+    default: return [];
+  }
+}
+function playableByHuman(p, card){
+  if(G.players[G.turn]!==p) return false;
+  if(card.type==="equip") return true;
+  if(card.type==="item") return ITEM_TARGETED[card.itemId] ? validTargets(p, card).length>0 : true;
+  switch(card.name){
+    case "殺": return validTargets(p, card).length>0;
+    case "閃": case "無懈可擊": return false;
+    case "桃": return p.hp < p.maxHp;
+    case "酒": return !p.drunk;
+    case "決鬥": case "過河拆橋": case "順手牽羊": case "樂不思蜀": case "兵糧寸斷": case "借刀殺人": case "火攻": return validTargets(p, card).length>0;
+    case "南蠻入侵": case "萬箭齊發": case "無中生有": case "桃園結義": case "五穀豐登": case "閃電": return true;
+    case "鐵索連環": return true;
+    default: return false;
+  }
+}
+
+/* ================= 回應：閃 / 殺 ================= */
+function findCard(p, name){ return p.hand.find(function(c){ return c.name===name; }) || null; }
+function findAs(p, want){
+  var direct = findCard(p, want);
+  if(direct) return {card:direct, via:null};
+  if(want==="閃"){
+    if(p.gen.id==="zhaoyun"){ var s=findCard(p,"殺"); if(s) return {card:s, via:"龍膽"}; }
+    if(p.gen.id==="zhenji"){ var b=p.hand.find(function(c){ return !c.red; }); if(b) return {card:b, via:"傾國"}; }
+  }
+  if(want==="殺"){
+    if(p.gen.id==="zhaoyun"){ var f=findCard(p,"閃"); if(f) return {card:f, via:"龍膽"}; }
+    if(p.gen.id==="guanyu"){ var r=p.hand.find(function(c){ return c.red; }); if(r) return {card:r, via:"武聖"}; }
+  }
+  return null;
+}
+async function askPlay(p, want, reason, attacker){
+  var found = findAs(p, want);
+  // 鶴氅：沒有閃時先摸一張牌再找
+  if(!found && want==="閃" && p.equip.armor && p.equip.armor.wid==="hechang"){
+    drawCards(p, 1);
+    log(p.gen.name + " 發動【鶴氅】，摸一張牌。"); render();
+    found = findAs(p, want);
+  }
+  if(!found && want==="閃" && p.equip.armor && p.equip.armor.wid==="bagua" && !(attacker && attacker.equip.weapon && (attacker.equip.weapon.wid==="qinggang" || attacker.equip.weapon.wid==="yitian"))){
+    var useBagua = false;
+    if(p.isAI){ await aiThink(); useBagua = true; }
+    else {
+      useBagua = await askHuman(reason + " 你裝備了【八卦陣】，是否翻開牌堆頂一張牌作判定？紅色視為打出【閃】。", [
+        {label:"發動【八卦陣】判定", value:true, primary:true},
+        {label:"不發動", value:false}
+      ]);
+    }
+    if(useBagua){
+      var bj = drawJudge();
+      log(p.gen.name + " 發動【八卦陣】，判定為 " + bj.suit + bj.rank + "（" + (bj.red?"紅色":"黑色") + "）。");
+      render();
+      if(bj.red){ p.lastAct = "以【八卦陣】判定視為打出【閃】"; log(p.gen.name + " 的【八卦陣】判定成功，視為打出【閃】。"); render(); return {card:{name:"閃"}, via:"八卦陣"}; }
+      log(p.gen.name + " 的【八卦陣】判定失敗。"); return null;
+    }
+    return null;
+  }
+  if(!found) return null;
+  if(p.isAI){
+    await aiThink();
+    var useIt = true;
+    if(want==="殺" && p.hp<=1 && Math.random()<0.25) useIt = false;
+    if(!useIt) return null;
+    discardCard(p, found.card);
+    if(found.card.name===want) p.lastAct = "打出【" + want + "】";
+    else p.lastAct = "以【" + found.card.name + "】當【" + want + "】（" + found.via + "）";
+    log(p.gen.name + " " + p.lastAct + "。");
+    render(); return found.card;
+  }
+  var chosen = await askHuman(reason + " 是否打出【" + want + "】？", [
+    {label:"打出【" + found.card.name + "】" + (found.via ? "（" + found.via + "）" : "") + "當【" + want + "】", value:found.card, primary:true},
+    {label:"不出", value:null}
+  ]);
+  if(chosen){ discardCard(p, chosen); log("你打出【" + chosen.name + "】回應。"); render(); }
+  return chosen;
+}
+async function askNullify(target, trickName, source){
+  if(source && source.flags && source.flags.trickShield){
+    log("（" + source.gen.name + " 的【羽扇】令此【" + trickName + "】不能被【無懈可擊】抵消）");
+    return false;
+  }
+  var c = findCard(target, "無懈可擊");
+  if(!c) return false;
+  if(target.isAI){
+    await aiThink();
+    if(Math.random()<0.75){ discardCard(target, c); target.lastAct="打出【無懈可擊】"; log(target.gen.name + " 打出【無懈可擊】，抵消了【" + trickName + "】。"); render(); return true; }
+    return false;
+  }
+  var v = await askHuman(source.gen.name + " 對你使用【" + trickName + "】，是否打出【無懈可擊】抵消？", [
+    {label:"打出【無懈可擊】", value:true, primary:true},
+    {label:"不抵消", value:false}
+  ]);
+  if(v){ discardCard(target, c); log("你打出【無懈可擊】，抵消了【" + trickName + "】。"); render(); }
+  return v;
+}
+
+/* ================= 傷害與瀕死 ================= */
+function cardValue(c){
+  if(c.type==="item") return 5;
+  if(c.type==="equip") return c.equipKind==="armor" ? 6 : 5;
+  switch(c.name){
+    case "桃": return 9; case "閃": return 8; case "無懈可擊": return 7;
+    case "殺": return 6; case "酒": return 5; case "無中生有": return 6;
+    case "順手牽羊": return 4; case "過河拆橋": return 4; case "決鬥": return 3;
+    case "南蠻入侵": case "萬箭齊發": return 3; case "桃園結義": return 4;
+    case "五穀豐登": return 5; case "借刀殺人": return 4; case "火攻": return 4;
+    case "鐵索連環": return 3; case "樂不思蜀": return 5; case "兵糧寸斷": return 5; case "閃電": return 2;
+    default: return 2;
+  }
+}
+function drawJudge(){
+  if(G.deck.length===0){ G.deck = shuffle(G.discard); G.discard=[]; }
+  var c = G.deck.pop(); G.discard.push(c); return c;
+}
+function adjustSuspicion(actor, target, amount){
+  if(G.gameMode==="solo") return; // 個人對戰冇身份，唔計嫌疑
+  if(target.identity==="lord") actor.suspicion += 3*amount;
+  if(target.suspicion>1) actor.suspicion -= 1;
+}
+async function dealDamage(source, target, amount, causeCard, opts){
+  opts = opts || {};
+  if(!target.alive || G.over) return;
+  // 道具免疫次數（八陣圖／遁甲天書／龍膽草等）
+  if(target.flags && target.flags.immune>0){
+    target.flags.immune--;
+    log(target.gen.name + " 以道具之力免疫了這次傷害（剩餘免疫 " + target.flags.immune + " 次）。"); render(); return;
+  }
+  // 鎖子黃金甲：錦囊傷害無效
+  if(opts.fromTrick && target.equip.armor && target.equip.armor.wid==="suozijia"){
+    log(target.gen.name + " 的【鎖子黃金甲】使錦囊傷害無效。"); render(); return;
+  }
+  // 白銀鎧：每回合第一次傷害 −1
+  if(target.equip.armor && target.equip.armor.wid==="baiyinkai" && !target._armorUsed){
+    target._armorUsed = true;
+    amount -= 1;
+    log("（【白銀鎧】使 " + target.gen.name + " 本回合第一次受到的傷害 −1）");
+    if(amount<=0){ log(target.gen.name + " 未受到傷害。"); render(); return; }
+  }
+  // 藤甲：南蠻／萬箭傷害無效；火攻傷害 +1
+  if(target.equip.armor && target.equip.armor.wid==="tengjia"){
+    if(opts.aoe==="南蠻入侵" || opts.aoe==="萬箭齊發"){
+      log(target.gen.name + " 的【藤甲】使【" + opts.aoe + "】的傷害無效。"); render(); return;
+    }
+    if(opts.element==="fire"){ amount += 1; log("（【藤甲】弱點：火攻傷害 +1）"); }
+  }
+  // 白銀獅子：每次傷害最多 1 點
+  if(target.equip.armor && target.equip.armor.wid==="baiyin" && amount>1){
+    amount = 1; log("（【白銀獅子】使 " + target.gen.name + " 受到的傷害降為 1 點）");
+  }
+  var wasChained = target.chained;
+  target.hp -= amount;
+  // 獸面吞頭連環鎧：受【殺】傷害後，來源棄一張手牌
+  if(opts.isSha && target.equip.armor && target.equip.armor.wid==="shoumian" && source && source!==target && source.alive && source.hand.length){
+    var smc = source.hand.splice(Math.floor(Math.random()*source.hand.length),1)[0];
+    G.discard.push(smc);
+    log(target.gen.name + " 的【獸面吞頭連環鎧】令 " + source.gen.name + " 棄置了一張手牌。"); render();
+  }
+  target.lastAct = "受到 " + amount + " 點傷害";
+  log(target.gen.name + " 受到 " + (source? source.gen.name + " 造成的 " : "") + amount + " 點傷害，體力剩 " + Math.max(0,target.hp) + "。");
+  if(source && source!==target) adjustSuspicion(source, target, amount);
+  render();
+  if(target.gen.id==="guojia" && target.hp>0){
+    for(var i=0;i<amount;i++){ drawCards(target,2); }
+    log(target.gen.name + " 發動【遺計】，摸了 " + (amount*2) + " 張牌。"); render();
+  }
+  if(target.spec && target.hp>0){
+    if(target.spec.hd){ drawCards(target, target.spec.hd); log(target.gen.name + " 發動【" + target.gen.skill + "】，摸了 " + target.spec.hd + " 張牌。"); render(); }
+    if(target.spec.hdsc && source && source!==target && source.alive){
+      var nsc = Math.min(target.spec.hdsc, source.hand.length);
+      for(var hi=0; hi<nsc; hi++){ var rc = source.hand.splice(Math.floor(Math.random()*source.hand.length),1)[0]; G.discard.push(rc); }
+      if(nsc) log(target.gen.name + " 發動【" + target.gen.skill + "】，棄置了 " + source.gen.name + " 的 " + nsc + " 張手牌。");
+      render();
+    }
+  }
+  if(target.hp<=0){ await handleDying(source, target); }
+  // 鐵索連環：屬性傷害傳導給所有連環狀態的角色，傳導後解除連環
+  if(opts.element && wasChained && !opts.noChain){
+    target.chained = false;
+    var chainedOthers = G.players.filter(function(x){ return x.alive && x!==target && x.chained; });
+    for(var ci=0; ci<chainedOthers.length; ci++){
+      var co = chainedOthers[ci];
+      co.chained = false;
+      log("【鐵索連環】傳導：" + co.gen.name + " 受到 " + amount + " 點" + (opts.element==="fire"?"火焰":"雷電") + "傷害。");
+      await dealDamage(source, co, amount, null, {element:opts.element, noChain:true});
+      if(G.over) return;
+    }
+    render();
+  }
+  if(!target.alive) return;
+  if(target.gen.id==="caocao" && causeCard){
+    target.hand.push(causeCard);
+    var di = G.discard.indexOf(causeCard); if(di>=0) G.discard.splice(di,1);
+    log(target.gen.name + " 發動【奸雄】，獲得了【" + causeCard.name + "】。"); render();
+  }
+  if(target.gen.id==="simayi" && source && source!==target && source.alive && source.hand.length){
+    var stolen = source.hand.splice(Math.floor(Math.random()*source.hand.length),1)[0];
+    target.hand.push(stolen);
+    log(target.gen.name + " 發動【反饋】，獲得了 " + source.gen.name + " 的一張手牌。"); render();
+  }
+  if(target.gen.id==="xiahoudun" && source && source!==target && source.alive){
+    await sleep(400);
+    var judge = drawJudge();
+    log(target.gen.name + " 發動【剛烈】，判定為 " + judge.suit + judge.rank + "（" + (judge.red?"紅色":"黑色") + "）。");
+    if(judge.red){
+      await dealDamage(target, source, 1, null);
+    } else if(source.hand.length>=2){
+      var sorted = source.hand.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); });
+      var takeDmg = false;
+      if(source.isAI){
+        // AI：若最低兩張牌太 valuable 又血量充足，寧願受 1 點傷害
+        takeDmg = (cardValue(sorted[0]) + cardValue(sorted[1]) >= 13 && source.hp>=3);
+      } else {
+        var choice = await askHuman("【剛烈】判定為黑色：你要棄置兩張手牌，還是受到 1 點傷害？", [
+          {label:"棄置兩張手牌（自動棄價值最低的兩張）", value:"discard", primary:true},
+          {label:"受到 1 點傷害", value:"damage"}
+        ]);
+        takeDmg = (choice==="damage");
+      }
+      if(takeDmg){
+        log(source.gen.name + " 選擇承受【剛烈】的 1 點傷害。");
+        await dealDamage(target, source, 1, null);
+      } else {
+        var x1=sorted[0], x2=sorted[1];
+        discardCard(source, x1); discardCard(source, x2);
+        log(source.gen.name + " 因【剛烈】棄置了兩張手牌。"); render();
+      }
+    } else {
+      await dealDamage(target, source, 1, null);
+    }
+  }
+}
+async function handleDying(source, dying){
+  log("⚠ " + dying.gen.name + " 瀕死！需要救援。");
+  var order = [];
+  var cur = G.players[G.turn];
+  var p = cur;
+  do { order.push(p); p = nextAlive(p); } while(p && p!==cur);
+  for(var i=0;i<order.length && dying.hp<=0;i++){
+    var saver = order[i];
+    if(!saver.alive) continue;
+    while(dying.hp<=0){
+      var peach = findCard(saver, "桃");
+      var wine = (saver===dying) ? findCard(saver, "酒") : null;
+      var rescueItem = saver.hand.find(function(c){ return c.type==="item" && (c.itemId==="jinchuang" || c.itemId==="mafei"); }) || null;
+      var useCard = peach || wine || rescueItem;
+      if(!useCard) break;
+      var use = false;
+      if(saver.isAI){ await aiThink(); use = aiWantsSave(saver, dying); }
+      else {
+        use = await askHuman(dying.gen.name + " 瀕死！你是否使用【" + useCard.name + "】救援？", [
+          {label:"使用【" + useCard.name + "】救 " + dying.gen.name, value:true, primary:true},
+          {label:"不救", value:false}
+        ]);
+      }
+      if(!use) break;
+      discardCard(saver, useCard);
+      dying.hp += 1;
+      log(saver.gen.name + " 使用【" + useCard.name + "】，" + dying.gen.name + " 回復至 " + dying.hp + " 點體力。");
+      render();
+    }
+  }
+  if(dying.hp<=0){
+    dying.alive = false; dying.hp = 0;
+    if(G.gameMode==="solo"){
+      var remainSolo = G.players.filter(function(x){ return x.alive && x!==dying; }).length;
+      log("✝ " + dying.gen.name + " 陣亡（個人對戰），場上還剩 " + remainSolo + " 人。");
+      if(dying===G.players[0]) setPhase("你已陣亡", "個人對戰會自動打到最後一人，分出勝負後顯示結算。");
+    } else {
+      log("✝ " + dying.gen.name + " 陣亡，身份是【" + IDNAME[dying.identity] + "】。");
+    }
+    dying.hand.forEach(function(c){ G.discard.push(c); }); dying.hand=[];
+    ["weapon","armor","horseOff","horseDef"].forEach(function(slot){ if(dying.equip[slot]){ G.discard.push(dying.equip[slot]); dying.equip[slot]=null; } });
+    dying.judge.forEach(function(c){ G.discard.push(c); }); dying.judge=[];
+    dying.chained = false;
+    if(source && source.alive && source!==dying){
+      if(source.spec && source.spec.kd){ drawCards(source, source.spec.kd); log(source.gen.name + " 發動【" + source.gen.skill + "】，擊殺後摸 " + source.spec.kd + " 張牌。"); }
+      if(source.equip.horseOff && source.equip.horseOff.wid==="huiying"){ drawCards(source, 1); log(source.gen.name + " 發動【灰影】，擊殺後摸一張牌。"); }
+      if(source.spec && source.spec.kh && source.hp<source.maxHp){ source.hp = Math.min(source.maxHp, source.hp + source.spec.kh); log(source.gen.name + " 發動【" + source.gen.skill + "】，擊殺後回復 " + source.spec.kh + " 點體力。"); render(); }
+      if(G.gameMode!=="solo" && dying.identity==="rebel"){ drawCards(source,3); log(source.gen.name + " 擊殺反賊，摸三張牌獎勵。"); }
+      if(G.gameMode!=="solo" && dying.identity==="loyal" && source.identity==="lord"){
+        source.hand.forEach(function(c){ G.discard.push(c); }); source.hand=[];
+        log("主公誤殺忠臣，棄置所有手牌！");
+      }
+    }
+    render();
+    checkGameOver(source, dying);
+  }
+}
+function aiWantsSave(saver, dying){
+  if(saver===dying) return true;
+  if(G.gameMode==="solo") return false; // 個人對戰冇隊友，AI 只救自己
+  var side = function(id){ return id==="lord"||id==="loyal" ? "lord" : (id==="rebel" ? "rebel" : "traitor"); };
+  if(saver.identity==="traitor") return dying.identity==="lord" && G.players.filter(function(x){return x.alive;}).length>2;
+  return side(saver.identity)===side(dying.identity);
+}
+function checkGameOver(killer, dead){
+  if(G.gameMode==="solo"){
+    var aliveSolo = G.players.filter(function(x){ return x.alive; });
+    if(aliveSolo.length<=1){
+      G.over = true;
+      endGameSolo(aliveSolo[0] || null);
+    }
+    return;
+  }
+  var lord = G.players[G.lordSeat];
+  if(!lord.alive){
+    G.over = true;
+    var aliveAll = G.players.filter(function(x){ return x.alive; });
+    if(killer && killer.identity==="traitor" && aliveAll.length===1 && aliveAll[0]===killer){
+      endGame("traitor", "內奸 " + killer.gen.name + " 在最後關頭擊殺主公，獨攬大局！");
+    } else {
+      endGame("rebel", "主公 " + lord.gen.name + " 陣亡，反賊陣營獲勝！");
+    }
+    return;
+  }
+  var rebelsAlive = G.players.some(function(x){ return x.alive && (x.identity==="rebel"||x.identity==="traitor"); });
+  if(!rebelsAlive){
+    G.over = true;
+    endGame("lord", "反賊與內奸已全數剷除，主公陣營獲勝！");
+  }
+}
+function endGameSolo(winner){
+  var me = G.players[0];
+  var iWin = !!winner && winner===me;
+  var rows = G.players.map(function(p){
+    return "<tr><td>" + p.gen.name + "</td><td>" + (p.alive ? "存活（" + p.hp + "/" + p.maxHp + "）" : "陣亡") + "</td></tr>";
+  }).join("");
+  var verdict = winner
+    ? ("個人對戰由 <b>" + winner.gen.name + "</b>（" + winner.gen.kname + "）勝出——五人各自為戰，" + winner.gen.name + " 是最後生存的一人。" + (iWin ? "你贏了！" : ""))
+    : "個人對戰：所有角色同歸於盡，本局沒有勝者。";
+  $("endBox").innerHTML =
+    "<h2>" + (iWin ? "🏆 你獲勝了" : "敗局已定") + "</h2>"
+    + "<p><b>模式：個人對戰</b>（沒有身份、沒有隊友，各自為戰，最後生存者獲勝）</p>"
+    + "<p>" + verdict + "</p>"
+    + "<table><tr><th>武將</th><th>結果</th></tr>" + rows + "</table>"
+    + '<button class="btn primary" type="button" onclick="location.reload()">再來一局</button>';
+  $("endOverlay").style.display = "flex";
+  setPhase("對局結束", verdict.replace(/<[^>]+>/g, ""));
+}
+function endGame(winnerSide, text){
+  var me = G.players[0];
+  var mySide = me.identity==="lord"||me.identity==="loyal" ? "lord" : me.identity;
+  var iWin = (winnerSide===mySide);
+  var rows = G.players.map(function(p){
+    return "<tr><td>" + p.gen.name + "</td><td>" + IDNAME[p.identity] + "</td><td>" + (p.alive ? "存活（" + p.hp + "/" + p.maxHp + "）" : "陣亡") + "</td></tr>";
+  }).join("");
+  $("endBox").innerHTML =
+    "<h2>" + (iWin ? "🏆 你獲勝了" : "敗局已定") + "</h2>"
+    + "<p>" + text + "</p><p>你的身份：【" + IDNAME[me.identity] + "】</p>"
+    + "<table><tr><th>武將</th><th>身份</th><th>結果</th></tr>" + rows + "</table>"
+    + '<button class="btn primary" type="button" onclick="location.reload()">再來一局</button>';
+  $("endOverlay").style.display = "flex";
+  setPhase("對局結束", text);
+}
+</script>
+<script>
+"use strict";
+/* ================= 出牌結算 ================= */
+async function shaAttack(source, target, opts){
+  opts = opts || {};
+  var shaColorRed = (opts.shaColorRed===undefined) ? true : opts.shaColorRed;
+  // 防具免疫（青釭劍無視防具）
+  var qinggang = source.equip.weapon && source.equip.weapon.wid==="qinggang";
+  if(target.equip.armor && !qinggang){
+    if(target.equip.armor.wid==="renwang" && shaColorRed===false){
+      log(target.gen.name + " 的【仁王盾】使這張黑色的【殺】無效。"); render(); return;
+    }
+    if(target.equip.armor.wid==="tengjia"){
+      log(target.gen.name + " 的【藤甲】使這張普通【殺】無效。"); render(); return;
+    }
+  }
+  var dmg = 1;
+  var wasDrunk = false;
+  if(source.drunk){ source.drunk=false; dmg = 2; wasDrunk = true; log("（酒勁發作，此【殺】傷害 +1）"); }
+  if(source.equip.weapon && source.equip.weapon.wid==="guding" && target.hand.length===0){
+    dmg += 1; log("（【古錠刀】：目標沒有手牌，此【殺】傷害 +1）");
+  }
+  if(source.equip.weapon && source.equip.weapon.wid==="hujin" && source.shaUsed<=1){ dmg += 1; log("（【虎頭湛金槍】：本回合第一張【殺】傷害 +1）"); }
+  if(source.equip.weapon && source.equip.weapon.wid==="datieji" && target.equip.armor){ dmg += 1; log("（【大鐵戟】：目標有防具，此【殺】傷害 +1）"); }
+  if(source.equip.horseOff && source.equip.horseOff.wid==="liaoyuan" && target.hp>=3){ dmg += 1; log("（【燎原火】：目標體力充足，此【殺】傷害 +1）"); }
+  if(source.flags && source.flags.dmgPlus){ dmg += source.flags.dmgPlus; log("（道具加成：此【殺】傷害 +" + source.flags.dmgPlus + "）"); }
+  if(source.flags && source.flags.firstShaPlus && source.shaUsed<=1){ dmg += 1; log("（道具加成：第一張【殺】傷害 +1）"); }
+  if(source.spec){
+    if(source.spec.sbnh && target.hand.length===0){ dmg += 1; log("（【" + source.gen.skill + "】：目標沒有手牌，此【殺】傷害 +1）"); }
+    if(source.spec.sbfull && target.hp===target.maxHp){ dmg += 1; log("（【" + source.gen.skill + "】：目標體力全滿，此【殺】傷害 +1）"); }
+    if(source.spec.sblow && source.hp<=2){ dmg += 1; log("（【" + source.gen.skill + "】：自身體力不高，此【殺】傷害 +1）"); }
+    if(source.spec.sbfar && seatDistance(source, target)>=2){ dmg += 1; log("（【" + source.gen.skill + "】：目標距離較遠，此【殺】傷害 +1）"); }
+    if(source.spec.wn && wasDrunk){ dmg += 1; log("（【" + source.gen.skill + "】：酒勁更烈，此【殺】再 +1 傷害）"); }
+  }
+  render();
+  var need = source.gen.id==="lvbu" ? 2 : 1; // 呂布【無雙】：目標需兩張閃
+  var dodged = true;
+  var lastDodgeCard = null;
+  for(var i=0;i<need;i++){
+    var played = await askPlay(target, "閃", target.gen.name + " 被【殺】攻擊，", source);
+    if(!played){ dodged = false; break; }
+    if(played.uid) lastDodgeCard = played; // 真實打出的閃（八卦陣判定不算）
+  }
+  if(dodged){
+    log(target.gen.name + " 以【閃】抵消了【殺】。"); render();
+    // 丈八蛇矛：被閃後摸兩張
+    if(source.equip.weapon && source.equip.weapon.wid==="zhangba"){
+      drawCards(source, 2); log(source.gen.name + " 發動【丈八蛇矛】，摸兩張牌。"); render(); return;
+    }
+    // 龍膽亮銀槍：獲得對方打出的閃
+    if(source.equip.weapon && source.equip.weapon.wid==="liangyin" && lastDodgeCard){
+      var dci = G.discard.indexOf(lastDodgeCard);
+      if(dci>=0){ G.discard.splice(dci,1); source.hand.push(lastDodgeCard); log(source.gen.name + " 發動【龍膽亮銀槍】，獲得了對方打出的【閃】。"); render(); return; }
+    }
+    // 寶雕弓：被閃後棄置目標一件裝備
+    if(source.equip.weapon && source.equip.weapon.wid==="baodiao"){
+      var bslots = ["weapon","armor","horseOff","horseDef"].filter(function(sl){ return target.equip[sl]; });
+      if(bslots.length){
+        var bsl = bslots[Math.floor(Math.random()*bslots.length)];
+        var bc = target.equip[bsl]; target.equip[bsl] = null; G.discard.push(bc);
+        log(source.gen.name + " 發動【寶雕弓】，棄置了 " + target.gen.name + " 的裝備【" + bc.name + "】。"); render(); return;
+      }
+    }
+    // 貫石斧：棄兩張牌強制命中
+    if(source.equip.weapon && source.equip.weapon.wid==="guanshi" && source.hand.length>=2 && target.alive){
+      var forceIt = false;
+      if(source.isAI){ await aiThink(); forceIt = target.hp<=dmg || Math.random()<0.6; }
+      else {
+        forceIt = await askHuman("你的【殺】被抵消。是否發動【貫石斧】，棄置兩張手牌（自動選價值最低的兩張）強制命中？", [
+          {label:"發動【貫石斧】", value:true, primary:true},
+          {label:"不發動", value:false}
+        ]);
+      }
+      if(forceIt){
+        var low2 = source.hand.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); }).slice(0,2);
+        low2.forEach(function(c){ discardCard(source, c); });
+        log(source.gen.name + " 發動【貫石斧】，棄置兩張牌，【殺】強制命中！");
+        await dealDamage(source, target, dmg, opts.causeCard || null, {isSha:true});
+        await afterShaDamage(source, target);
+      }
+      return;
+    }
+    // 青龍偃月刀：再出一張殺追擊
+    if(source.equip.weapon && source.equip.weapon.wid==="qinglong" && !opts.noQinglong && target.alive){
+      var again = findAs(source, "殺");
+      if(again){
+        var chase = false;
+        if(source.isAI){ await aiThink(); chase = Math.random()<0.8; }
+        else {
+          chase = await askHuman("是否發動【青龍偃月刀】，再出一張【殺】追擊 " + target.gen.name + "？", [
+            {label:"追擊：打出【" + again.card.name + "】當【殺】", value:true, primary:true},
+            {label:"不追擊", value:false}
+          ]);
+        }
+        if(chase){
+          discardCard(source, again.card);
+          log(source.gen.name + " 發動【青龍偃月刀】，再次對 " + target.gen.name + " 使用【殺】。");
+          await shaAttack(source, target, {shaColorRed: again.card.red, noQinglong:true, causeCard: again.card});
+        }
+      }
+    }
+    return;
+  }
+  await dealDamage(source, target, dmg, opts.causeCard || null, {isSha:true});
+  await afterShaDamage(source, target);
+}
+async function afterShaDamage(source, target){
+  if(!source.alive || G.over) return;
+  var w = source.equip.weapon ? source.equip.weapon.wid : null;
+  // 三尖兩刃刀：棄置目標武器（無則棄手牌）
+  if(w==="sanjian" && target.alive){
+    if(target.equip.weapon){ var sw = target.equip.weapon; target.equip.weapon = null; G.discard.push(sw); log(source.gen.name + " 發動【三尖兩刃刀】，棄置了 " + target.gen.name + " 的武器【" + sw.name + "】。"); }
+    else if(target.hand.length){ var sh1 = target.hand.splice(Math.floor(Math.random()*target.hand.length),1)[0]; G.discard.push(sh1); log(source.gen.name + " 發動【三尖兩刃刀】，棄置了 " + target.gen.name + " 的一張手牌。"); }
+    render();
+  }
+  // 流星錘：目標隨機棄一張手牌
+  if(w==="liuxing" && target.alive && target.hand.length){
+    var lx = target.hand.splice(Math.floor(Math.random()*target.hand.length),1)[0];
+    G.discard.push(lx); log(source.gen.name + " 發動【流星錘】，" + target.gen.name + " 棄置了一張手牌。"); render();
+  }
+  // 七星寶刀：回復 1 點體力
+  if(w==="qixingdao" && source.hp<source.maxHp){
+    source.hp++; log(source.gen.name + " 發動【七星寶刀】，回復 1 點體力。"); render();
+  }
+  // 倚天劍：獲得目標一張手牌
+  if(w==="yitian" && target.alive && target.hand.length){
+    var yt = target.hand.splice(Math.floor(Math.random()*target.hand.length),1)[0];
+    source.hand.push(yt); log(source.gen.name + " 發動【倚天劍】，獲得了 " + target.gen.name + " 的一張手牌。"); render();
+  }
+  // 雌雄雙股劍：造成傷害後摸一張牌
+  if(source.equip.weapon && source.equip.weapon.wid==="shuanggu"){
+    drawCards(source, 1); log(source.gen.name + " 發動【雌雄雙股劍】，摸一張牌。"); render();
+  }
+  // 麒麟弓：可棄置目標的一匹坐騎
+  var horseSlot = target.equip.horseOff ? "horseOff" : (target.equip.horseDef ? "horseDef" : null);
+  if(source.equip.weapon && source.equip.weapon.wid==="qilin" && horseSlot && target.alive){
+    var takeHorse = true;
+    if(!source.isAI){
+      takeHorse = await askHuman("是否發動【麒麟弓】，棄置 " + target.gen.name + " 的坐騎【" + target.equip[horseSlot].name + "】？", [
+        {label:"棄置【" + target.equip[horseSlot].name + "】", value:true, primary:true},
+        {label:"不棄置", value:false}
+      ]);
+    }
+    if(takeHorse){
+      var hc = target.equip[horseSlot]; target.equip[horseSlot] = null; G.discard.push(hc);
+      log(source.gen.name + " 發動【麒麟弓】，棄置了 " + target.gen.name + " 的坐騎【" + hc.name + "】。"); render();
+    }
+  }
+}
+async function useSha(source, card, target){
+  source.shaUsed++;
+  removeFromHand(source, card); G.discard.push(card);
+  source.lastAct = "對 " + target.gen.name + " 使用【殺】";
+  log(source.gen.name + " 對 " + target.gen.name + " 使用【殺】。");
+  await shaAttack(source, target, {shaColorRed: card.red, causeCard: card});
+}
+async function useDuel(source, card, target){
+  removeFromHand(source, card); G.discard.push(card);
+  log(source.gen.name + " 對 " + target.gen.name + " 使用【決鬥】。");
+  render();
+  if(await askNullify(target, "決鬥", source)) return;
+  var turnOf = target; // 先由目標出殺
+  while(true){
+    var needN = (turnOf===target && source.gen.id==="lvbu") || (turnOf===source && target.gen.id==="lvbu") ? 2 : 1;
+    var okAll = true;
+    for(var i=0;i<needN;i++){
+      var played = await askPlay(turnOf, "殺", "決鬥進行中，");
+      if(!played){ okAll = false; break; }
+    }
+    if(!okAll){
+      var loser = turnOf, winner = (turnOf===target? source : target);
+      await dealDamage(winner, loser, 1, null, {fromTrick:true});
+      return;
+    }
+    turnOf = (turnOf===target? source : target);
+    if(G.over) return;
+  }
+}
+async function useStealDiscard(source, card, target){
+  removeFromHand(source, card); G.discard.push(card);
+  log(source.gen.name + " 對 " + target.gen.name + " 使用【" + card.name + "】。");
+  render();
+  if(await askNullify(target, card.name, source)) return;
+  if(!hasAnyCard(target)) return;
+  // 可選範圍：手牌（隨機）、裝備區、判定區
+  var pool = [];
+  target.hand.forEach(function(c){ pool.push({kind:"hand", card:c, label:"手牌（隨機一張）"}); });
+  ["weapon","armor","horseOff","horseDef"].forEach(function(slot){
+    if(target.equip[slot]) pool.push({kind:"equip", slot:slot, card:target.equip[slot], label:"裝備【" + target.equip[slot].name + "】"});
+  });
+  target.judge.forEach(function(c){ pool.push({kind:"judge", card:c, label:"判定牌【" + c.name + "】"}); });
+  var entry = null;
+  if(source===G.players[0] && pool.some(function(e){ return e.kind!=="hand"; })){
+    var seenHand = false;
+    var optsArr = [];
+    pool.forEach(function(e){
+      if(e.kind==="hand"){ if(!seenHand){ seenHand=true; optsArr.push({label:e.label, value:e}); } }
+      else optsArr.push({label:e.label, value:e});
+    });
+    entry = await askHuman("選擇要" + (card.name==="順手牽羊" ? "獲得" : "棄置") + "的 " + target.gen.name + " 的一張牌：", optsArr);
+    if(!entry) return;
+    if(entry.kind==="hand") entry = pool.filter(function(e){ return e.kind==="hand"; })[Math.floor(Math.random()*target.hand.length)];
+  } else {
+    entry = pool[Math.floor(Math.random()*pool.length)];
+  }
+  var taken = entry.card;
+  if(entry.kind==="hand"){ removeFromHand(target, taken); }
+  else if(entry.kind==="equip"){ target.equip[entry.slot] = null; }
+  else { target.judge.splice(target.judge.indexOf(taken),1); }
+  if(card.name==="順手牽羊"){ source.hand.push(taken); log(source.gen.name + " 獲得了 " + target.gen.name + " 的" + (entry.kind==="hand" ? "一張手牌" : "【" + taken.name + "】") + "。"); }
+  else { G.discard.push(taken); log(target.gen.name + " 的" + (entry.kind==="hand" ? "一張牌" : "【" + taken.name + "】") + "被棄置。"); }
+  render();
+}
+async function useAOE(source, card){
+  removeFromHand(source, card); G.discard.push(card);
+  var want = card.name==="南蠻入侵" ? "殺" : "閃";
+  log(source.gen.name + " 使用【" + card.name + "】！所有其他角色需打出【" + want + "】。");
+  render();
+  var order = [], p = nextAlive(source);
+  while(p && p!==source){ order.push(p); p = nextAlive(p); }
+  for(var i=0;i<order.length;i++){
+    var t = order[i];
+    if(!t.alive || G.over) return;
+    var played = await askPlay(t, want, "【" + card.name + "】來襲，", source);
+    if(!played) await dealDamage(source, t, 1, null, {aoe: card.name, fromTrick: true});
+    if(G.over) return;
+  }
+}
+async function useSimple(source, card){
+  removeFromHand(source, card); G.discard.push(card);
+  switch(card.name){
+    case "桃":
+      source.hp = Math.min(source.maxHp, source.hp + 1 + (source.spec && source.spec.ph ? 1 : 0));
+      log(source.gen.name + " 使用【桃】，回復至 " + source.hp + " 點體力。"); break;
+    case "酒":
+      source.drunk = true;
+      log(source.gen.name + " 使用【酒】，下一張【殺】傷害 +1。"); break;
+    case "無中生有":
+      drawCards(source, 2); log(source.gen.name + " 使用【無中生有】，摸兩張牌。"); break;
+    case "桃園結義":
+      G.players.forEach(function(x){ if(x.alive && x.hp<x.maxHp) x.hp++; });
+      log("【桃園結義】：所有存活角色回復 1 點體力。"); break;
+  }
+  render();
+}
+
+/* ================= 裝備與新錦囊結算 ================= */
+async function useEquip(source, card){
+  removeFromHand(source, card);
+  var slot = card.equipKind;
+  var old = source.equip[slot];
+  if(old){ G.discard.push(old); log(source.gen.name + " 將原有裝備【" + old.name + "】置入棄牌堆。"); }
+  source.equip[slot] = card;
+  source.lastAct = "裝備【" + card.name + "】";
+  log(source.gen.name + " 裝備了【" + card.name + "】（" + card.effect + "）。");
+  if(card.wid==="baihe"){ drawCards(source, 1); log(source.gen.name + " 發動【白鶴】，裝備時摸一張牌。"); }
+  render();
+}
+async function useDelayed(source, card, target){
+  removeFromHand(source, card);
+  log(source.gen.name + " 對 " + target.gen.name + " 使用延時錦囊【" + card.name + "】，置入其判定區。");
+  render();
+  if(target!==source && await askNullify(target, card.name, source)){ G.discard.push(card); render(); return; }
+  target.judge.push(card);
+  source.lastAct = "對 " + target.gen.name + " 放【" + card.name + "】";
+  render();
+}
+async function useWugu(source, card){
+  removeFromHand(source, card); G.discard.push(card);
+  log(source.gen.name + " 使用【五穀豐登】：每名存活角色依次挑選一張牌。");
+  var aliveAll = G.players.filter(function(x){ return x.alive; });
+  var order = [], p = source;
+  do { order.push(p); p = nextAlive(p); } while(p && p!==source);
+  while(G.deck.length < order.length){ if(!G.discard.length) break; G.deck = shuffle(G.discard.concat(G.deck)); G.discard = []; }
+  var poolCards = [];
+  for(var i=0;i<order.length;i++){ if(G.deck.length) poolCards.push(G.deck.pop()); }
+  render();
+  for(var j=0;j<order.length;j++){
+    var picker = order[j];
+    if(!poolCards.length) break;
+    var picked = null;
+    if(picker.isAI){
+      await aiThink();
+      picked = poolCards.slice().sort(function(a,b){ return cardValue(b)-cardValue(a); })[0];
+    } else {
+      picked = await askHuman("【五穀豐登】輪到你揀牌，請選一張：", poolCards.map(function(c){
+        return {label:"【" + c.name + "】" + c.suit + c.rank, value:c};
+      }));
+      if(!picked) picked = poolCards[0];
+    }
+    poolCards.splice(poolCards.indexOf(picked),1);
+    picker.hand.push(picked);
+    log(picker.gen.name + " 從【五穀豐登】獲得一張牌。");
+    render();
+  }
+  poolCards.forEach(function(c){ G.discard.push(c); });
+  render();
+}
+async function useJiedao(source, card, target){
+  removeFromHand(source, card); G.discard.push(card);
+  log(source.gen.name + " 對 " + target.gen.name + " 使用【借刀殺人】。");
+  render();
+  if(await askNullify(target, "借刀殺人", source)) return;
+  var weapon = target.equip.weapon;
+  if(!weapon) return;
+  var cands = othersAlive(target).filter(function(t){
+    return t!==source || true; // 借刀的目標可以是使用者本人以外任何在攻擊範圍內的角色（含使用者）
+  }).filter(function(t){
+    return t!==target && seatDistance(target, t) <= attackRange(target) && !(t.gen.id==="zhugeliang" && t.hand.length===0);
+  });
+  var shaAvail = findAs(target, "殺");
+  var victim = null;
+  if(cands.length && shaAvail){
+    if(target.isAI){
+      await aiThink();
+      // AI：優先攻擊與自己不同陣營者；若只能攻擊同陣營或使用者是同伴，傾向交武器
+      var enemies = cands.filter(function(t){ return aiSide(t)!==aiSide(target); });
+      if(enemies.length) victim = aiPickTarget(target, enemies);
+      else if(Math.random()<0.4) victim = aiPickTarget(target, cands);
+    } else {
+      var optsArr = cands.map(function(t){ return {label:"對 " + t.gen.name + " 使用【殺】", value:t}; });
+      optsArr.push({label:"不攻擊，交出武器【" + weapon.name + "】給 " + source.gen.name, value:"give"});
+      var choice = await askHuman("【借刀殺人】：" + source.gen.name + " 要你用武器【" + weapon.name + "】攻擊範圍內一名角色，否則交出武器。你選擇：", optsArr);
+      victim = (choice==="give" || !choice) ? null : choice;
+    }
+  }
+  if(!victim){
+    target.equip.weapon = null;
+    source.hand.push(weapon);
+    log(target.gen.name + " 交出了武器【" + weapon.name + "】給 " + source.gen.name + "。");
+    render(); return;
+  }
+  var usedSha = findAs(target, "殺");
+  discardCard(target, usedSha.card);
+  target.shaUsed++;
+  target.lastAct = "受【借刀殺人】對 " + victim.gen.name + " 使用【殺】";
+  log(target.gen.name + " 受【借刀殺人】驅使，對 " + victim.gen.name + " 使用【殺】。");
+  await shaAttack(target, victim, {shaColorRed: usedSha.card.red, causeCard: usedSha.card});
+}
+async function useHuogong(source, card, target){
+  removeFromHand(source, card); G.discard.push(card);
+  log(source.gen.name + " 對 " + target.gen.name + " 使用【火攻】。");
+  render();
+  if(await askNullify(target, "火攻", source)) return;
+  if(!target.hand.length) return;
+  var reveal = target.hand[Math.floor(Math.random()*target.hand.length)];
+  log(target.gen.name + " 展示了一張手牌：" + reveal.suit + reveal.rank + "【" + reveal.name + "】。");
+  var matching = source.hand.filter(function(c){ return c.suit===reveal.suit; });
+  if(!matching.length){ log(source.gen.name + " 沒有 " + reveal.suit + " 花色的手牌可棄置，【火攻】無效。"); render(); return; }
+  var useCard = null;
+  if(source.isAI){
+    await aiThink();
+    useCard = matching.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); })[0];
+  } else {
+    var optsArr = matching.map(function(c){ return {label:"棄置【" + c.name + "】" + c.suit + c.rank, value:c}; });
+    optsArr.push({label:"不棄置（火攻無效）", value:null});
+    useCard = await askHuman("【火攻】：棄置一張 " + reveal.suit + " 花色的手牌，可對 " + target.gen.name + " 造成 1 點火焰傷害。", optsArr);
+  }
+  if(!useCard){ log(source.gen.name + " 沒有棄置手牌，【火攻】無效。"); render(); return; }
+  discardCard(source, useCard);
+  log(source.gen.name + " 棄置【" + useCard.name + "】，" + target.gen.name + " 受到火焰傷害。");
+  await dealDamage(source, target, 1, null, {element:"fire", fromTrick:true});
+}
+async function useTiesuo(source, card, targets){
+  removeFromHand(source, card); G.discard.push(card);
+  for(var i=0;i<targets.length;i++){
+    var t = targets[i];
+    if(t!==source && await askNullify(t, "鐵索連環", source)) continue;
+    t.chained = !t.chained;
+    log(t.gen.name + (t.chained ? " 被【鐵索連環】橫置，進入連環狀態。" : " 的連環狀態被解除。"));
+  }
+  source.lastAct = "使用【鐵索連環】";
+  render();
+}
+
+/* ================= 道具牌結算 ================= */
+var ITEM_TARGETED = {taohua:1, anlecai:1, fushui:1, wutou:1, zhendu:1, sunzi:1, pingman:1, hufu:1, shangfang:1, wusebang:1, baiyu:1, shujin:1, xiujian:1, feidao:1, shouji:1, tiebian:1, tongchui:1, langya:1, jili:1, datiechui:1, shuangtiechui:1, lihua:1, xiangbi:1, lvchen:1, lihuaqiang:1, diangang:1, meihua:1, tieji:1, bintie:1, diaoling:1, quehua:1, shenbi:1, tietai:1, yangyouji:1, liguang:1, jinguan:1};
+function itemTargets(p, card){
+  var alive = othersAlive(p);
+  switch(card.itemId){
+    case "shouji": return alive.filter(function(t){ return seatDistance(p,t)<=2; });
+    case "xiangbi": case "bintie": return alive.filter(function(t){ return seatDistance(p,t)<=1; });
+    case "lvchen": return alive.filter(function(t){ return seatDistance(p,t)<=3; });
+    case "lihuaqiang": return alive.filter(function(t){ return seatDistance(p,t)<=2; });
+    case "liguang": return alive.filter(function(t){ return seatDistance(p,t)>=2; });
+    case "tongchui": return alive.filter(function(t){ return t.hp>=3; });
+    case "langya": return alive.filter(function(t){ return t.chained; });
+    case "datiechui": return alive.filter(function(t){ return t.equip.weapon||t.equip.armor||t.equip.horseOff||t.equip.horseDef; });
+    case "jinguan": return alive.filter(function(t){ return !!t.equip.weapon; });
+    case "hufu": return alive.filter(function(t){ return !!t.equip.weapon; });
+    case "taohua": case "anlecai": return alive.filter(function(t){ return t.hp<t.maxHp; });
+    case "sunzi": case "pingman": return alive.filter(function(t){ return hasAnyCard(t); });
+    default: return alive;
+  }
+}
+function healBy(p, n){ var real = Math.min(p.maxHp - p.hp, n); p.hp += Math.max(0, real); return real; }
+function discardRandomHand(p, n){
+  var done = 0;
+  for(var i=0;i<n && p.hand.length;i++){ var c = p.hand.splice(Math.floor(Math.random()*p.hand.length),1)[0]; G.discard.push(c); done++; }
+  return done;
+}
+async function secondTargetPrompt(source, firstTarget, verb){
+  var cands = othersAlive(source).filter(function(t){ return t!==firstTarget; });
+  if(!cands.length) return null;
+  if(source.isAI) return aiPickTarget(source, cands);
+  var opts = cands.map(function(t){ return {label: t.gen.name + "（體力 " + t.hp + "/" + t.maxHp + "）", value:t}; });
+  opts.push({label:"只指定一位", value:null});
+  return await askHuman("可再指定一名角色" + verb + "，是否追加？", opts);
+}
+async function useItem(source, card, target){
+  removeFromHand(source, card); G.discard.push(card);
+  source.lastAct = "使用道具【" + card.name + "】";
+  log(source.gen.name + " 使用道具【" + card.name + "】。");
+  render();
+  var iid = card.itemId;
+  switch(iid){
+    case "mafei": healBy(source, 2); log(source.gen.name + " 服【麻沸散】，回復至 " + source.hp + " 點體力。"); break;
+    case "wuqin": healBy(source, 1); drawCards(source, 1); log(source.gen.name + " 練【五禽戲】，回復 1 點並摸一張牌。"); break;
+    case "qiye": healBy(source, 1); drawCards(source, 2); log(source.gen.name + " 服【漆葉青黏散】，回復 1 點並摸兩張牌。"); break;
+    case "jinchuang": healBy(source, 1); log(source.gen.name + " 敷【金瘡藥】，回復 1 點體力。"); break;
+    case "yuzhen": healBy(source, 1); if(source.judge.length){ var yj = source.judge.shift(); G.discard.push(yj); log(source.gen.name + " 以【玉真散】療傷，並棄置判定區的【" + yj.name + "】。"); } break;
+    case "haixiang": while(source.judge.length){ G.discard.push(source.judge.shift()); } drawCards(source, 1); log(source.gen.name + " 含【薤葉芸香】，清除全部判定牌並摸一張牌。"); break;
+    case "longdan": healBy(source, 1); source.flags.immune += 1; log(source.gen.name + " 服【龍膽草】，回復 1 點並免疫下一次傷害。"); break;
+    case "wushi": drawCards(source, 3); log(source.gen.name + " 服【五石散】摸三張牌，散發全身發熱。"); render(); await dealDamage(source, source, 1, null); break;
+    case "jindan": healBy(source, 2); source.flags.immune += 1; log(source.gen.name + " 服【金丹】，回復 2 點並免疫下一次傷害。"); break;
+    case "taiping": G.players.forEach(function(x){ if(x.alive) drawCards(x, 1); }); log("【太平清領道】：所有存活角色各摸一張牌。"); break;
+    case "qingnang": drawCards(source, 2); healBy(source, 1); log(source.gen.name + " 研讀【青囊書】，摸兩張牌並回復 1 點。"); break;
+    case "taipingshu": {
+      var pool3 = [];
+      while(G.deck.length<3 && G.discard.length){ G.deck = shuffle(G.discard); G.discard = []; }
+      for(var ti=0; ti<3 && G.deck.length; ti++) pool3.push(G.deck.pop());
+      if(pool3.length){
+        var pick3 = null;
+        if(source.isAI){ pick3 = pool3.slice().sort(function(a,b){ return cardValue(b)-cardValue(a); })[0]; }
+        else {
+          pick3 = await askHuman("【太平要術】翻開牌堆頂三張，選一張加入手牌：", pool3.map(function(c){ return {label:"【" + c.name + "】" + c.suit + c.rank, value:c}; }));
+          if(!pick3) pick3 = pool3[0];
+        }
+        pool3.splice(pool3.indexOf(pick3),1); source.hand.push(pick3);
+        pool3.forEach(function(c){ G.discard.push(c); });
+        log(source.gen.name + " 以【太平要術】取得一張牌。");
+      }
+      break; }
+    case "dunjia": source.flags.immune += 1; drawCards(source, 1); log(source.gen.name + " 翻【遁甲天書】，免疫下一次傷害並摸一張牌。"); break;
+    case "mengde": drawCards(source, 2); source.flags.shaFree = true; log(source.gen.name + " 讀【孟德新書】，摸兩張牌，本回合出【殺】不限次數。"); break;
+    case "bingfa24": drawCards(source, 2); source.flags.rangePlus += 3; log(source.gen.name + " 讀【兵法二十四篇】，摸兩張牌，本回合攻擊範圍 +3。"); break;
+    case "xichuan": {
+      var ei = G.deck.findIndex(function(c){ return c.type==="equip"; });
+      if(ei>=0){ var ec = G.deck.splice(ei,1)[0]; source.hand.push(ec); shuffle(G.deck); log(source.gen.name + " 按【西川地理圖】，從牌堆取得裝備【" + ec.name + "】。"); }
+      else log("牌堆中已沒有裝備牌。");
+      break; }
+    case "yuxi": drawCards(source, 3); log(source.gen.name + " 出示【傳國玉璽】，摸三張牌。"); break;
+    case "wangyin": source.flags.dmgPlus += 1; log(source.gen.name + " 持【漢中王印】，本回合【殺】傷害 +1。"); break;
+    case "houyin": drawCards(source, 1); source.flags.rangePlus += 2; log(source.gen.name + " 出示【漢壽亭侯印】，摸一張牌，本回合攻擊範圍 +2。"); break;
+    case "yidaizhao": othersAlive(source).forEach(function(t){ discardRandomHand(t, 1); }); drawCards(source, 2); log(source.gen.name + " 宣讀【衣帶詔】，其他角色各棄一張手牌，你摸兩張牌。"); break;
+    case "qixingdeng": { var extra = source.hp<=1 ? 1 : 0; healBy(source, 1 + extra); log(source.gen.name + " 點【七星燈】續命，回復 " + (1+extra) + " 點體力。"); break; }
+    case "muniu": {
+      var di = -1;
+      for(var mi=G.discard.length-1; mi>=0; mi--){ if(G.discard[mi].type==="equip"){ di = mi; break; } }
+      if(di>=0){ var mc = G.discard.splice(di,1)[0]; source.hand.push(mc); log(source.gen.name + " 以【木牛流馬】從棄牌堆取回裝備【" + mc.name + "】。"); }
+      else { drawCards(source, 2); log(source.gen.name + " 以【木牛流馬】運來兩張牌。"); }
+      break; }
+    case "kongmingdeng": othersAlive(source).forEach(function(t){ drawCards(t, 1); }); log(source.gen.name + " 放【孔明燈】，其他存活角色各摸一張牌。"); break;
+    case "bazhen": source.flags.immune += 2; log(source.gen.name + " 擺【八陣圖】，免疫接下來兩次傷害。"); break;
+    case "mantou": othersAlive(source).forEach(function(t){ healBy(t, 1); }); log(source.gen.name + " 分【饅頭】祭祀，所有其他角色各回復 1 點。"); break;
+    case "tongque": drawCards(source, 2); if(source.hand.length){ var low = source.hand.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); })[0]; discardCard(source, low); } log(source.gen.name + " 得【銅雀】吉兆，摸兩張牌再棄一張。"); break;
+    case "yushan": source.flags.trickShield = true; log(source.gen.name + " 搖【羽扇】，本回合錦囊不能被【無懈可擊】抵消。"); break;
+    case "lunjin": drawCards(source, 1); source.flags.handPlus += 3; log(source.gen.name + " 戴【綸巾】，摸一張牌，本回合手牌上限 +3。"); break;
+    case "chize": source.flags.dmgPlus += 1; source.flags.xsPlus = (source.flags.xsPlus||0) + 1; log(source.gen.name + " 戴【赤幘】，本回合【殺】傷害 +1 且可額外出一張【殺】。"); break;
+    case "zhanpao": source.flags.immune += 1; source.flags.rangePlus += 1; log(source.gen.name + " 披【戰袍】，免疫下一次傷害，本回合攻擊範圍 +1。"); break;
+    case "tieche": {
+      var near = othersAlive(source).filter(function(t){ return seatDistance(source, t)<=1; });
+      log("【鐵車】衝陣，波及 " + near.length + " 名角色。"); render();
+      for(var tci=0; tci<near.length; tci++){ if(!near[tci].alive || G.over) break; await dealDamage(source, near[tci], 1, null); }
+      break; }
+    case "sizhao": drawCards(source, 2); if(G.deck.length) log(source.gen.name + " 持【思召劍】摸兩張牌，並查看了牌堆頂（" + G.deck[G.deck.length-1].name + "）。"); else log(source.gen.name + " 持【思召劍】摸兩張牌。"); break;
+    case "songwen": healBy(source, 1); while(source.judge.length){ G.discard.push(source.judge.shift()); } source.flags.immune += 1; log(source.gen.name + " 佩【松紋古定劍】，回復 1 點、清除判定牌並免疫下一次傷害。"); break;
+    case "peijian": source.flags.shaFree = true; source.flags.rangePlus += 1; log(source.gen.name + " 佩【孫權佩劍】，本回合出【殺】不限次數，攻擊範圍 +1。"); break;
+    case "dashuo": source.flags.rangePlus += 2; source.flags.firstShaPlus = true; log(source.gen.name + " 持【大槊】，本回合攻擊範圍 +2，第一張【殺】傷害 +1。"); break;
+    /* ---- 需要目標 ---- */
+    case "taohua": healBy(target, 1); log(target.gen.name + " 敷【桃花散】，回復 1 點體力。"); break;
+    case "anlecai": healBy(target, 1); while(target.judge.length){ G.discard.push(target.judge.shift()); } log(target.gen.name + " 食【安樂菜】解毒，回復 1 點並清除判定牌。"); break;
+    case "fushui": healBy(target, 1); drawCards(target, 1); log(target.gen.name + " 飲【符水】，回復 1 點並摸一張牌。"); break;
+    case "wutou": await dealDamage(source, target, 1, null); break;
+    case "zhendu": await dealDamage(source, target, 2, null); if(source.alive) drawCards(source, 1); break;
+    case "sunzi": {
+      if(target.hand.length){
+        var sc = null;
+        if(source.isAI){ sc = target.hand.slice().sort(function(a,b){ return cardValue(b)-cardValue(a); })[0]; }
+        else {
+          sc = await askHuman("【孫子兵法】查看了 " + target.gen.name + " 的手牌，選擇棄置一張：", target.hand.map(function(c){ return {label:"【" + c.name + "】" + c.suit + c.rank, value:c}; }));
+          if(!sc) sc = target.hand[0];
+        }
+        discardCard(target, sc); log(source.gen.name + " 以【孫子兵法】棄置了 " + target.gen.name + " 的【" + sc.name + "】。");
+      } else if(hasAnyCard(target)){ discardRandomHand(target, 0); log(target.gen.name + " 沒有手牌可棄。"); }
+      break; }
+    case "pingman": {
+      if(hasAnyCard(target)){
+        var poolp = [];
+        target.hand.forEach(function(c){ poolp.push({k:"h", c:c}); });
+        ["weapon","armor","horseOff","horseDef"].forEach(function(sl){ if(target.equip[sl]) poolp.push({k:sl, c:target.equip[sl]}); });
+        target.judge.forEach(function(c){ poolp.push({k:"j", c:c}); });
+        var ent = poolp[Math.floor(Math.random()*poolp.length)];
+        if(ent.k==="h") removeFromHand(target, ent.c); else if(ent.k==="j") target.judge.splice(target.judge.indexOf(ent.c),1); else target.equip[ent.k] = null;
+        source.hand.push(ent.c);
+        log(source.gen.name + " 按【平蠻指掌圖】，獲得了 " + target.gen.name + " 的一張牌。");
+      }
+      drawCards(source, 1);
+      break; }
+    case "hufu": {
+      var A = target, wpn = A.equip.weapon;
+      if(wpn){
+        var candsB = othersAlive(A).filter(function(t){ return seatDistance(A, t)<=attackRange(A) && !(t.gen.id==="zhugeliang" && t.hand.length===0); });
+        var shaA = findAs(A, "殺");
+        var victimB = null;
+        if(candsB.length && shaA){
+          if(A.isAI){ var en = candsB.filter(function(t){ return aiSide(t)!==aiSide(A); }); victimB = en.length ? aiPickTarget(A, en) : (Math.random()<0.4 ? aiPickTarget(A, candsB) : null); }
+          else {
+            var ob = candsB.map(function(t){ return {label:"令 " + A.gen.name + " 攻擊 " + t.gen.name, value:t}; });
+            ob.push({label:"不攻擊（虎符落空）", value:null});
+            victimB = await askHuman("【虎符】調兵：選擇 " + A.gen.name + " 的攻擊目標：", ob);
+          }
+        }
+        if(victimB){
+          var us = findAs(A, "殺"); discardCard(A, us.card); A.shaUsed++;
+          log(source.gen.name + " 以【虎符】調動 " + A.gen.name + "，對 " + victimB.gen.name + " 使用【殺】。");
+          await shaAttack(A, victimB, {shaColorRed: us.card.red, causeCard: us.card});
+        } else log("【虎符】未能成事：" + A.gen.name + " 沒有出【殺】。");
+      }
+      break; }
+    case "shangfang": {
+      await dealDamage(source, target, 1, null);
+      if(target.alive){
+        var sslots = ["weapon","armor","horseOff","horseDef"].filter(function(sl){ return target.equip[sl]; });
+        if(sslots.length){ var ssl = sslots[Math.floor(Math.random()*sslots.length)]; var ssc = target.equip[ssl]; target.equip[ssl] = null; G.discard.push(ssc); log(source.gen.name + " 以【尚方寶劍】棄置了 " + target.gen.name + " 的裝備【" + ssc.name + "】。"); }
+      }
+      break; }
+    case "wusebang": { var wd = discardRandomHand(target, 2); log(target.gen.name + " 被【五色棒】責打，棄置了 " + wd + " 張手牌。"); break; }
+    case "baiyu": {
+      target.chained = true; log(target.gen.name + " 被【白玉連環】橫置，進入連環狀態。");
+      var secondB = await secondTargetPrompt(source, target, "進入連環狀態");
+      if(secondB){ secondB.chained = true; log(secondB.gen.name + " 一同被【白玉連環】橫置。"); }
+      drawCards(source, 1);
+      break; }
+    case "shujin": drawCards(target, 2); drawCards(source, 1); log(source.gen.name + " 以【蜀錦】贈 " + target.gen.name + "，對方摸兩張牌，你摸一張。"); break;
+    case "xiujian": await dealDamage(source, target, 1, null); if(target.alive) discardRandomHand(target, 1); break;
+    case "feidao": {
+      await dealDamage(source, target, 1, null);
+      var secondF = await secondTargetPrompt(source, target, "受到【飛刀】攻擊");
+      if(secondF && secondF.alive) await dealDamage(source, secondF, 1, null);
+      break; }
+    case "shouji": await dealDamage(source, target, 1, null); break;
+    case "tiebian": {
+      await dealDamage(source, target, 1, null);
+      if(target.alive){
+        var tsl = target.equip.horseOff ? "horseOff" : (target.equip.horseDef ? "horseDef" : null);
+        if(tsl){ var tc2 = target.equip[tsl]; target.equip[tsl] = null; G.discard.push(tc2); log(source.gen.name + " 以【鐵鞭】打落了 " + target.gen.name + " 的坐騎【" + tc2.name + "】。"); }
+      }
+      break; }
+    case "tongchui": await dealDamage(source, target, 2, null); break;
+    case "langya": await dealDamage(source, target, 2, null); break;
+    case "jili": target.chained = true; log(target.gen.name + " 被【鐵蒺藜骨朵】橫置連環。"); render(); await dealDamage(source, target, 1, null); break;
+    case "datiechui": {
+      var cntE = 0;
+      ["weapon","armor","horseOff","horseDef"].forEach(function(sl){ if(target.equip[sl]){ G.discard.push(target.equip[sl]); target.equip[sl] = null; cntE++; } });
+      log(source.gen.name + " 以【大鐵鎚】砸毀了 " + target.gen.name + " 的 " + cntE + " 件裝備。");
+      break; }
+    case "shuangtiechui": {
+      discardRandomHand(target, 1); log(target.gen.name + " 被【雙鐵錘】擊落一張手牌。");
+      var secondS = await secondTargetPrompt(source, target, "被【雙鐵錘】擊落手牌");
+      if(secondS){ discardRandomHand(secondS, 1); log(secondS.gen.name + " 亦被【雙鐵錘】擊落一張手牌。"); }
+      break; }
+    case "lihua": {
+      await dealDamage(source, target, 1, null);
+      if(target.alive && target.equip.weapon){ var lw = target.equip.weapon; target.equip.weapon = null; G.discard.push(lw); log(source.gen.name + " 以【梨花開山斧】劈落了 " + target.gen.name + " 的武器【" + lw.name + "】。"); }
+      break; }
+    case "xiangbi": await dealDamage(source, target, 1, null); if(source.alive) drawCards(source, 1); break;
+    case "lvchen": await dealDamage(source, target, 1, null); break;
+    case "lihuaqiang": await dealDamage(source, target, 1, null); if(source.alive) drawCards(source, 1); break;
+    case "diangang": await dealDamage(source, target, target.equip.armor ? 2 : 1, null); break;
+    case "meihua": await dealDamage(source, target, 1, null); if(source.alive) healBy(source, 1); break;
+    case "tieji": target.chained = true; render(); await dealDamage(source, target, 1, null); break;
+    case "bintie": await dealDamage(source, target, 2, null); break;
+    case "diaoling": {
+      await dealDamage(source, target, 1, null);
+      if(target.alive && target.equip.armor){ var da = target.equip.armor; target.equip.armor = null; G.discard.push(da); log(source.gen.name + " 以【雕翎弓】射落了 " + target.gen.name + " 的防具【" + da.name + "】。"); }
+      break; }
+    case "quehua": {
+      await dealDamage(source, target, 1, null);
+      if(target.alive && target.judge.length){ var qj = target.judge.shift(); G.discard.push(qj); log(source.gen.name + " 以【雀畫弓】射斷繩索，棄置了 " + target.gen.name + " 判定區的【" + qj.name + "】。"); }
+      break; }
+    case "shenbi": {
+      if(source.hand.length){ var cost = source.hand.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); })[0]; discardCard(source, cost); log(source.gen.name + " 棄置【" + cost.name + "】作【神臂弓】之資。"); await dealDamage(source, target, 2, null); }
+      else log(source.gen.name + " 沒有手牌可作【神臂弓】之資，道具落空。");
+      break; }
+    case "tietai": await dealDamage(source, target, target.hp===target.maxHp ? 2 : 1, null); break;
+    case "yangyouji": {
+      await dealDamage(source, target, 1, null);
+      if(source.alive && !G.over){ var jf = drawJudge(); log("【養由基弓】判定：" + jf.suit + jf.rank + "。"); if(jf.red){ drawCards(source, 1); log(source.gen.name + " 判定為紅色，摸一張牌。"); } }
+      break; }
+    case "liguang": await dealDamage(source, target, 2, null); break;
+    case "jinguan": {
+      if(target.equip.weapon){ var jw = target.equip.weapon; target.equip.weapon = null; source.hand.push(jw); log(source.gen.name + " 以【七寶金冠】獲得了 " + target.gen.name + " 的武器【" + jw.name + "】。"); }
+      break; }
+    default: log("（此道具暫無效果）"); break;
+  }
+  render();
+}
+function aiShouldUseItem(p, card){
+  var iid = card.itemId;
+  // 個人對戰冇隊友：AI 唔會用只益其他人嘅道具（治療他人／贈牌／全場摸牌回復）
+  if(G.gameMode==="solo" && ["taohua","anlecai","fushui","shujin","taiping","kongmingdeng","mantou"].indexOf(iid)>=0) return false;
+  if(["mafei","wuqin","qiye","jinchuang","qingnang","jindan"].indexOf(iid)>=0) return p.hp<p.maxHp;
+  if(iid==="qixingdeng") return p.hp<=2;
+  if(iid==="longdan" || iid==="songwen") return p.hp<p.maxHp || p.judge.length>0;
+  if(iid==="wushi") return p.hp>=2 && p.hand.length<=4;
+  if(iid==="yuzhen" || iid==="haixiang") return p.judge.length>0 || p.hp<p.maxHp;
+  if(iid==="tieche") return othersAlive(p).some(function(t){ return seatDistance(p,t)<=1 && aiSide(t)!==aiSide(p); });
+  if(ITEM_TARGETED[iid]) return itemTargets(p, card).length>0;
+  return true;
+}
+async function aiUseItem(p, card){
+  var target = null;
+  if(ITEM_TARGETED[card.itemId]){
+    var cands = itemTargets(p, card);
+    if(!cands.length) return;
+    if(["taohua","anlecai","fushui"].indexOf(card.itemId)>=0){
+      var allies = cands.filter(function(t){ return aiSide(t)===aiSide(p); }).sort(function(a,b){ return a.hp-b.hp; });
+      target = allies[0] || cands.slice().sort(function(a,b){ return a.hp-b.hp; })[0];
+    } else if(card.itemId==="shujin"){
+      target = cands.filter(function(t){ return aiSide(t)===aiSide(p); }).sort(function(a,b){ return a.hand.length-b.hand.length; })[0] || aiPickTarget(p, cands);
+    } else {
+      target = aiPickTarget(p, cands);
+    }
+    if(!target) return;
+  }
+  await useItem(p, card, target);
+}
+
+/* ================= 回合流程 ================= */
+async function gameLoop(){
+  while(!G.over){
+    var p = G.players[G.turn];
+    if(!p.alive){ advanceTurn(); continue; }
+    await runTurn(p);
+    if(G.over) break;
+    advanceTurn();
+  }
+}
+function advanceTurn(){
+  var n = nextAlive(G.players[G.turn]);
+  G.turn = n.seat;
+  if(n.seat===G.lordSeat) G.round = (G.round || 1) + 1;
+}
+async function runTurn(p){
+  G.players.forEach(function(x){ x.lastAct=""; });
+  p.shaUsed = 0; p.skillUsed = false; p.drunk = false; p._shaBonus = false;
+  p.flags = {immune: (p.flags && p.flags.immune) || 0, dmgPlus:0, rangePlus:0, handPlus:0, shaFree:false, trickShield:false, firstShaPlus:false};
+  G.players.forEach(function(x){ x._armorUsed = false; });
+  if(p.equip.horseOff && p.equip.horseOff.wid==="lifeisha"){ drawCards(p, 1); log(p.gen.name + " 發動【里飛沙】，回合開始摸一張牌。"); }
+  render();
+  await sleep((G.gameMode==="solo" && !G.players[0].alive)? 80 : (p.isAI? 500 : 250));
+  log("—— " + p.gen.name + " 的回合開始。");
+  if(p.spec && p.spec.st){ drawCards(p, p.spec.st); log(p.gen.name + " 發動【" + p.gen.skill + "】，回合開始摸 " + p.spec.st + " 張牌。"); render(); }
+  // 判定階段：依次結算判定區的延時錦囊
+  var skipDraw = false, skipPlay = false;
+  if(p.judge.length){
+    var judgeCards = p.judge.slice();
+    for(var ji=0; ji<judgeCards.length; ji++){
+      if(!p.alive || G.over) break;
+      var jc = judgeCards[ji];
+      if(p.judge.indexOf(jc)<0) continue;
+      var flip = drawJudge();
+      log(p.gen.name + " 的【" + jc.name + "】判定：翻開 " + flip.suit + flip.rank + "（" + (flip.red?"紅色":"黑色") + "）。");
+      render(); await sleep(450);
+      if(jc.name==="樂不思蜀"){
+        p.judge.splice(p.judge.indexOf(jc),1); G.discard.push(jc);
+        if(flip.suit==="♥"){ log("判定為紅桃，【樂不思蜀】不生效。"); }
+        else { skipPlay = true; log("【樂不思蜀】生效：" + p.gen.name + " 跳過今個回合的出牌階段！"); }
+      } else if(jc.name==="兵糧寸斷"){
+        p.judge.splice(p.judge.indexOf(jc),1); G.discard.push(jc);
+        if(flip.suit==="♣"){ log("判定為草花，【兵糧寸斷】不生效。"); }
+        else { skipDraw = true; log("【兵糧寸斷】生效：" + p.gen.name + " 跳過今個回合的摸牌階段！"); }
+      } else if(jc.name==="閃電"){
+        p.judge.splice(p.judge.indexOf(jc),1);
+        if(flip.suit==="♠" && ["2","3","4","5","6","7","8","9"].indexOf(flip.rank)>=0){
+          G.discard.push(jc);
+          log("【閃電】判定命中！" + p.gen.name + " 受到 3 點雷電傷害！");
+          render();
+          await dealDamage(null, p, 3, null, {element:"thunder"});
+        } else {
+          var np = nextAlive(p);
+          if(np && np!==p){ np.judge.push(jc); log("【閃電】未命中，移交給下家 " + np.gen.name + " 的判定區。"); }
+          else { p.judge.push(jc); }
+        }
+      }
+      render();
+    }
+  }
+  if(G.over || !p.alive){ render(); return; }
+  // 摸牌階段
+  if(skipDraw){
+    log(p.gen.name + " 因【兵糧寸斷】跳過摸牌階段。");
+  } else {
+    var drawN = (p.gen.id==="zhouyu" ? 3 : 2) + (p.spec && p.spec.db ? p.spec.db : 0);
+    drawCards(p, drawN);
+    log(p.gen.name + " 摸 " + drawN + " 張牌" + (p.gen.id==="zhouyu" ? "（英姿）" : "") + (p.spec && p.spec.db ? "（" + p.gen.skill + "）" : "") + "。");
+  }
+  render();
+  // 出牌階段
+  if(skipPlay){
+    log(p.gen.name + " 因【樂不思蜀】跳過出牌階段。");
+    if(!p.isAI) setPhase("你的回合 · 出牌階段被跳過", "【樂不思蜀】生效，今個回合不能出牌。");
+    await sleep(600);
+  }
+  else if(p.isAI){ G.busy = true; render(); await aiPlayPhase(p); G.busy = false; }
+  else {
+    setPhase("你的回合 · 出牌階段", "點選手牌出牌；【殺】每回合限一張（張飛、諸葛連弩不限），攻擊範圍由武器決定。裝備牌點一下即裝備。需要選目標的牌，先點牌再點紅框座位。");
+    $("endBtn").style.display = "";
+    updateSkillBtn();
+    await new Promise(function(r){ G.humanPlayResolver = r; });
+    $("endBtn").style.display = "none";
+    $("skillBtn").style.display = "none";
+    $("cancelBtn").style.display = "none";
+    G.mode = null; G.selCard = null; G.selCards = [];
+  }
+  if(G.over || !p.alive) { render(); return; }
+  // 棄牌階段
+  if(p.hand.length > handLimitOf(p)){
+    if(p.isAI){ aiDiscard(p); }
+    else {
+      var need = p.hand.length - handLimitOf(p);
+      setPhase("你的回合 · 棄牌階段", "手牌上限為 " + handLimitOf(p) + "（體力值＋技能），請點選 " + need + " 張牌棄置。");
+      G.mode = "discard"; G.selCards = [];
+      render();
+      await new Promise(function(r){ G.humanDiscardResolver = r; });
+      G.mode = null;
+    }
+  }
+  // 貂蟬 閉月
+  if(p.gen.id==="diaochan" && p.alive){ drawCards(p,1); log(p.gen.name + " 發動【閉月】，摸一張牌。"); }
+  if(p.alive && p.spec && p.spec.ed){ drawCards(p, p.spec.ed); log(p.gen.name + " 發動【" + p.gen.skill + "】，回合結束摸 " + p.spec.ed + " 張牌。"); }
+  if(p.alive && p.spec && p.spec.ednh && p.hand.length===0){ drawCards(p, p.spec.ednh); log(p.gen.name + " 發動【" + p.gen.skill + "】，回合結束時無手牌，摸 " + p.spec.ednh + " 張牌。"); }
+  p.drunk = false;
+  render();
+}
+
+/* ================= AI ================= */
+function aiSide(p){
+  if(G && G.gameMode==="solo") return "solo-" + p.seat; // 個人對戰：每人獨立一「方」，其他人全是對手
+  return p.identity==="lord"||p.identity==="loyal" ? "lord" : p.identity;
+}
+function aiPickTarget(p, candidates){
+  if(!candidates.length) return null;
+  if(G.gameMode==="solo"){
+    // 各自為戰：優先收拾殘血、冇手牌嘅對手，同時留意手牌多嘅威脅
+    function sScore(t){
+      var s = Math.random()*1.5;
+      s += (5 - t.hp) * 1.6;
+      if(t.hp<=1) s += 2.5;
+      if(t.hand.length===0) s += 0.8;
+      s += t.hand.length * 0.15;
+      return s;
+    }
+    var bSolo = candidates[0], bsSolo = sScore(bSolo);
+    candidates.forEach(function(t){ var sc = sScore(t); if(sc>bsSolo){ bsSolo = sc; bSolo = t; } });
+    return bSolo;
+  }
+  var lord = G.players[G.lordSeat];
+  function score(t){
+    var s = Math.random()*1.5;
+    if(p.identity==="rebel"){ if(t===lord) s+=10; else if(t.identity==="loyal") s+=2; else s+= t.suspicion; }
+    else if(p.identity==="lord"||p.identity==="loyal"){ s += t.suspicion*2; if(t===lord) s-=99; if(t.suspicion===0) s-=1; }
+    else if(p.identity==="traitor"){
+      var rebelsAlive = G.players.filter(function(x){return x.alive && x.identity==="rebel";}).length;
+      if(rebelsAlive===0){ if(t===lord) s+=10; }
+      else { if(t===lord) s += lord.hp<=2 ? 6 : 1; s += t.suspicion; if(t.identity==="rebel") s+=1.5; }
+    }
+    s += (5 - t.hp); // 偏好打低血
+    if(t.hand.length===0) s += 0.5;
+    return s;
+  }
+  var best = candidates[0], bs = score(best);
+  candidates.forEach(function(t){ var sc = score(t); if(sc>bs){ bs=sc; best=t; } });
+  return best;
+}
+async function aiPlayPhase(p){
+  await aiThink();
+  // 酒 + 殺 組合
+  var guard = 0;
+  while(p.alive && !G.over && guard++ < 24){
+    // 道具牌
+    var itemCard = p.hand.find(function(c){ return c.type==="item" && aiShouldUseItem(p, c); });
+    if(itemCard){ await aiUseItem(p, itemCard); await aiThink(); continue; }
+    // 先回血
+    var peach = findCard(p,"桃");
+    if(peach && p.hp < p.maxHp && (p.hp<=2 || p.hand.length>5)){ await useSimple(p, peach); await aiThink(); continue; }
+    // 無中生有
+    var wzh = findCard(p,"無中生有");
+    if(wzh){ await useSimple(p, wzh); await aiThink(); continue; }
+    // 桃園結義（自己或同陣營缺血才用）
+    var tyy = findCard(p,"桃園結義");
+    if(tyy && p.hp<p.maxHp && (G.gameMode!=="solo" || p.hp<=1)){ await useSimple(p, tyy); await aiThink(); continue; }
+    // 技能：制衡
+    if(p.gen.id==="sunquan" && !p.skillUsed && p.hand.length>=2){
+      p.skillUsed = true;
+      var weak = p.hand.slice().sort(function(a,b){return cardValue(a)-cardValue(b);}).slice(0, Math.min(2,p.hand.length));
+      weak.forEach(function(c){ discardCard(p,c); });
+      drawCards(p, weak.length);
+      log(p.gen.name + " 發動【制衡】，棄 " + weak.length + " 張牌再摸 " + weak.length + " 張。"); render(); await aiThink(); continue;
+    }
+    // 技能：反間
+    if(p.gen.id==="zhouyu" && !p.skillUsed){
+      var tgt = aiPickTarget(p, othersAlive(p));
+      if(tgt){ p.skillUsed = true; await aiFanjian(p, tgt); await aiThink(); continue; }
+    }
+    // 技能：仁德
+    if(p.gen.id==="liubei" && G.gameMode!=="solo" && !p.skillUsed && p.hand.length>3){
+      var ally = othersAlive(p).filter(function(x){ return aiSide(x)===aiSide(p) || x===G.players[G.lordSeat] && p.identity!=="rebel"; })[0];
+      if(ally){ p.skillUsed = true; var give = p.hand.slice().sort(function(a,b){return cardValue(a)-cardValue(b);})[0]; removeFromHand(p,give); ally.hand.push(give); drawCards(p,1); log(p.gen.name + " 發動【仁德】，將一張牌交給 " + ally.gen.name + " 並摸一張牌。"); render(); await aiThink(); continue; }
+    }
+    // 技能：青囊
+    if(p.gen.id==="huatuo" && !p.skillUsed){
+      var hurt = G.players.filter(function(x){ return x.alive && x.hp<x.maxHp && (G.gameMode==="solo" ? x===p : (x===p || aiSide(x)===aiSide(p) || Math.random()<0.3)); })
+                          .sort(function(a,b){return a.hp-b.hp;})[0];
+      if(hurt && p.hand.length>1){
+        p.skillUsed = true;
+        var dc = p.hand.slice().sort(function(a,b){return cardValue(a)-cardValue(b);})[0];
+        discardCard(p, dc); hurt.hp++;
+        log(p.gen.name + " 發動【青囊】，棄一張牌令 " + hurt.gen.name + " 回復 1 點體力。"); render(); await aiThink(); continue;
+      }
+    }
+    // 裝備：空位優先，其次換更高攻擊範圍的武器
+    var eq = p.hand.find(function(c){ return c.type==="equip" && !p.equip[c.equipKind]; });
+    if(eq){ await useEquip(p, eq); await aiThink(); continue; }
+    var betterW = p.hand.find(function(c){ return c.type==="equip" && c.equipKind==="weapon" && p.equip.weapon && c.range > p.equip.weapon.range; });
+    if(betterW){ await useEquip(p, betterW); await aiThink(); continue; }
+    // 五穀豐登
+    var wg = findCard(p,"五穀豐登");
+    if(wg && p.hand.length<=4){ await useWugu(p, wg); await aiThink(); continue; }
+    // 延時錦囊
+    var le = findCard(p,"樂不思蜀");
+    if(le){ var lt = aiPickTarget(p, validTargets(p, le)); if(lt){ await useDelayed(p, le, lt); await aiThink(); continue; } }
+    var bing = findCard(p,"兵糧寸斷");
+    if(bing){ var bt = aiPickTarget(p, validTargets(p, bing)); if(bt){ await useDelayed(p, bing, bt); await aiThink(); continue; } }
+    var sd = findCard(p,"閃電");
+    if(sd && !p.judge.some(function(c){ return c.name==="閃電"; }) && p.hp>=3 && Math.random()<0.6){ await useDelayed(p, sd, p); await aiThink(); continue; }
+    // 鐵索連環：橫置敵方（配合火攻或隨機）
+    var ts = findCard(p,"鐵索連環");
+    if(ts){
+      var unchainedEnemies = othersAlive(p).filter(function(t){ return !t.chained && aiSide(t)!==aiSide(p); });
+      if(unchainedEnemies.length && (findCard(p,"火攻") || Math.random()<0.35)){ await useTiesuo(p, ts, unchainedEnemies.slice(0,2)); await aiThink(); continue; }
+    }
+    // 火攻
+    var hg = findCard(p,"火攻");
+    if(hg){ var ht = aiPickTarget(p, validTargets(p, hg)); if(ht && p.hand.length>=2){ await useHuogong(p, hg, ht); await aiThink(); continue; } }
+    // 借刀殺人
+    var jd = findCard(p,"借刀殺人");
+    if(jd){ var jt = aiPickTarget(p, validTargets(p, jd)); if(jt && Math.random()<0.7){ await useJiedao(p, jd, jt); await aiThink(); continue; } }
+    // AOE
+    var aoe = findCard(p,"南蠻入侵") || findCard(p,"萬箭齊發");
+    if(aoe){
+      var others = othersAlive(p);
+      var enemyHasNoResp = others.some(function(t){ return aiSide(t)!==aiSide(p) && !findAs(t, aoe.name==="南蠻入侵"?"殺":"閃"); });
+      if(enemyHasNoResp || Math.random()<0.4){ await useAOE(p, aoe); await aiThink(); continue; }
+    }
+    // 順手牽羊 / 過河拆橋
+    var steal = findCard(p,"順手牽羊");
+    if(steal){ var ts = validTargets(p, steal); var tt = aiPickTarget(p, ts); if(tt){ await useStealDiscard(p, steal, tt); await aiThink(); continue; } }
+    var chai = findCard(p,"過河拆橋");
+    if(chai){ var cs = validTargets(p, chai); var ct = aiPickTarget(p, cs); if(ct && ct.hand.length>=2){ await useStealDiscard(p, chai, ct); await aiThink(); continue; } }
+    // 殺
+    var sha = findAs(p,"殺");
+    if(sha && canUseSha(p)){
+      var targets = validTargets(p, {name:"殺"});
+      var st = aiPickTarget(p, targets);
+      if(st){
+        var wine = findCard(p,"酒");
+        if(wine && st.hp<=2){ removeFromHand(p,wine); G.discard.push(wine); p.drunk = true; log(p.gen.name + " 使用【酒】。"); render(); await aiThink(); }
+        var fangLastAI = p.equip.weapon && p.equip.weapon.wid==="fangtian" && p.hand.length===1 && sha.card===p.hand[0];
+        var shaCardUsed = sha.card;
+        await useSha(p, sha.card, st);
+        if(fangLastAI){
+          var hitAI = [st];
+          for(var exAI=0; exAI<2; exAI++){
+            if(!p.alive || G.over) break;
+            var candsAI = shaTargetsIgnoreLimit(p).filter(function(t){ return hitAI.indexOf(t)<0; });
+            var extraAI = aiPickTarget(p, candsAI);
+            if(!extraAI) break;
+            hitAI.push(extraAI);
+            log(p.gen.name + " 以【方天畫戟】追加攻擊 " + extraAI.gen.name + "。");
+            await shaAttack(p, extraAI, {shaColorRed: shaCardUsed.red});
+          }
+        }
+        await aiThink(); continue;
+      }
+    }
+    // 決鬥
+    var duel = findCard(p,"決鬥");
+    if(duel){
+      var mySha = p.hand.filter(function(c){return c.name==="殺";}).length + (p.gen.id==="zhaoyun"? p.hand.filter(function(c){return c.name==="閃";}).length : 0);
+      var dts = validTargets(p, duel).filter(function(t){ return t.hp<=p.hp || mySha>=2; });
+      var dt = aiPickTarget(p, dts);
+      if(dt && mySha>=1){ await useDuel(p, duel, dt); await aiThink(); continue; }
+    }
+    break;
+  }
+  render();
+}
+async function aiFanjian(p, tgt){
+  var guess = SUITS[Math.floor(Math.random()*SUITS.length)];
+  var flip = drawJudge();
+  log(p.gen.name + " 發動【反間】：" + tgt.gen.name + " 猜 " + guess.s + "，翻開的牌是 " + flip.suit + flip.rank + "。");
+  G.discard.splice(G.discard.indexOf(flip),1); tgt.hand.push(flip);
+  if(flip.suit !== guess.s){ log("猜錯了！"); await dealDamage(p, tgt, 1, null); }
+  else log("猜中，" + tgt.gen.name + " 獲得該牌。");
+  render();
+}
+function aiDiscard(p){
+  while(p.hand.length > handLimitOf(p)){
+    var weak = p.hand.slice().sort(function(a,b){ return cardValue(a)-cardValue(b); })[0];
+    discardCard(p, weak);
+  }
+  render();
+}
+
+/* ================= 人類操作 ================= */
+function onCardClick(card){
+  if(!G || G.over) return;
+  var me = G.players[0];
+  if(G.mode==="discard"){
+    var i = G.selCards.indexOf(card);
+    if(i>=0) G.selCards.splice(i,1); else G.selCards.push(card);
+    var need = me.hand.length - handLimitOf(me);
+    render();
+    if(G.selCards.length===need && need>0){
+      var chosen = G.selCards.slice(); G.selCards = [];
+      chosen.forEach(function(c){ discardCard(me, c); });
+      log("你棄置了 " + chosen.length + " 張牌。");
+      render();
+      if(G.humanDiscardResolver){ var r = G.humanDiscardResolver; G.humanDiscardResolver=null; r(); }
+    }
+    return;
+  }
+  if(G.busy || G.promptResolver) return;
+  if(G.players[G.turn]!==me || !me.alive) return;
+  if(G.mode==="skillSelect"){
+    handleSkillCard(card); return;
+  }
+  if(G.mode==="target"){ G.mode=null; G.selCard=null; setPhase("你的回合 · 出牌階段","已取消選牌。"); render(); return; }
+  // 道具牌：需要目標的先選目標，其餘直接使用
+  if(card.type==="item"){
+    if(ITEM_TARGETED[card.itemId]){
+      if(!validTargets(me, card).length){ setPhase("你的回合 · 出牌階段", "【" + card.name + "】目前沒有合適的目標。"); return; }
+      G.selCard = card; G.mode = "target";
+      setPhase("你的回合 · 出牌階段", "已選道具【" + card.name + "】，請點選紅框座位作目標，或再點一次手牌取消。");
+      render(); return;
+    }
+    G.busy = true;
+    (async function(){ await useItem(me, card, null); G.busy = false; render(); updateSkillBtn(); })();
+    return;
+  }
+  // 裝備牌：直接裝備
+  if(card.type==="equip"){
+    G.busy = true;
+    (async function(){ await useEquip(me, card); G.busy = false; render(); updateSkillBtn(); })();
+    return;
+  }
+  // 鐵索連環：先選用法（指定目標／重鑄）
+  if(card.name==="鐵索連環"){
+    G.busy = true;
+    (async function(){
+      var choice = await askHuman("【鐵索連環】：選擇用法。", [
+        {label:"指定最多兩名角色，橫置或解除其連環狀態", value:"chain", primary:true},
+        {label:"重鑄：棄置此牌，摸一張牌", value:"recast"}
+      ]);
+      G.busy = false;
+      if(choice==="recast"){ discardCard(me, card); drawCards(me, 1); log("你重鑄【鐵索連環】，棄置此牌並摸一張牌。"); render(); updateSkillBtn(); return; }
+      G.selCard = card; G.mode = "target";
+      setPhase("你的回合 · 出牌階段", "已選【鐵索連環】，請點選第一名紅框座位作目標，其後可再追加一名。");
+      render();
+    })();
+    return;
+  }
+  // 需要目標的牌（含趙雲／關羽的轉換【殺】）
+  var asSha = (card.name==="閃" && me.gen.id==="zhaoyun") || (card.red && me.gen.id==="guanyu" && card.name!=="殺");
+  if(card.name==="殺" || asSha || ["決鬥","過河拆橋","順手牽羊","樂不思蜀","兵糧寸斷","借刀殺人","火攻","鐵索連環"].indexOf(card.name)>=0){
+    if(card.name==="殺" || asSha){
+      if(!canUseSha(me)){ flashHint({name:"殺"}); return; }
+      if(!validTargets(me, {name:"殺"}).length){ flashHint(card); return; }
+    } else if(!validTargets(me, card).length){ flashHint(card); return; }
+    G.selCard = card; G.mode="target";
+    setPhase("你的回合 · 出牌階段", "已選【" + card.name + "】" + (asSha ? "（當【殺】使用）" : "") + "，請點選紅框座位作目標，或再點一次手牌取消。");
+    render(); return;
+  }
+  if(!playableByHuman(me, card)){ flashHint(card); return; }
+  // 即時結算牌
+  G.busy = true;
+  (async function(){
+    await resolveHumanSimple(me, card);
+    G.busy = false; render(); updateSkillBtn();
+  })();
+}
+async function resolveHumanSimple(me, card){
+  if(card.name==="南蠻入侵" || card.name==="萬箭齊發"){ await useAOE(me, card); return; }
+  if(card.name==="五穀豐登"){ await useWugu(me, card); return; }
+  if(card.name==="閃電"){ await useDelayed(me, card, me); return; }
+  await useSimple(me, card);
+}
+function flashHint(card){
+  var me = G.players[0];
+  var msg = "此牌現在不能這樣使用。";
+  if(card.name==="閃") msg = "【閃】只能在被【殺】或【萬箭齊發】時打出回應。";
+  else if(card.name==="無懈可擊") msg = "【無懈可擊】只能在錦囊指向你時打出回應。";
+  else if(card.name==="桃" && me.hp>=me.maxHp) msg = "體力已滿，不能使用【桃】。";
+  else if(card.name==="殺" && !canUseSha(me)) msg = "你本回合已使用過【殺】（張飛【咆哮】除外）。";
+  else if(card.name==="殺") msg = "距離內沒有可攻擊的目標（或目標是空城諸葛亮）。";
+  else if(card.name==="酒" && me.drunk) msg = "本回合已喝過【酒】。";
+  setPhase("你的回合 · 出牌階段", msg);
+}
+function onSeatClick(seat){
+  if(!G || G.over || G.busy) return;
+  var me = G.players[0];
+  var target = G.players[seat];
+  if(G.mode==="target" && G.selCard){
+    var card = G.selCard; G.mode=null; G.selCard=null;
+    var fangLast = card.name==="殺" && me.equip.weapon && me.equip.weapon.wid==="fangtian" && me.hand.length===1;
+    G.busy = true; render();
+    (async function(){
+      if(card.name==="殺" || (card.name==="閃" && me.gen.id==="zhaoyun") || (card.red && me.gen.id==="guanyu")){
+        if(card.name!=="殺"){ removeFromHand(me, card); G.discard.push(card); await useShaConverted(me, card, target); }
+        else {
+          await useSha(me, card, target);
+          if(fangLast){
+            var hitList = [target];
+            for(var ex=0; ex<2; ex++){
+              if(!me.alive || G.over) break;
+              var cands = shaTargetsIgnoreLimit(me).filter(function(t){ return hitList.indexOf(t)<0; });
+              if(!cands.length) break;
+              var opts2 = cands.map(function(t){ return {label: t.gen.name + "（體力 " + t.hp + "/" + t.maxHp + "）", value:t}; });
+              opts2.push({label:"不再追加目標", value:null});
+              var extra = await askHuman("【方天畫戟】：此【殺】是你的最後一張手牌，可額外指定一名目標（尚可追加 " + (2-ex) + " 名）。", opts2);
+              if(!extra) break;
+              hitList.push(extra);
+              me.lastAct = "以【方天畫戟】追加攻擊 " + extra.gen.name;
+              log("你以【方天畫戟】追加攻擊 " + extra.gen.name + "。");
+              await shaAttack(me, extra, {shaColorRed: card.red});
+            }
+          }
+        }
+      }
+      else if(card.type==="item") await useItem(me, card, target);
+      else if(card.name==="決鬥") await useDuel(me, card, target);
+      else if(card.name==="樂不思蜀" || card.name==="兵糧寸斷") await useDelayed(me, card, target);
+      else if(card.name==="借刀殺人") await useJiedao(me, card, target);
+      else if(card.name==="火攻") await useHuogong(me, card, target);
+      else if(card.name==="鐵索連環"){
+        var others2 = validTargets(me, card).filter(function(t){ return t!==target; });
+        var t2 = null;
+        if(others2.length){
+          var opts3 = others2.map(function(t){ return {label: t.gen.name + "（體力 " + t.hp + "/" + t.maxHp + "）", value:t}; });
+          opts3.push({label:"只指定一名", value:null});
+          t2 = await askHuman("【鐵索連環】：可再指定一名角色，是否追加？", opts3);
+        }
+        await useTiesuo(me, card, t2 ? [target, t2] : [target]);
+      }
+      else await useStealDiscard(me, card, target);
+      G.busy = false; render(); updateSkillBtn();
+      setPhase("你的回合 · 出牌階段","繼續出牌，或按「結束出牌」。");
+    })();
+    return;
+  }
+}
+async function useShaConverted(source, convCard, target){
+  // 趙雲以閃當殺 / 關羽以紅牌當殺：牌已置入棄牌堆
+  source.shaUsed++;
+  source.lastAct = "對 " + target.gen.name + " 使用【殺】";
+  log("你以【" + convCard.name + "】當【殺】，攻擊 " + target.gen.name + "。");
+  await shaAttack(source, target, {shaColorRed: convCard.red});
+}
+/* ---- 技能按鈕（人類） ---- */
+function updateSkillBtn(){
+  var me = G.players[0];
+  var btn = $("skillBtn");
+  var show = G.players[G.turn]===me && me.alive && !me.skillUsed &&
+    ["sunquan","zhouyu","liubei","huatuo"].indexOf(me.gen.id)>=0 && !G.busy && !G.mode;
+  btn.style.display = show ? "" : "none";
+  if(show) btn.textContent = "發動【" + me.gen.skill + "】";
+}
+function handleSkillCard(card){
+  var me = G.players[0];
+  if(G.pendingSkill==="sunquan"){
+    var i = G.selCards.indexOf(card);
+    if(i>=0) G.selCards.splice(i,1); else G.selCards.push(card);
+    render();
+    $("cancelBtn").style.display = "";
+    setPhase("制衡", "已選 " + G.selCards.length + " 張。點「發動技能」確認棄置並摸牌，或點其他牌增減。");
+    return;
+  }
+  if(G.pendingSkill==="liubei" || G.pendingSkill==="huatuo"){
+    var sk = G.pendingSkill; G.mode=null; G.pendingSkill=null;
+    $("cancelBtn").style.display="none";
+    G.busy = true; render();
+    (async function(){
+      var cands = sk==="liubei" ? othersAlive(me)
+        : G.players.filter(function(x){ return x.alive && x.hp<x.maxHp; });
+      if(!cands.length){
+        log("目前沒有可" + (sk==="liubei" ? "接收牌" : "治療") + "的角色，技能未發動。");
+        G.busy=false; render(); updateSkillBtn(); return;
+      }
+      var opts = cands.map(function(t){
+        return {label: t.gen.name + "（體力 " + t.hp + "/" + t.maxHp + "）" + (t===me ? "（你）" : ""), value:t};
+      });
+      opts.push({label:"取消", value:null});
+      var target = await askHuman(
+        sk==="liubei" ? "【仁德】將【" + card.name + "】交給哪位角色？" : "【青囊】棄置【" + card.name + "】，治療哪位角色？",
+        opts);
+      if(target){
+        if(sk==="liubei"){ removeFromHand(me, card); target.hand.push(card); drawCards(me,1); me.skillUsed=true;
+          log("你發動【仁德】，將一張牌交給 " + target.gen.name + "，並摸一張牌。"); }
+        else { discardCard(me, card); target.hp = Math.min(target.maxHp, target.hp+1); me.skillUsed=true;
+          log("你發動【青囊】，棄一張牌令 " + target.gen.name + " 回復 1 點體力。"); }
+      }
+      G.busy=false; render(); updateSkillBtn();
+      setPhase("你的回合 · 出牌階段","繼續出牌，或按「結束出牌」。");
+    })();
+    return;
+  }
+}
+$("skillBtn").addEventListener("click", function(){
+  var me = G.players[0];
+  if(G.mode==="skillSelect" && G.pendingSkill==="sunquan"){
+    var n = G.selCards.length;
+    if(n===0){ G.mode=null; G.pendingSkill=null; $("cancelBtn").style.display="none"; setPhase("你的回合 · 出牌階段","已取消制衡。"); render(); return; }
+    var cs = G.selCards.slice(); G.selCards=[]; G.mode=null; G.pendingSkill=null;
+    cs.forEach(function(c){ discardCard(me,c); });
+    drawCards(me, n); me.skillUsed = true;
+    log("你發動【制衡】，棄 " + n + " 張牌並摸 " + n + " 張牌。");
+    $("cancelBtn").style.display="none"; render(); updateSkillBtn(); return;
+  }
+  if(G.mode) return;
+  var id = me.gen.id;
+  if(id==="zhouyu"){
+    G.busy = true; render();
+    (async function(){
+      var opts = othersAlive(me).map(function(t){
+        return {label: t.gen.name + "（體力 " + t.hp + "/" + t.maxHp + "）", value:t};
+      });
+      opts.push({label:"取消", value:null});
+      var target = await askHuman("【反間】選擇一名目標角色（對方將猜一花色）：", opts);
+      if(target){
+        me.skillUsed = true;
+        var suits = ["♠","♥","♣","♦"];
+        var guess = suits[Math.floor(Math.random()*suits.length)];
+        var flip = drawJudge();
+        log("你發動【反間】：" + target.gen.name + " 猜 " + guess + "，翻開的牌是 " + flip.suit + flip.rank + "。");
+        G.discard.splice(G.discard.indexOf(flip),1); target.hand.push(flip);
+        if(flip.suit !== guess){ log("猜錯了！"); await dealDamage(me, target, 1, null); }
+        else log("猜中，" + target.gen.name + " 獲得該牌。");
+      }
+      G.busy=false; render(); updateSkillBtn();
+      setPhase("你的回合 · 出牌階段","繼續出牌，或按「結束出牌」。");
+    })();
+    return;
+  }
+  if(id==="sunquan"){ G.mode="skillSelect"; G.pendingSkill="sunquan"; G.selCards=[]; setPhase("制衡","點選要棄置的手牌（可多張），再按「發動技能」確認；不選牌按「發動技能」即取消。"); $("cancelBtn").style.display=""; render(); return; }
+  if(id==="liubei"){ G.mode="skillSelect"; G.pendingSkill="liubei"; setPhase("仁德","點選一張要交出的手牌，然後在提問列選擇接收的角色。"); $("cancelBtn").style.display=""; render(); return; }
+  if(id==="huatuo"){ G.mode="skillSelect"; G.pendingSkill="huatuo"; setPhase("青囊","點選一張要棄置的手牌，然後在提問列選擇要治療的角色（包括你自己）。"); $("cancelBtn").style.display=""; render(); return; }
+});
+$("cancelBtn").addEventListener("click", function(){
+  G.mode=null; G.selCard=null; G.selCards=[]; G.pendingSkill=null;
+  $("cancelBtn").style.display="none";
+  setPhase("你的回合 · 出牌階段","已取消。");
+  render(); updateSkillBtn();
+});
+$("endBtn").addEventListener("click", function(){
+  if(G.mode) return;
+  if(G.humanPlayResolver){ var r = G.humanPlayResolver; G.humanPlayResolver=null; r(); }
+});
+$("restartBtn").addEventListener("click", function(){ location.reload(); });
+/* ---- 手機橫向頂欄工具：選項／暫停／托管／整理手牌／顯示身份（全部真功能） ---- */
+window.__sgkPaused = false; window.__trustee = false;
+function setPaused(v){
+  window.__sgkPaused = v;
+  $("pauseOverlay").style.display = v? "flex" : "none";
+  $("pauseBtn").textContent = v? "繼續" : "暫停";
+}
+$("pauseBtn").addEventListener("click", function(){ setPaused(!window.__sgkPaused); });
+$("resumeBtn").addEventListener("click", function(){ setPaused(false); });
+$("pauseOverlay").addEventListener("click", function(e){ if(e.target === $("pauseOverlay")) setPaused(false); });
+$("optBtn").addEventListener("click", function(){ $("optOverlay").style.display = "flex"; });
+$("optCloseBtn").addEventListener("click", function(){ $("optOverlay").style.display = "none"; });
+$("optOverlay").addEventListener("click", function(e){ if(e.target === $("optOverlay")) $("optOverlay").style.display = "none"; });
+$("optRulesBtn").addEventListener("click", function(){ $("optOverlay").style.display = "none"; openRules(); });
+$("optRestartBtn").addEventListener("click", function(){ location.reload(); });
+$("sortBtn").addEventListener("click", function(){
+  if(!G || G.over) return;
+  var ord = {basic:0, trick:1, delay:2, equip:3, item:4};
+  G.players[0].hand.sort(function(a,b){ var d = (ord[a.type]||0) - (ord[b.type]||0); return d !== 0? d : (a.name < b.name? -1 : a.name > b.name? 1 : 0); });
+  render();
+  log("你整理了手牌（基本牌 → 錦囊 → 延時錦囊 → 裝備 → 道具）。");
+});
+$("showIdBtn").addEventListener("click", function(){
+  if(!G) return;
+  G.showIds = !G.showIds;
+  this.setAttribute("aria-pressed", G.showIds? "true" : "false");
+  this.classList.toggle("on", !!G.showIds);
+  render();
+});
+$("trusteeBtn").addEventListener("click", function(){
+  window.__trustee = !window.__trustee;
+  this.textContent = window.__trustee? "托管中" : "托管";
+  this.setAttribute("aria-pressed", window.__trustee? "true" : "false");
+  this.classList.toggle("on", window.__trustee);
+  if(window.__trustee) log("托管已開啟：你的出牌階段會自動結束、棄牌階段會自動棄牌；需要你決定的提問仍會等你選擇。");
+});
+setInterval(function(){
+  if(!window.__trustee || !G || G.over || window.__sgkPaused) return;
+  var me = G.players[0];
+  if(!me.alive || G.players[G.turn] !== me) return;
+  if($("promptBar").style.display === "block") return;
+  if(G.mode === "discard" && G.humanDiscardResolver){
+    var cards = document.querySelectorAll("#myHand .hcard:not(.sel)");
+    if(cards.length) cards[cards.length - 1].click();
+    return;
+  }
+  if(G.humanPlayResolver && !G.mode && !G.busy) $("endBtn").click();
+}, 900);
+/* ---- 音樂：WebAudio 五聲音階輕撥，撳掣先啟動（符合自動播放規則），再撳停 ---- */
+var musicOn = false, musicCtx = null, musicTimer = null, musicStep = 0;
+var MUSIC_NOTES = [196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+function musicPluck(freq){
+if(!musicCtx) return;
+var t = musicCtx.currentTime;
+var o = musicCtx.createOscillator(), g = musicCtx.createGain();
+o.type = "triangle"; o.frequency.value = freq;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.055, t + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+o.connect(g); g.connect(musicCtx.destination);
+o.start(t); o.stop(t + 1);
+}
+function setMusic(on){
+musicOn = on;
+var btn = $("musicBtn");
+if(btn){ btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on? "true": "false");}
+if(on){
+if(!musicCtx){ try{ musicCtx = new (window.AudioContext || window.webkitAudioContext)();}catch(e){ musicCtx = null;}}
+if(musicCtx && musicCtx.state === "suspended") musicCtx.resume();
+if(!musicTimer){ musicTimer = setInterval(function(){ if(window.__sgkPaused) return; musicStep++; var seq = [0,2,4,3,5,4,2,1]; musicPluck(MUSIC_NOTES[seq[musicStep % 8]]); if(musicStep % 4 === 0) musicPluck(98);}, 620);}
+} else if(musicTimer){ clearInterval(musicTimer); musicTimer = null;}
+}
+$("musicBtn").addEventListener("click", function(){ setMusic(!musicOn);});
+var rulesOpen = false;
+function closeRules(){
+  rulesOpen = false;
+  var ov = $("rulesOverlay");
+  if(ov) ov.style.display = "none";
+  $("rulesBtn").setAttribute("aria-expanded","false");
+  var p1 = $("rulesPanel"), p2 = $("rulesPanelSelect");
+  if(p1) p1.style.display = "none";
+  if(p2) p2.style.display = "none";
+}
+function openRules(){
+  rulesOpen = true;
+  var content = $("rulesContent");
+  if(content) content.innerHTML = rulesHtml();
+  var ov = $("rulesOverlay");
+  if(ov){ ov.style.display = "flex"; ov.scrollTop = 0; }
+  var box = $("rulesBox");
+  if(box) box.scrollTop = 0;
+  $("rulesBtn").setAttribute("aria-expanded","true");
+  var cb = $("rulesCloseBtn");
+  if(cb) cb.focus();
+}
+$("rulesBtn").addEventListener("click", function(){
+  if(rulesOpen) closeRules(); else openRules();
+});
+(function(){
+  var ov = $("rulesOverlay");
+  if(ov) ov.addEventListener("click", function(e){ if(e.target === ov) closeRules(); });
+  var cb = $("rulesCloseBtn"); if(cb) cb.addEventListener("click", closeRules);
+  var cb2 = $("rulesCloseBtn2"); if(cb2) cb2.addEventListener("click", closeRules);
+  document.addEventListener("keydown", function(e){
+    if(rulesOpen && (e.key === "Escape" || e.keyCode === 27)) closeRules();
+  });
+})();
+function rulesHtml(){
+  return ((G && G.gameMode==="solo") ? "<h3>本局模式：個人對戰</h3><ul><li>沒有身份、沒有隊友，五人各自為戰；擊倒其餘四人、成為最後生存者即獲勝。</li><li>沒有主公體力加成，沒有擊殺反賊獎勵或誤殺忠臣懲罰；AI 對手同樣各自為戰，會攻擊任何人，亦只會救自己。</li><li>你若中途陣亡，對局會自動打到最後一人，結算畫面會公布個人對戰的勝者。</li></ul>" : "")
+    + "<h3>勝負條件（身份模式）</h3><ul>"
+    + "<li><b>主公</b>：剷除所有反賊與內奸。主公體力上限 +1，身份公開。</li>"
+    + "<li><b>忠臣</b>：輔佐主公，與主公同一陣營獲勝。</li>"
+    + "<li><b>反賊</b>：擊殺主公即獲勝（若擊殺者是唯一存活的內奸，則內奸勝）。</li>"
+    + "<li><b>內奸</b>：先剷除其他角色，最後親手擊殺主公，獨自獲勝。</li></ul>"
+    + "<h3>個人對戰模式</h3><ul><li>開局前在選將頁揀「個人對戰」即以此模式開局：不分配主公／忠臣／反賊／內奸身份，沒有隊友，五名角色各自為戰。</li>"
+    + "<li>勝負只有一個標準：成為最後生存的一人。回合流程、牌、裝備、道具與武將技能與身份模式相同。</li>"
+    + "<li>身份模式的專屬規則（主公體力 +1 與公開身份、擊殺反賊摸三張牌、主公誤殺忠臣棄置所有手牌、依身份推斷與結盟）在個人對戰中全部不適用；座位上只會顯示「個人」標記，不設「顯示身份」。</li></ul>"
+    + "<h3>回合流程</h3><ul><li>判定階段（結算判定區的延時錦囊）→ 摸牌階段摸兩張 → 出牌階段任意出牌（【殺】每回合限一張，諸葛連弩／張飛不限）→ 棄牌階段將手牌棄至體力值。</li>"
+    + "<li>擊殺反賊摸三張牌獎勵；主公誤殺忠臣須棄置所有手牌。</li>"
+    + "<li>體力降至 0 進入瀕死，由當前回合角色起依序求【桃】救援，無人救援則陣亡並公開身份，裝備與判定牌一併棄置。</li></ul>"
+    + "<h3>牌型一覽</h3><ul>"
+    + "<li><b>殺</b>：攻擊範圍（武器決定，預設 1）內一名角色，對方出【閃】抵消，否則受 1 點傷害。</li>"
+    + "<li><b>酒</b>：下一張【殺】傷害 +1；瀕死時可自救。</li>"
+    + "<li><b>桃</b>：出牌階段回復自己 1 點體力；瀕死時可救任何人。</li>"
+    + "<li><b>決鬥</b>：雙方輪流出【殺】，先出不了的一方受 1 點傷害。</li>"
+    + "<li><b>南蠻入侵／萬箭齊發</b>：所有其他角色須出【殺】／【閃】，否則受 1 點傷害。</li>"
+    + "<li><b>過河拆橋</b>：棄置一名角色一張牌（手牌／裝備／判定牌）。<b>順手牽羊</b>：獲得距離 1 內一名角色一張牌（同上）。</li>"
+    + "<li><b>無中生有</b>：摸兩張牌。<b>桃園結義</b>：所有存活角色回復 1 點。<b>無懈可擊</b>：抵消一張指向自己的錦囊。</li>"
+    + "<li><b>五穀豐登</b>：亮出等同存活人數的牌堆頂牌，由使用者起每人依次揀一張加入手牌。</li>"
+    + "<li><b>借刀殺人</b>：令一名裝備了武器的角色攻擊其範圍內一名角色，否則你獲得其武器。</li>"
+    + "<li><b>火攻</b>：目標展示一張手牌，你棄置同花色手牌，對其造成 1 點火焰傷害。</li>"
+    + "<li><b>鐵索連環</b>：橫置或解除最多兩名角色的連環狀態；或重鑄此牌（棄掉並摸一張）。連環狀態的角色受到火焰／雷電傷害時，傷害會傳導給所有連環角色，之後解除連環。</li></ul>"
+    + "<h3>延時錦囊（置入判定區，目標回合開始時判定）</h3><ul>"
+    + "<li><b>樂不思蜀</b>：判定非紅桃時，跳過出牌階段。</li>"
+    + "<li><b>兵糧寸斷</b>：判定非草花時，跳過摸牌階段。</li>"
+    + "<li><b>閃電</b>：置入自己判定區；判定為黑桃 2–9 時受到 3 點雷電傷害，否則移交下家。</li></ul>"
+    + "<h3>裝備牌</h3><ul>"
+    + "<li><b>武器</b>（同類只裝備一件，新換舊棄）：諸葛連弩（出殺不限次數）、雌雄雙股劍（殺造成傷害後摸一張）、青釭劍（殺無視防具）、古錠刀（目標無手牌時殺傷害 +1）、青龍偃月刀（殺被閃後可再出殺追擊）、貫石斧（殺被閃後可棄兩張牌強制命中）、方天畫戟（最後一張手牌作殺可打最多三名目標）、麒麟弓（殺造成傷害後可棄目標坐騎）、丈八蛇矛（殺被閃後摸兩張）、龍膽亮銀槍（殺被閃後獲得那張閃）、虎頭湛金槍（每回合第一張殺 +1）、三尖兩刃刀（殺傷後棄目標武器）、大鐵戟（殺對有防具目標 +1）、流星錘（殺傷後目標棄一張手牌）、七星寶刀（殺傷後回復 1 點）、倚天劍（無視八卦陣，殺傷後獲得目標一張手牌）、寶雕弓（殺被閃後棄目標一件裝備）。武器同時決定攻擊範圍 1–5。</li>"
+    + "<li><b>防具</b>：八卦陣（需要閃時判定，紅色視為打出閃）、仁王盾（黑色殺無效）、藤甲（普通殺／南蠻／萬箭傷害無效，火攻傷害 +1）、白銀獅子（每次傷害最多 1 點）、獸面吞頭連環鎧（受殺傷害後，來源棄一張手牌）、白銀鎧（每回合第一次傷害 −1）、鎖子黃金甲（錦囊傷害無效）、鶴氅（沒有閃時先摸一張再找閃）。</li>"
+    + "<li><b>坐騎</b>：進攻坐騎（赤兔、大宛、烏雲踏雪、里飛沙、驚帆、燎原火、白鶴、灰影）令你與他人的距離 −1，部分另有附加效果（見裝備卡）；防禦坐騎（的盧、絕影、爪黃飛電、夜照玉獅子、快航、紫騂）令他人與你的距離 +1（快航共 +2）。兩種坐騎可同時裝備。</li></ul>"
+    + "<h3>道具牌（71 件，各有效果）</h3><ul>"
+    + "<li>道具牌洗入牌堆，抽到後在出牌階段點選使用，大多為一次性消耗。包括：療傷解毒藥（麻沸散、金瘡藥、五禽戲、漆葉青黏散、玉真散、桃花散、薤葉芸香、安樂菜、龍膽草、金丹）、毒藥（烏頭毒藥、鴆毒、五石散）、符水與秘笈（符水、太平清領道、青囊書、太平要術、遁甲天書、孟德新書、兵法二十四篇、孫子兵法、平蠻指掌圖、西川地理圖）、權力信物（傳國玉璽、漢中王印、漢壽亭侯印、虎符、尚方寶劍、五色棒、衣帶詔）、奇門珍寶（七星燈、木牛流馬、孔明燈、八陣圖、饅頭、銅雀、白玉連環、蜀錦、羽扇、綸巾、赤幘、戰袍）與名兵利器（鐵車、袖箭、飛刀、手戟、鐵鞭、銅錘、狼牙棒、鐵蒺藜骨朵、大鐵鎚、雙鐵錘、大槊、梨花開山斧、象鼻刀及各種名槍名弓、思召劍、松紋古定劍、七寶金冠、孫權佩劍）。</li>"
+    + "<li>金瘡藥與麻沸散可在任何人瀕死時作救援牌使用（效果等同【桃】）。道具的完整效果以道具卡上的說明為準。</li></ul>"
+    + "<h3>本作簡化</h3><ul><li>判定以翻開牌堆頂一張牌進行；距離按存活座位計算，相鄰為 1（馬超 −1）。武將技能以選將卡上的說明為準；雌雄雙股劍不設性別判定，效果以裝備卡說明為準。</li></ul>";
+}
+
+/* ================= 選將與啟動 ================= */
+var selKingdom = "all", selQuery = "";
+function buildSelect(){
+  var grid = $("genGrid");
+  var q = selQuery.trim();
+  var list = GENERALS.filter(function(g){
+    if(selKingdom!=="all" && g.kingdom!==selKingdom) return false;
+    if(q && g.name.indexOf(q)<0 && g.skill.indexOf(q)<0) return false;
+    return true;
+  });
+  $("genCount").textContent = "顯示 " + list.length + " / " + GENERALS.length + " 位武將";
+  if(!list.length){ grid.innerHTML = '<div class="gen-none">找不到符合條件的武將，請清除搜尋或改選勢力。</div>'; return; }
+  grid.innerHTML = list.map(function(g){
+    var hpStr = ""; for(var i=0;i<g.hp;i++) hpStr += "♥";
+    return '<button type="button" class="gen-card" data-gen="'+g.id+'">'
+      + '<span class="gname serif">'+g.name+'<span class="kbadge k-'+g.kingdom+'">'+g.kname+'</span></span>'
+      + '<span class="hp">'+hpStr+' 體力 '+g.hp+'</span>'
+      + '<span class="skill"><b>'+g.skill+'</b>：'+skillShort(g)+'</span>'
+      + '<span class="ghint">撳卡睇技能全文</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll(".gen-card"), function(el){
+    el.addEventListener("click", function(){ showGeneralDetail(genById(el.getAttribute("data-gen")), true); });
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".fbtn"), function(b){
+  if(b.getAttribute("data-k")===selKingdom) b.classList.add("active");
+  b.addEventListener("click", function(){
+    selKingdom = b.getAttribute("data-k");
+    Array.prototype.forEach.call(document.querySelectorAll(".fbtn"), function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    buildSelect();
+  });
+});
+$("genSearch").addEventListener("input", function(e){ selQuery = e.target.value; buildSelect(); });
+/* ---- 模式選擇：身份模式（預設）／個人對戰 ---- */
+var MODE_LEAD = {
+  identity: "五人身份局：主公、忠臣、反賊 ×2、內奸各就其位。選一位武將出戰，其餘四位由電腦操控的對手隨機領將。身份隨機分配，只有主公公開身份，你的身份只有你自己知道。武將共 287 位，每位都有獨特個人技，實際效果以武將卡上的說明為準；可用下方勢力篩選或搜尋找人。卡面只顯示精簡短版，撳任何一張武將卡會彈出窗口睇技能全文，再決定是否出戰。",
+  solo: "個人對戰：純粹個人比賽，沒有身份、沒有隊友，五人各自為戰，最後生存的一人獲勝。選一位武將出戰，其餘四位由電腦操控的對手隨機領將；對手同樣各自為戰，會攻擊任何人。沒有主公體力加成，亦沒有擊殺獎勵或誤殺懲罰。武將共 287 位，每位都有獨特個人技，實際效果以武將卡上的說明為準；可用下方勢力篩選或搜尋找人。卡面只顯示精簡短版，撳任何一張武將卡會彈出窗口睇技能全文，再決定是否出戰。"
+};
+function setGameMode(m){
+  GAME_MODE = (m === "solo") ? "solo" : "identity";
+  Array.prototype.forEach.call(document.querySelectorAll(".mode-card"), function(b){
+    var on = b.getAttribute("data-mode") === GAME_MODE;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var lead = $("modeLead"); if(lead) lead.textContent = MODE_LEAD[GAME_MODE];
+  var hs = $("headSub"); if(hs) hs.textContent = GAME_MODE === "solo" ? "標準版 · 個人對戰 · 五人場" : "標準版 · 身份局 · 五人場";
+}
+Array.prototype.forEach.call(document.querySelectorAll(".mode-card"), function(b){
+  b.addEventListener("click", function(){ setGameMode(b.getAttribute("data-mode")); });
+});
+function startGame(genId){
+  newGame(genId, GAME_MODE);
+  document.body.classList.add("in-game");
+  $("selectScreen").style.display = "none";
+  $("gameScreen").style.display = "block";
+  $("restartBtn").style.display = "";
+  var sib = $("showIdBtn"); if(sib) sib.style.display = (GAME_MODE === "solo") ? "none" : "";
+  var gn = $("gameNote");
+  if(gn && GAME_MODE === "solo") gn.textContent = "牌堆共 202 張，含基本牌、錦囊牌、延時錦囊、裝備牌（武器、防具、進攻／防禦坐騎）與 71 件道具牌（藥物、醫書兵書、印信法器、名兵利器），每件道具效果各不相同，抽到即可在出牌階段使用（金瘡藥、麻沸散更可在瀕死時作救援牌）。本局為個人對戰：沒有身份、沒有隊友，五人各自為戰，最後生存者獲勝。流程：判定 → 摸牌 → 出牌 → 棄牌（棄至體力值）。判定以翻開牌堆頂一張牌進行。距離按座位計算，相鄰為 1，再計坐騎與武器攻擊範圍。";
+  render();
+  if(GAME_MODE === "solo") setPhase("個人對戰開始", "五人各自為戰，沒有身份、沒有隊友——擊倒其餘四人，成為最後生存者即獲勝。由你率先行動。");
+  else setPhase("對局開始", "主公 " + G.players[G.lordSeat].gen.name + " 率先行動。留意各人的出牌傾向，推斷身份。");
+  gameLoop();
+}
+buildSelect();
+</script>
+</body>
+</html>
