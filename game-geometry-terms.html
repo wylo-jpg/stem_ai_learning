@@ -5,945 +5,1651 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>幾何專有名詞遊戲</title>
+    <title>數學名詞對戰遊戲</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
     <style>
-      :root{
-        --bg:#f3efe4; --panel:#fffdf6; --panel2:#f8f3e3; --ink:#22303a; --ink-soft:#5a6a72;
-        --line:#ddd3ba; --grid:rgba(34,90,120,.10);
-        --teal:#0e7c6b; --teal-dark:#0a5f52; --teal-soft:#dff2ec;
-        --amber:#e39a1e; --amber-soft:#fbeecd;
-        --red:#cf4438; --red-soft:#fbe7e4;
-        --blue:#2b6ea6;
-        --shadow:0 3px 0 rgba(34,48,58,.14);
-        --radius:14px;
+      :root {
+        --bg: #efe8d8;
+        --panel: #fbf7ec;
+        --ink: #2b2620;
+        --ink-soft: #5d5546;
+        --line: #d9cdb2;
+        --arena-top: #e7dcc0;
+        --arena-mid: #f0e8d2;
+        --arena-floor: #cdc0a0;
+        --arena-floor-line: #a99a76;
+        --p1: #bc3f26;
+        --p1-dark: #8f2f1c;
+        --p1-soft: #f7e7da;
+        --p2: #1e6f68;
+        --p2-dark: #14524c;
+        --p2-soft: #e0efeb;
+        --hp: #2fbf71;
+        --hp-mid: #f2a81d;
+        --hp-low: #e0393e;
+        --good: #1d9e57;
+        --bad: #d92c30;
+        --gold: #f5b921;
+        --shadow: 0 10px 30px rgba(18, 38, 56, .14);
       }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#131a1e; --panel:#1d262b; --panel2:#232e34; --ink:#e9edea; --ink-soft:#9fb0b6;
-          --line:#39464d; --grid:rgba(160,200,220,.08);
-          --teal:#2cb598; --teal-dark:#7fd8c3; --teal-soft:#173b34;
-          --amber:#e8ab3c; --amber-soft:#3d2f12;
-          --red:#e06a5e; --red-soft:#3d1f1b;
-          --blue:#6aa8d8;
-          --shadow:0 3px 0 rgba(0,0,0,.4);
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171410;
+          --panel: #221e17;
+          --ink: #f0e9da;
+          --ink-soft: #b3a88f;
+          --line: #3d372a;
+          --arena-top: #262319;
+          --arena-mid: #2e2a20;
+          --arena-floor: #3a3423;
+          --arena-floor-line: #4c4430;
+          --p1-soft: #47231c;
+          --p2-soft: #123330;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
         }
       }
-      *{ box-sizing:border-box; }
-      html{ -webkit-text-size-adjust:100%; }
-      body{
-        margin:0; color:var(--ink);
-        font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-        background:
-          linear-gradient(var(--grid) 1px, transparent 1px),
-          linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-          var(--bg);
-        background-size:26px 26px;
-        min-height:100vh;
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
       }
-      button{ font-family:inherit; cursor:pointer; min-height:44px; }
-      .wrap{ max-width:880px; margin:0 auto; padding:18px 16px 48px; }
+      button { font-family: inherit; cursor: pointer; min-height: 2.75rem; }
+      [hidden] { display: none !important; }
 
-      /* ---------- header ---------- */
-      .masthead{ display:flex; align-items:flex-start; gap:14px; margin:6px 0 18px; }
-      .masthead .compass{ flex:0 0 auto; width:58px; height:58px; }
-      .masthead h1{ margin:0; font-size:clamp(26px,6vw,38px); font-weight:900; letter-spacing:.02em; line-height:1.15; }
-      .masthead h1 .en{ display:block; font-family:"Nunito",sans-serif; font-size:clamp(13px,3vw,16px); font-weight:800; letter-spacing:.14em; color:var(--teal); text-transform:uppercase; margin-top:4px; }
-      .masthead p{ margin:6px 0 0; color:var(--ink-soft); font-size:15px; line-height:1.6; }
-      .badge-total{ margin-left:auto; flex:0 0 auto; text-align:center; background:var(--panel); border:2px solid var(--line); border-radius:var(--radius); padding:8px 12px; box-shadow:var(--shadow); }
-      .badge-total .num{ font-family:"Nunito",sans-serif; font-weight:900; font-size:22px; color:var(--amber); line-height:1; }
-      .badge-total .lbl{ font-size:11px; color:var(--ink-soft); margin-top:3px; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 14px 14px 28px; }
 
-      /* ---------- mode cards ---------- */
-      .modes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:22px; }
-      @media (max-width:560px){ .modes{ grid-template-columns:1fr; } }
-      .mode-card{ text-align:left; border:2px solid var(--line); border-radius:18px; background:var(--panel); padding:18px; box-shadow:var(--shadow); transition:transform .12s ease, border-color .12s ease; color:var(--ink); }
-      .mode-card:hover{ transform:translateY(-2px); border-color:var(--teal); }
-      .mode-card .mc-icon{ width:46px; height:46px; margin-bottom:8px; }
-      .mode-card h2{ margin:0 0 4px; font-size:21px; font-weight:900; }
-      .mode-card p{ margin:0; color:var(--ink-soft); font-size:14px; line-height:1.55; }
-      .mode-card.play{ background:var(--teal); border-color:var(--teal-dark); color:#fff; }
-      .mode-card.play p{ color:rgba(255,255,255,.85); }
-      @media (prefers-color-scheme: dark){ .mode-card.play{ color:#0d201c; } .mode-card.play p{ color:rgba(10,40,34,.8); } }
+      /* ---------- Start screen ---------- */
+      .start-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: clamp(20px, 4vw, 44px);
+        text-align: center;
+        margin-top: clamp(8px, 3vh, 36px);
+      }
+      .start-card h1 {
+        font-family: "Noto Serif TC", "Noto Sans TC", serif;
+        font-size: clamp(2rem, 6.5vw, 3.4rem);
+        font-weight: 900;
+        margin: 0 0 6px;
+        letter-spacing: .06em;
+      }
+      .start-card h1 .vs-word { color: var(--p2); }
+      .start-sub { color: var(--ink-soft); font-size: clamp(1rem, 2.6vw, 1.2rem); margin: 0 0 22px; }
+      .start-fighters { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 3vw, 30px); margin: 6px 0 8px; }
+      .start-fighters .mini { width: clamp(64px, 13vw, 104px); }
+      .start-vs {
+        font-weight: 900; font-size: clamp(1.6rem, 5vw, 2.6rem);
+        color: var(--gold); -webkit-text-stroke: 1.5px rgba(0,0,0,.25);
+        padding-bottom: 34px;
+      }
+      .rules {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px; text-align: left; margin: 18px auto 24px; max-width: 760px;
+      }
+      .rule {
+        background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+        padding: 14px 16px; font-size: 1rem; line-height: 1.55;
+      }
+      .rule b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+      .rule .kbd {
+        display: inline-block; min-width: 1.7em; text-align: center;
+        background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 3px;
+        border-radius: 6px; padding: 0 .3em; font-weight: 700; font-size: .92em;
+      }
+      .btn-start {
+        background: var(--p2); color: #fff; border: none; border-radius: 999px;
+        font-size: clamp(1.2rem, 3.4vw, 1.5rem); font-weight: 900;
+        padding: 16px 52px; box-shadow: 0 8px 22px rgba(188, 63, 38, .35);
+        transition: transform .12s ease, box-shadow .12s ease;
+      }
+      .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(188, 63, 38, .42); }
+      .btn-start:active { transform: translateY(0); }
+      .start-note { color: var(--ink-soft); font-size: .95rem; margin-top: 16px; }
 
-      /* ---------- section tabs ---------- */
-      .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
-      .tab{ border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:999px; padding:8px 16px; font-size:15px; font-weight:700; min-height:44px; }
-      .tab[aria-selected="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
-      .tab .cnt{ font-family:"Nunito",sans-serif; font-size:12px; opacity:.65; margin-left:4px; }
+      /* ---------- HUD ---------- */
+      .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+      .hud-card {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+        padding: 10px 14px 12px; transition: border-color .2s, box-shadow .2s;
+      }
+      .hud-card.p1.active { border-color: var(--p1); box-shadow: 0 0 0 3px var(--p1-soft); }
+      .hud-card.p2.active { border-color: var(--p2); box-shadow: 0 0 0 3px var(--p2-soft); }
+      .hud-card.p2 { text-align: right; }
+      .hud-name { font-weight: 900; font-size: clamp(1rem, 3vw, 1.3rem); display: flex; align-items: center; gap: 8px; }
+      .hud-card.p2 .hud-name { justify-content: flex-end; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+      .p1 .dot { background: var(--p1); }
+      .p2 .dot { background: var(--p2); }
+      .hud-sub { color: var(--ink-soft); font-size: .85rem; margin-top: 1px; }
+      .hpbar {
+        height: 20px; border-radius: 999px; background: var(--line);
+        margin-top: 8px; overflow: hidden; position: relative;
+      }
+      .hud-card.p2 .hpbar { transform: scaleX(-1); }
+      .hpfill {
+        height: 100%; width: 100%; border-radius: 999px;
+        background: var(--hp); transition: width .55s ease, background .3s;
+      }
+      .hpfill.mid { background: var(--hp-mid); }
+      .hpfill.low { background: var(--hp-low); }
+      .hptext { font-weight: 900; font-size: 1.05rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      .hud-mid {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        min-width: 74px;
+      }
+      .vs-badge {
+        font-weight: 900; font-size: 1.5rem; color: var(--gold);
+        -webkit-text-stroke: 1px rgba(0,0,0,.22); line-height: 1;
+      }
+      .turn-count { color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
+      .btn-sound {
+        background: var(--panel); border: 1.5px solid var(--line); color: var(--ink);
+        border-radius: 999px; font-size: .85rem; font-weight: 700; padding: 4px 14px; min-height: 2.25rem;
+      }
 
-      /* ---------- term cards ---------- */
-      .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
-      .tcard{ background:var(--panel); border:2px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; }
-      .tcard .fig{ background:var(--panel2); border-bottom:2px dashed var(--line); display:flex; align-items:center; justify-content:center; padding:10px; min-height:118px; }
-      .tcard .fig svg{ width:150px; height:104px; max-width:100%; }
-      .tcard .body{ padding:12px 14px 14px; }
-      .tcard .zh{ font-size:20px; font-weight:900; line-height:1.25; }
-      .tcard .en{ font-family:"Nunito",sans-serif; font-weight:800; font-size:14px; color:var(--teal); margin:2px 0 6px; }
-      .tcard .def{ font-size:14px; line-height:1.65; color:var(--ink-soft); margin:0; }
-      .tcard .def b{ color:var(--ink); }
+      .turn-banner {
+        text-align: center; font-weight: 900; font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+        padding: 8px 12px; border-radius: 12px; margin-bottom: 10px; color: #fff;
+        background: #33414f; transition: background .25s;
+      }
+      .turn-banner.urgent { background: var(--bad); }
+      .hud-card.locked { opacity: .62; border-color: var(--bad) !important; box-shadow: 0 0 0 3px var(--p2-soft); }
+      .hud-card.locked .hud-name::after { content: "・罰企中"; color: var(--bad); font-size: .85em; }
 
-      /* ---------- levels ---------- */
-      .levels{ display:grid; gap:12px; }
-      .level{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:var(--panel); border:2px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); color:var(--ink); transition:transform .12s ease, border-color .12s ease; }
-      .level:hover:not(:disabled){ transform:translateY(-2px); border-color:var(--teal); }
-      .level:disabled{ opacity:.55; cursor:not-allowed; }
-      .level .lv-badge{ flex:0 0 auto; width:52px; height:52px; border-radius:12px; background:var(--teal-soft); color:var(--teal-dark); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; }
-      .level .lv-badge .n{ font-family:"Nunito",sans-serif; font-size:20px; line-height:1; }
-      .level .lv-badge .t{ font-size:10px; margin-top:2px; }
-      .level.final .lv-badge{ background:var(--amber-soft); color:#9a6408; }
-      @media (prefers-color-scheme: dark){ .level.final .lv-badge{ color:var(--amber); } }
-      .level .lv-main{ flex:1 1 auto; min-width:0; }
-      .level .lv-main h3{ margin:0 0 2px; font-size:18px; font-weight:900; }
-      .level .lv-main p{ margin:0; font-size:13px; color:var(--ink-soft); line-height:1.5; }
-      .level .lv-side{ flex:0 0 auto; text-align:right; }
-      .stars{ font-size:17px; letter-spacing:2px; color:var(--amber); line-height:1; }
-      .stars .off{ color:var(--line); }
-      .lv-best{ font-size:12px; color:var(--ink-soft); margin-top:4px; font-family:"Nunito",sans-serif; font-weight:700; }
-      .lock-note{ font-size:12px; color:var(--ink-soft); }
+      /* ---------- Arena ---------- */
+      .arena {
+        position: relative; border-radius: 18px; overflow: hidden;
+        border: 1px solid var(--line); box-shadow: var(--shadow);
+        background: linear-gradient(180deg, var(--arena-top) 0%, var(--arena-mid) 62%, var(--arena-floor) 62.2%, var(--arena-floor) 100%);
+        height: clamp(300px, 46vw, 400px);
+      }
+      .arena::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 62.2%; height: 3px;
+        background: var(--arena-floor-line); opacity: .7;
+      }
+      .arena.shake { animation: shake .32s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); }
+        45% { transform: translateX(6px); }
+        70% { transform: translateX(-4px); }
+        90% { transform: translateX(3px); }
+      }
+      .fighter {
+        position: absolute; bottom: 4%; width: clamp(96px, 19vw, 168px);
+        z-index: 3; will-change: transform;
+      }
+      .fighter.left { left: 6%; }
+      .fighter.right { right: 6%; }
+      .fighter .fig { animation: bob 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+      .fighter.right .fig { animation-delay: .8s; }
+      @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+      .fighter.attacking .fig { animation: lunge .5s cubic-bezier(.2, .7, .3, 1); }
+      .fighter.right.attacking .fig { animation-name: lungeR; }
+      @keyframes lunge {
+        0% { transform: translateX(0) translateY(0); }
+        18% { transform: translateX(-10px) translateY(5px); }   /* 收刀蓄勢 */
+        42% { transform: translateX(74px) translateY(-2px) rotate(2.5deg); }  /* 拔刀疾斬 */
+        62% { transform: translateX(68px) translateY(0); }
+        100% { transform: translateX(0) translateY(0); }
+      }
+      @keyframes lungeR {
+        0% { transform: translateX(0) translateY(0); }
+        18% { transform: translateX(10px) translateY(5px); }
+        42% { transform: translateX(-74px) translateY(-2px) rotate(-2.5deg); }
+        62% { transform: translateX(-68px) translateY(0); }
+        100% { transform: translateX(0) translateY(0); }
+      }
+      .fighter.hit .fig { animation: hitshake .4s ease; }
+      @keyframes hitshake {
+        0%, 100% { transform: translateX(0); filter: none; }
+        20% { transform: translateX(10px); filter: brightness(2.2) sepia(1) hue-rotate(-45deg) saturate(3); }
+        45% { transform: translateX(-7px); }
+        70% { transform: translateX(5px); filter: brightness(1.6); }
+      }
+      .fighter.right.hit .fig { animation-name: hitshakeR; }
+      @keyframes hitshakeR {
+        0%, 100% { transform: translateX(0); filter: none; }
+        20% { transform: translateX(-10px); filter: brightness(2.2) sepia(1) hue-rotate(-45deg) saturate(3); }
+        45% { transform: translateX(7px); }
+        70% { transform: translateX(-5px); filter: brightness(1.6); }
+      }
+      .fighter.ko .fig { animation: kofall .8s ease forwards; }
+      @keyframes kofall {
+        0% { transform: rotate(0) translateY(0); opacity: 1; }
+        100% { transform: rotate(-16deg) translateY(26px); opacity: .45; filter: grayscale(.8); }
+      }
+      .fighter.right.ko .fig { animation-name: kofallR; }
+      @keyframes kofallR {
+        0% { transform: rotate(0) translateY(0); opacity: 1; }
+        100% { transform: rotate(16deg) translateY(26px); opacity: .45; filter: grayscale(.8); }
+      }
+      .projectile {
+        position: absolute; z-index: 4; width: 84px; height: 13px; border-radius: 999px;
+        pointer-events: none; opacity: 0;
+        background: linear-gradient(90deg, rgba(245,239,224,0) 0%, #f5efe0 38%, #cfc3a5 72%, #6f6450 100%);
+        box-shadow: 0 0 18px 6px rgba(160, 145, 105, .55);
+      }
+      .slash {
+        position: absolute; z-index: 5; width: 120px; height: 120px; pointer-events: none; opacity: 0;
+      }
+      .slash.show { animation: slashAnim .38s ease-out; }
+      @keyframes slashAnim {
+        0% { opacity: 0; transform: scale(.4) rotate(-18deg); }
+        25% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.25) rotate(10deg); }
+      }
+      .dmg {
+        position: absolute; z-index: 6; font-weight: 900; pointer-events: none;
+        font-size: clamp(2.6rem, 8vw, 4.2rem); color: #ff2222;
+        -webkit-text-stroke: 2px #fff; text-shadow: 0 4px 0 rgba(0,0,0,.2);
+        opacity: 0;
+      }
+      .dmg.show { animation: dmgFloat 1.05s ease-out; }
+      @keyframes dmgFloat {
+        0% { opacity: 0; transform: translateY(10px) scale(.5) rotate(-5deg); }
+        16% { opacity: 1; transform: translateY(0) scale(1.55) rotate(2deg); }
+        32% { transform: translateY(-8px) scale(1.05) rotate(0deg); }
+        100% { opacity: 0; transform: translateY(-58px) scale(1); }
+      }
 
-      /* ---------- quiz ---------- */
-      .quiz-top{ display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
-      .back-btn{ border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:10px; padding:6px 14px; font-weight:700; font-size:14px; }
-      .progress{ flex:1 1 160px; height:12px; background:var(--panel2); border:2px solid var(--line); border-radius:999px; overflow:hidden; }
-      .progress > div{ height:100%; background:var(--teal); width:0%; transition:width .3s ease; }
-      .hud{ display:flex; gap:8px; }
-      .hud .chip{ background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:5px 12px; font-family:"Nunito",sans-serif; font-weight:800; font-size:14px; }
-      .hud .chip.streak{ color:var(--amber); border-color:var(--amber); }
-      .qcard{ background:var(--panel); border:2px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:20px; }
-      .qtype{ display:inline-block; font-size:12px; font-weight:900; letter-spacing:.08em; background:var(--teal-soft); color:var(--teal-dark); border-radius:999px; padding:4px 12px; margin-bottom:12px; }
-      .qprompt{ font-size:19px; font-weight:700; line-height:1.55; margin:0 0 6px; }
-      .qprompt .big-term{ font-size:26px; font-weight:900; }
-      .qprompt .big-term .en{ font-family:"Nunito",sans-serif; font-size:17px; color:var(--teal); font-weight:800; }
-      .qfig{ display:flex; justify-content:center; padding:8px 0 4px; }
-      .qfig svg{ width:min(300px,80vw); height:auto; }
-      .opts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-      @media (max-width:520px){ .opts{ grid-template-columns:1fr; } .opts.figopts{ grid-template-columns:1fr 1fr; } }
-      .opt{ border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:12px; padding:12px 14px; font-size:17px; font-weight:700; text-align:center; line-height:1.4; transition:border-color .1s ease, background .1s ease; }
-      .opt .en{ display:block; font-family:"Nunito",sans-serif; font-size:13px; font-weight:800; color:var(--teal); margin-top:2px; }
-      .opt:hover:not(:disabled){ border-color:var(--teal); }
-      .opt:disabled{ cursor:default; opacity:.85; }
-      .opt.correct{ background:var(--teal-soft); border-color:var(--teal); opacity:1; }
-      .opt.wrong{ background:var(--red-soft); border-color:var(--red); opacity:1; }
-      .opt.figopt{ padding:8px; }
-      .opt.figopt svg{ width:100%; height:92px; display:block; }
-      .feedback{ margin-top:16px; border-radius:12px; padding:14px 16px; font-size:15px; line-height:1.65; display:none; }
-      .feedback.show{ display:block; }
-      .feedback.good{ background:var(--teal-soft); border:2px solid var(--teal); }
-      .feedback.bad{ background:var(--red-soft); border:2px solid var(--red); }
-      .feedback .fb-title{ font-weight:900; font-size:17px; margin-bottom:4px; }
-      .feedback .fb-def b{ font-weight:900; }
-      .next-btn{ margin-top:14px; width:100%; background:var(--teal); color:#fff; border:none; border-radius:12px; font-size:17px; font-weight:900; padding:12px; display:none; }
-      .next-btn.show{ display:block; }
-      @media (prefers-color-scheme: dark){ .next-btn{ color:#0d201c; } }
+      /* ---------- Question panel ---------- */
+      .qpanel {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: clamp(14px, 3vw, 24px);
+        margin-top: 12px; transition: border-color .25s;
+      }
+      .qpanel.p1 { border-color: var(--p1); }
+      .qpanel.p2 { border-color: var(--p2); }
+      .timer-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .timer-track { flex: 1; height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+      .timer-fill { height: 100%; width: 100%; background: var(--good); border-radius: 999px; transition: width .1s linear, background .3s; }
+      .timer-fill.warn { background: var(--hp-mid); }
+      .timer-fill.danger { background: var(--hp-low); }
+      .timer-num {
+        font-weight: 900; font-size: 1.3rem; min-width: 2.6em; text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .timer-num.danger { color: var(--hp-low); animation: pulse .5s ease infinite alternate; }
+      @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+      .q-meta { color: var(--ink-soft); font-weight: 700; font-size: .95rem; margin-bottom: 4px; }
+      .q-text { font-size: clamp(1.45rem, 4.6vw, 2.2rem); font-weight: 900; line-height: 1.35; margin: 0 0 16px; }
+      .q-text .term { color: var(--p2); }
+      .q-text .term-zh { color: var(--p1); }
+      .dual-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+      @media (max-width: 640px) { .dual-questions { grid-template-columns: 1fr; } }
+      .player-opts {
+        border: 2.5px solid var(--line); border-radius: 14px; padding: 14px;
+        background: var(--bg); transition: opacity .2s, border-color .2s, filter .2s;
+      }
+      .player-opts.p1 { border-color: var(--p1); }
+      .player-opts.p2 { border-color: var(--p2); }
+      .player-opts.locked { opacity: .55; filter: grayscale(.35); border-color: var(--bad); }
+      .player-opts .q-meta { margin-bottom: 2px; }
+      .player-opts .q-text { font-size: clamp(1.25rem, 3.4vw, 1.7rem); margin: 0 0 12px; }
+      .player-opts-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-weight: 900; font-size: 1.05rem; margin-bottom: 10px;
+      }
+      .player-opts.p1 .player-opts-head { color: var(--p1-dark); }
+      .player-opts.p2 .player-opts-head { color: var(--p2-dark); }
+      @media (prefers-color-scheme: dark) {
+        .player-opts.p1 .player-opts-head { color: #ffab91; }
+        .player-opts.p2 .player-opts-head { color: #6fd3c8; }
+      }
+      .lock-badge {
+        font-size: .82rem; font-weight: 900; color: #fff; background: var(--bad);
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .ready-badge {
+        font-size: .82rem; font-weight: 700; color: var(--ink-soft);
+        border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--panel);
+      }
+      .options-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px; text-align: left;
+        background: var(--bg); border: 2.5px solid var(--line); border-radius: 14px;
+        padding: 14px 16px; font-size: clamp(1.1rem, 3.2vw, 1.4rem); font-weight: 700; color: var(--ink);
+        transition: border-color .15s, background .15s, transform .1s;
+        min-height: 4rem;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+      .opt:disabled { cursor: default; opacity: .92; }
+      .opt .key {
+        flex: none; width: 2rem; height: 2rem; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 3px;
+        font-size: 1rem; font-weight: 900;
+      }
+      .opt .letter { flex: none; font-weight: 900; color: var(--ink-soft); }
+      .opt.correct { background: #e3f7ea; border-color: var(--good); color: #0d5c31; }
+      .opt.wrong { background: #fde3e3; border-color: var(--bad); color: #8f1618; }
+      @media (prefers-color-scheme: dark) {
+        .opt.correct { background: #123524; color: #8fe6b2; }
+        .opt.wrong { background: #471d20; color: #ffb3b5; }
+      }
+      .feedback {
+        margin-top: 14px; font-size: clamp(1rem, 2.8vw, 1.2rem); line-height: 1.55;
+        min-height: 1.6em; font-weight: 500;
+      }
+      .opt .shape-svg { width: 92px; height: 92px; flex: none; }
+      .stem-svg { width: 210px; max-width: 82%; height: auto; display: block; margin: 2px auto 12px; }
+      .opt.fig-opt { min-height: 7.5rem; }
+      .feedback b.good { color: var(--good); }
+      .feedback b.bad { color: var(--bad); }
+      .feedback .def { color: var(--ink-soft); }
 
-      /* ---------- matching ---------- */
-      .match-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
-      .match-col{ display:grid; gap:10px; align-content:start; }
-      .match-btn{ border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:12px; padding:12px 10px; font-size:17px; font-weight:700; min-height:52px; }
-      .match-btn.en{ font-family:"Nunito",sans-serif; font-size:15px; font-weight:800; }
-      .match-btn.sel{ border-color:var(--amber); background:var(--amber-soft); }
-      .match-btn.done{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal-dark); pointer-events:none; opacity:.75; }
-      .match-btn.shake{ animation:shake .3s ease; border-color:var(--red); background:var(--red-soft); }
-      @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+      /* ---------- Victory overlay ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+        background: rgba(8, 16, 24, .72); padding: 16px;
+      }
+      .victory-card {
+        background: var(--panel); border-radius: 22px; box-shadow: var(--shadow);
+        max-width: 560px; width: 100%; text-align: center; padding: clamp(22px, 5vw, 42px);
+        animation: pop .45s cubic-bezier(.2, 1.6, .4, 1);
+      }
+      @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .victory-word {
+        font-family: "Noto Serif TC", "Noto Sans TC", serif;
+        font-size: clamp(2.6rem, 10vw, 4.4rem); font-weight: 900; letter-spacing: .06em;
+        color: var(--gold); -webkit-text-stroke: 2px rgba(0,0,0,.28); line-height: 1.05; margin: 0;
+      }
+      .victory-who { font-size: clamp(1.3rem, 4.5vw, 1.8rem); font-weight: 900; margin: 10px 0 4px; }
+      .victory-stats { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.7; margin-bottom: 20px; }
+      .victory-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn-rematch {
+        background: var(--p2); color: #fff; border: none; border-radius: 999px;
+        font-size: 1.2rem; font-weight: 900; padding: 14px 38px;
+        box-shadow: 0 8px 20px rgba(188, 63, 38, .35);
+      }
+      .btn-home {
+        background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 999px;
+        font-size: 1.2rem; font-weight: 900; padding: 14px 30px;
+      }
+      .winner-fig { width: 108px; margin: 4px auto 0; }
 
-      /* ---------- result ---------- */
-      .result{ text-align:center; background:var(--panel); border:2px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:30px 20px; }
-      .result .big-stars{ font-size:44px; letter-spacing:6px; color:var(--amber); line-height:1.2; }
-      .result .big-stars .off{ color:var(--line); }
-      .result h2{ margin:8px 0 4px; font-size:26px; font-weight:900; }
-      .result p{ color:var(--ink-soft); line-height:1.65; margin:6px 0; }
-      .result .score-big{ font-family:"Nunito",sans-serif; font-size:40px; font-weight:900; color:var(--teal); }
-      .result .row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
-      .btn{ border-radius:12px; padding:10px 22px; font-size:16px; font-weight:900; border:2px solid var(--teal); background:var(--teal); color:#fff; }
-      .btn.ghost{ background:var(--panel); color:var(--teal-dark); }
-      @media (prefers-color-scheme: dark){ .btn{ color:#0d201c; } .btn.ghost{ color:var(--teal); } }
-      .trophy{ width:110px; height:110px; margin:0 auto 6px; display:block; }
+      /* ---------- 疾衝速度線、殘影、定格閃光 ---------- */
+      .speedlines {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        z-index: 2; pointer-events: none; opacity: 0;
+      }
+      .speedlines.show { opacity: .8; animation: slmove .16s linear infinite; }
+      .speedlines.show.rev { animation-name: slmoveR; }
+      @keyframes slmove { from { transform: translateX(0); } to { transform: translateX(-52px); } }
+      @keyframes slmoveR { from { transform: translateX(0); } to { transform: translateX(52px); } }
+      .ghost {
+        position: absolute; z-index: 2; pointer-events: none; opacity: .5;
+        filter: brightness(1.35) saturate(.55);
+      }
+      .ghost svg { display: block; }
+      .flash {
+        position: absolute; inset: 0; z-index: 7; background: #ffffff;
+        opacity: 0; pointer-events: none;
+      }
+      .flash.show { animation: flashAnim .2s ease-out; }
+      @keyframes flashAnim { 0% { opacity: .5; } 100% { opacity: 0; } }
+      .arena.hitstop .fig { animation-play-state: paused; }
 
-      .hidden{ display:none !important; }
-      .view-title{ font-size:22px; font-weight:900; margin:0 0 4px; }
-      .view-sub{ color:var(--ink-soft); font-size:14px; margin:0 0 16px; line-height:1.6; }
-      footer{ margin-top:34px; text-align:center; color:var(--ink-soft); font-size:12.5px; line-height:1.7; }
-      @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+      /* ---------- 勝方收刀 pose ---------- */
+      .fighter.sheathe .fig { animation: sheathe 1.5s ease forwards; position: relative; }
+      .fighter.sheathe .fig::after {
+        content: ""; position: absolute; top: 15%; right: 0; width: 36px; height: 36px;
+        background: radial-gradient(circle, #fff8d6 0%, rgba(255, 214, 90, .9) 35%, rgba(255, 214, 90, 0) 72%);
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        animation: glintPop 1.5s ease forwards; opacity: 0; pointer-events: none;
+      }
+      @keyframes sheathe {
+        0% { transform: translateY(0) rotate(0deg); }
+        22% { transform: translateY(8px) rotate(-2.6deg); }
+        48% { transform: translateY(2px) rotate(1deg); }
+        70%, 100% { transform: translateY(0) rotate(0deg); }
+      }
+      @keyframes glintPop {
+        0%, 52% { opacity: 0; transform: scale(.3) rotate(0deg); }
+        66% { opacity: 1; transform: scale(1.2) rotate(25deg); }
+        100% { opacity: 0; transform: scale(.7) rotate(50deg); }
+      }
+      #winnerFig svg { animation: winnerSettle 1.1s ease; }
+      @keyframes winnerSettle {
+        0% { transform: translateY(10px) rotate(-2.5deg); }
+        55% { transform: translateY(0) rotate(.8deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+      }
+
+      /* ---------- 揮劍動作：持劍手臂連劍大弧度揮斬 ---------- */
+      .fighter svg { overflow: visible; }
+      .sword-arm {
+        opacity: 0; transform-box: view-box; transform-origin: 60% 21.5%;
+        pointer-events: none;
+      }
+      .swing-trail {
+        opacity: 0; fill: none; stroke-linecap: round;
+        stroke-dasharray: 460; stroke-dashoffset: 460; pointer-events: none;
+      }
+      .fighter.swinging .idle-arm { opacity: 0; }
+      .fighter.swinging .sword-arm {
+        opacity: 1; animation: swordSwing .68s cubic-bezier(.3, .55, .3, 1) forwards;
+      }
+      .fighter.swinging .swing-trail { animation: trailSweep .68s ease-out forwards; }
+      @keyframes swordSwing {
+        0%   { transform: rotate(6deg); }                          /* 起手 */
+        30%  { transform: rotate(-60deg); }                        /* 舉劍高向後蓄勢 */
+        54%  { transform: rotate(74deg); }                         /* 向前下揮斬擊 */
+        70%  { transform: rotate(88deg); }                         /* 揮盡跟進 */
+        100% { transform: rotate(14deg); }                         /* 收勢 */
+      }
+      @keyframes trailSweep {
+        0%, 28% { opacity: 0; stroke-dashoffset: 460; }
+        54%     { opacity: .95; stroke-dashoffset: 0; }
+        78%     { opacity: .45; stroke-dashoffset: -30; }
+        100%    { opacity: 0; stroke-dashoffset: -60; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fighter .fig, .fighter.attacking .fig, .fighter.hit .fig { animation: none; }
+        .fighter.swinging .sword-arm, .fighter.swinging .swing-trail { animation: none; }
+        .arena.shake, .dmg.show, .slash.show, .victory-card { animation: none; }
+        .dmg.show, .slash.show { opacity: 1; }
+        .speedlines, .ghost { display: none; }
+        .flash.show { animation: none; }
+        .fighter.sheathe .fig, .fighter.sheathe .fig::after, #winnerFig svg { animation: none; }
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <header class="masthead">
-        <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="29" fill="none" stroke="var(--teal)" stroke-width="3"/>
-          <path d="M32 8 L38 32 L32 56 L26 32 Z" fill="var(--amber)"/>
-          <path d="M8 32 L32 26 L56 32 L32 38 Z" fill="var(--teal)" opacity=".55"/>
-          <circle cx="32" cy="32" r="4.5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-        </svg>
-        <div>
-          <h1>幾何專有名詞遊戲<span class="en">Geometry Terms Quest · Ch.6 Basic Geometry</span></h1>
-          <p>牛津初中數學 1A 第六課「基本幾何」：先用詞語卡認圖識字，再闖關挑戰，學識全課專有名詞。</p>
-        </div>
-        <div class="badge-total" title="全課星星總數">
-          <div class="num">★ <span id="totalStars">0</span></div>
-          <div class="lbl">已收集星星</div>
-        </div>
-      </header>
 
-      <!-- HOME -->
-      <section id="view-home">
-        <div class="modes">
-          <button class="mode-card" id="goLearn">
-            <svg class="mc-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="26" rx="3" fill="none" stroke="var(--teal)" stroke-width="3"/><path d="M14 28 L24 16 L30 23 L34 19" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linecap="round"/><path d="M18 40 h12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>
-            <h2>詞語卡 · 學名詞</h2>
-            <p>按課節翻閱全課詞語卡：每張卡有圖、有中文名、英文名同定義，睇圖認字，打好基礎。</p>
-          </button>
-          <button class="mode-card play" id="goPlay">
-            <svg class="mc-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40 V10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 12 L34 17 L10 24 Z" fill="var(--amber)"/><circle cx="14" cy="40" r="3.4" fill="currentColor"/><circle cx="26" cy="40" r="3.4" fill="currentColor" opacity=".65"/><circle cx="38" cy="40" r="3.4" fill="currentColor" opacity=".35"/></svg>
-            <h2>闖關挑戰 · 玩遊戲</h2>
-            <p>五關由淺入深：睇圖揀名、睇名揀圖、中英配對、數面數稜、判斷對錯。過關儲星，衝終極徽章！</p>
-          </button>
+      <!-- ===== Start screen ===== -->
+      <section id="startScreen" class="start-card">
+        <h1>數學名詞<span class="vs-word">對戰</span></h1>
+        <p class="start-sub">中一數學・第六章 基本幾何｜兩位玩家・同一個畫面・左右各答一題鬥快搶答</p>
+        <div class="start-fighters">
+          <div class="mini" id="startFig1"></div>
+          <div class="start-vs">VS</div>
+          <div class="mini" id="startFig2"></div>
         </div>
-        <h2 class="view-title">闖關地圖</h2>
-        <p class="view-sub">完成一關先可以解鎖下一關。每關 8 題，答啱愈多，星星愈多。</p>
-        <div class="levels" id="levelList"></div>
+        <div class="rules">
+          <div class="rule"><b>點樣玩？搶答！</b>左右兩邊各有一條唔同嘅四選一數學名詞題，兩題同時出，各人答自己嗰邊嗰題，15 秒內鬥快答啱自己嗰題。</div>
+          <div class="rule"><b>快啱 = 出招攻擊</b>邊個先答啱自己嗰題，邊個嘅劍客就拔刀攻擊對手，扣對方 <b style="display:inline">10 HP</b>，然後兩邊一齊換新題目。</div>
+          <div class="rule"><b>答錯 = 罰企鎖死</b>答錯嗰位即刻鎖死，要等下一輪先可以再答；對手可以繼續答自己嗰題。兩邊都答錯，或者 15 秒無人答啱，就兩邊一齊換新題目，冇人扣血。</div>
+          <div class="rule"><b>點樣贏？</b>雙方各有 100 HP，最先將對手 HP 打到 0 嘅一方獲勝。</div>
+          <div class="rule"><b>㩒鍵答題</b>左邊玩家一用 <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> 㩒自己左邊嗰套掣；右邊玩家二用 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span> 㩒自己右邊嗰套掣。亦可以直接㩒畫面上面自己嗰邊嘅答案。</div>
+          <div class="rule"><b>題目內容</b>全部嚟自第六章〈基本幾何〉：大約一半係名詞生字題（問英文生字嘅中文意思，或者中文名詞嘅英文寫法），另一半係概念題，唔止考意思，仲考識唔識用。</div>
+          <div class="rule"><b>概念題三類</b>文字概念題（例如邊個係等角但唔等邊、多邊形有幾多條對角線、立體有幾多個面）、認圖形題（睇圖分辨角、三角形、多邊形同立體圖形，同埋分凸／凹多邊形）同橫切面題（立體切開之後個切面係咩形狀），三類會輪住出。另外有一組專門分辨內角（interior angle）同外角（exterior angle）嘅題目，幫你分清咩先係內角。</div>
+          <div class="rule"><b>小提示</b>每答完一題，都會顯示正確答案：生字題會顯示正確配對同課本定義，概念題會顯示正確答案連簡短解釋，邊玩邊溫書。</div>
+        </div>
+        <button class="btn-start" id="btnStart" type="button">開始對戰</button>
+        <p class="start-note">建議兩位玩家坐喺畫面左右兩邊，一齊望住同一個螢幕。</p>
       </section>
 
-      <!-- LEARN -->
-      <section id="view-learn" class="hidden">
-        <div class="quiz-top">
-          <button class="back-btn" data-back>← 返回主頁</button>
-        </div>
-        <h2 class="view-title">詞語卡</h2>
-        <p class="view-sub">揀一個課節，逐張卡慢慢睇：圖形點畫、中文名、英文名、定義，一次過記熟。</p>
-        <div class="tabs" id="learnTabs" role="tablist"></div>
-        <div class="cards" id="learnCards"></div>
-      </section>
-
-      <!-- QUIZ -->
-      <section id="view-quiz" class="hidden">
-        <div class="quiz-top">
-          <button class="back-btn" id="quizBack">← 離開本關</button>
-          <div class="progress"><div id="progBar"></div></div>
-          <div class="hud">
-            <span class="chip" id="hudQ">第 1 / 8 題</span>
-            <span class="chip" id="hudScore">分數 0</span>
-            <span class="chip streak" id="hudStreak">連對 ×0</span>
+      <!-- ===== Battle screen ===== -->
+      <section id="battleScreen" hidden>
+        <div class="hud">
+          <div class="hud-card p1" id="hudP1">
+            <div class="hud-name"><span class="dot"></span>玩家一（白衣劍客）</div>
+            <div class="hud-sub">鍵盤 <b>1–4</b> 搶答｜答啱 <span id="hitsP1">0</span> 次</div>
+            <div class="hpbar"><div class="hpfill" id="hpFill1"></div></div>
+            <div class="hptext"><span id="hpNum1">100</span> HP</div>
+          </div>
+          <div class="hud-mid">
+            <div class="vs-badge">VS</div>
+            <div class="turn-count" id="turnCount">第 1 輪</div>
+            <button class="btn-sound" id="btnSound" type="button">音效：開</button>
+          </div>
+          <div class="hud-card p2" id="hudP2">
+            <div class="hud-name">玩家二（青衣劍客）<span class="dot"></span></div>
+            <div class="hud-sub">鍵盤 <b>7–0</b> 搶答｜答啱 <span id="hitsP2">0</span> 次</div>
+            <div class="hpbar"><div class="hpfill" id="hpFill2"></div></div>
+            <div class="hptext"><span id="hpNum2">100</span> HP</div>
           </div>
         </div>
-        <div class="qcard" id="qcard"></div>
-      </section>
 
-      <!-- RESULT -->
-      <section id="view-result" class="hidden">
-        <div class="result" id="resultBox"></div>
-      </section>
+        <div class="turn-banner" id="turnBanner">搶答！鬥快答啱自己嗰題，先啱先攻擊！</div>
 
-      <footer>內容依《牛津初中數學》新世代數學 1A 第六課「基本幾何」（6.0 角 · 6.1 基本幾何概念 · 6.2 立體圖形）編寫。</footer>
+        <div class="arena" id="arena">
+          <div class="fighter left" id="fighter1"></div>
+          <div class="fighter right" id="fighter2"></div>
+          <svg class="speedlines" id="speedlines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="projectile" id="projectile"></div>
+          <svg class="slash" id="slash" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M12 88 Q 55 40 92 10 Q 58 52 22 96 Z" fill="#f5efe0" stroke="#35312a" stroke-width="3"/>
+            <path d="M30 92 Q 62 52 86 30" fill="none" stroke="#8a7c5f" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="dmg" id="dmgNum">−10</div>
+          <div class="flash" id="flash"></div>
+        </div>
+
+        <div class="qpanel" id="qpanel">
+          <div class="timer-row">
+            <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="timer-num" id="timerNum">15.0</div>
+          </div>
+          <div class="dual-questions">
+            <div class="player-opts p1" id="optsBox1">
+              <div class="player-opts-head"><span>玩家一（白衣劍客）・鍵 1–4</span><span class="ready-badge" id="statusP1">可搶答</span></div>
+              <div class="q-meta" id="qMeta1"></div>
+              <p class="q-text" id="qText1"></p>
+              <div class="options-list" id="optionsP1"></div>
+            </div>
+            <div class="player-opts p2" id="optsBox2">
+              <div class="player-opts-head"><span>玩家二（青衣劍客）・鍵 7–0</span><span class="ready-badge" id="statusP2">可搶答</span></div>
+              <div class="q-meta" id="qMeta2"></div>
+              <p class="q-text" id="qText2"></p>
+              <div class="options-list" id="optionsP2"></div>
+            </div>
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Victory overlay ===== -->
+    <div class="overlay" id="victoryOverlay" hidden>
+      <div class="victory-card">
+        <p class="victory-word">VICTORY</p>
+        <div class="winner-fig" id="winnerFig"></div>
+        <p class="victory-who" id="victoryWho"></p>
+        <p class="victory-stats" id="victoryStats"></p>
+        <div class="victory-btns">
+          <button class="btn-rematch" id="btnRematch" type="button">再戰一場</button>
+          <button class="btn-home" id="btnHome" type="button">返回主頁</button>
+        </div>
+      </div>
     </div>
 
     <script>
-    "use strict";
-    /* ============================================================
-       SVG diagram factory — every figure is drawn, none is a photo.
-       Palette follows currentColor-ish CSS vars via inline styles.
-       ============================================================ */
-    var INK = "var(--ink)", TEAL = "var(--teal)", AMBER = "var(--amber)", RED = "var(--red)", BLUE = "var(--blue)";
-    function S(inner, vb){ return '<svg viewBox="'+(vb||"0 0 120 92")+'" role="img" aria-hidden="true">'+inner+'</svg>'; }
-    function polar(cx, cy, r, deg){ var a = -deg*Math.PI/180; return [cx + r*Math.cos(a), cy + r*Math.sin(a)]; }
-    function f(n){ return Math.round(n*10)/10; }
+      "use strict";
 
-    function angleFig(deg, opt){
-      opt = opt || {};
-      var cx = 34, cy = 62, L = 58, r = opt.r || 20;
-      var p1 = polar(cx, cy, L, 0), p2 = polar(cx, cy, L, deg >= 360 ? 0 : deg);
-      var out = "";
-      if (deg >= 360){
-        out += '<path d="M '+f(cx+r)+' '+cy+' A '+r+' '+r+' 0 1 0 '+f(cx-r)+' '+cy+' A '+r+' '+r+' 0 1 0 '+f(cx+r)+' '+cy+'" fill="none" stroke="'+AMBER+'" stroke-width="2.5"/>';
-        out += '<path d="M '+f(cx+r-2)+' '+f(cy-9)+' l 1 10 l 9 -4 z" fill="'+AMBER+'"/>';
-        out += '<line x1="'+cx+'" y1="'+cy+'" x2="'+f(cx+L)+'" y2="'+cy+'" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>';
-      } else {
-        var a1 = polar(cx, cy, r, 0), a2 = polar(cx, cy, r, deg);
-        var large = deg > 180 ? 1 : 0;
-        if (opt.square){
-          out += '<path d="M '+f(cx+13)+' '+cy+' L '+f(cx+13)+' '+f(cy-13)+' L '+cx+' '+f(cy-13)+'" fill="none" stroke="'+AMBER+'" stroke-width="2.5"/>';
-        } else {
-          out += '<path d="M '+f(a1[0])+' '+f(a1[1])+' A '+r+' '+r+' 0 '+large+' 0 '+f(a2[0])+' '+f(a2[1])+'" fill="none" stroke="'+AMBER+'" stroke-width="2.5"/>';
+      /* ================= 題庫：第六章〈基本幾何〉名詞（課本中英對照） ================= */
+      /* cat: angle 角 / line 點線面 / shape 平面圖形 / polygon 多邊形 / solid 立體 */
+      var TERMS = [
+        /* 6.0 角 */
+        { zh: "角", en: "angle", cat: "angle", def: "由一點引出的兩條邊所組成的圖形，以度（°）量度。" },
+        { zh: "銳角", en: "acute angle", cat: "angle", def: "大於 0° 但小於 90° 的角。" },
+        { zh: "直角", en: "right angle", cat: "angle", def: "等於 90° 的角。" },
+        { zh: "鈍角", en: "obtuse angle", cat: "angle", def: "大於 90° 但小於 180° 的角。" },
+        { zh: "平角", en: "straight angle", cat: "angle", def: "等於 180° 的角。" },
+        { zh: "反角", en: "reflex angle", cat: "angle", def: "大於 180° 但小於 360° 的角。" },
+        { zh: "周角", en: "round angle", cat: "angle", def: "等於 360° 的角。" },
+        { zh: "量角器", en: "protractor", cat: "angle", def: "量度及繪畫角的工具。" },
+        /* 6.1 點、線、面 */
+        { zh: "幾何", en: "geometry", cat: "line", def: "研究形狀、大小、位置及物件之間關係的數學分支。" },
+        { zh: "點", en: "point", cat: "line", def: "最簡單的元素，只表示位置，沒有大小，以大寫字母命名。" },
+        { zh: "線", en: "line", cat: "line", def: "由無限多點組成，有長度但沒有闊度，可向兩邊無限延伸。" },
+        { zh: "直線", en: "straight line", cat: "line", def: "筆直的線；書中未特別說明時，「線」即指直線。" },
+        { zh: "曲線", en: "curve", cat: "line", def: "彎曲的線。" },
+        { zh: "線段", en: "line segment", cat: "line", def: "直線的一部分，以兩個端點命名，長度等於兩端點之間的距離。" },
+        { zh: "端點", en: "end point", cat: "line", def: "線段兩端的點。" },
+        { zh: "射線", en: "ray", cat: "line", def: "只有一個端點，只向一個方向無限延伸的直線。" },
+        { zh: "面", en: "surface", cat: "line", def: "包括平面（平坦、沒有厚度）或曲面。" },
+        { zh: "平面", en: "plane", cat: "line", def: "平坦而沒有厚度的面，包含無限多條線。" },
+        { zh: "曲面", en: "curved surface", cat: "line", def: "彎曲的面，例如球面。" },
+        { zh: "平面圖形", en: "plane figure", cat: "line", def: "在平面上的封閉圖形，又稱 2-D 圖形。" },
+        /* 6.1 平面圖形 */
+        { zh: "正方形", en: "square", cat: "shape", def: "四邊相等、四隻角都是直角的四邊形。" },
+        { zh: "長方形", en: "rectangle", cat: "shape", def: "對邊相等、四隻角都是直角的四邊形。" },
+        { zh: "三角形", en: "triangle", cat: "shape", def: "由三條線段圍成的平面圖形。" },
+        { zh: "平行四邊形", en: "parallelogram", cat: "shape", def: "兩對對邊分別平行的四邊形。" },
+        { zh: "梯形", en: "trapezium", cat: "shape", def: "只有一對對邊平行的四邊形。" },
+        { zh: "圓", en: "circle", cat: "shape", def: "平面上與圓心保持固定距離的所有點組成的圖形。" },
+        /* 6.1 多邊形 */
+        { zh: "多邊形", en: "polygon", cat: "polygon", def: "由 3 條或以上線段圍成的平面圖形。" },
+        { zh: "邊", en: "side", cat: "polygon", def: "組成多邊形的線段。" },
+        { zh: "頂點", en: "vertex", cat: "polygon", def: "兩條相鄰邊相交的點（複數：vertices）。" },
+        { zh: "對角線", en: "diagonal", cat: "polygon", def: "連接兩個不相鄰頂點的線段。" },
+        { zh: "等邊多邊形", en: "equilateral polygon", cat: "polygon", def: "所有邊都相等的多邊形。" },
+        { zh: "等角多邊形", en: "equiangular polygon", cat: "polygon", def: "所有角都相等的多邊形。" },
+        { zh: "正多邊形", en: "regular polygon", cat: "polygon", def: "所有邊相等而且所有角相等的多邊形，兩者缺一不可。" },
+        { zh: "凸多邊形", en: "convex polygon", cat: "polygon", def: "所有內角都小於 180° 的多邊形，所有對角線都在圖形之內。" },
+        { zh: "凹多邊形", en: "concave polygon", cat: "polygon", def: "至少有一隻內角大於 180° 的多邊形。" },
+        { zh: "全等", en: "congruent", cat: "polygon", def: "形狀相同而且大小相同。" },
+        { zh: "銳角三角形", en: "acute-angled triangle", cat: "polygon", def: "三隻角都是銳角的三角形。" },
+        { zh: "直角三角形", en: "right-angled triangle", cat: "polygon", def: "有一隻角是直角的三角形。" },
+        { zh: "鈍角三角形", en: "obtuse-angled triangle", cat: "polygon", def: "有一隻角是鈍角的三角形。" },
+        /* 多邊形名稱（按邊數） */
+        { zh: "四邊形", en: "quadrilateral", cat: "polygon", def: "由四條線段圍成的平面圖形，有 4 條邊、4 個頂點。" },
+        { zh: "五邊形", en: "pentagon", cat: "polygon", def: "有 5 條邊的多邊形。" },
+        { zh: "六邊形", en: "hexagon", cat: "polygon", def: "有 6 條邊的多邊形。" },
+        { zh: "七邊形", en: "heptagon", cat: "polygon", def: "有 7 條邊的多邊形。" },
+        { zh: "八邊形", en: "octagon", cat: "polygon", def: "有 8 條邊的多邊形。" },
+        { zh: "九邊形", en: "nonagon", cat: "polygon", def: "有 9 條邊的多邊形。" },
+        { zh: "十邊形", en: "decagon", cat: "polygon", def: "有 10 條邊的多邊形。" },
+        /* 6.2 立體圖形 */
+        { zh: "立體圖形", en: "solid", cat: "solid", def: "佔據空間的物件，由平面或曲面包圍，又稱 3-D 圖形。" },
+        { zh: "多面體", en: "polyhedron", cat: "solid", def: "只由多邊形（平面）圍成的立體。" },
+        { zh: "非多面體", en: "non-polyhedron", cat: "solid", def: "只由曲面圍成，或由平面及曲面圍成的立體。" },
+        { zh: "正方體", en: "cube", cat: "solid", def: "有 6 個面、12 條稜、8 個頂點；是多面體，也是六面體。" },
+        { zh: "角錐", en: "pyramid", cat: "solid", def: "底是一個多邊形，側面是三角形的立體。" },
+        { zh: "角柱", en: "prism", cat: "solid", def: "有兩個全等的底面，側面是長方形或平行四邊形的立體。" },
+        { zh: "圓柱", en: "cylinder", cat: "solid", def: "有兩個圓形底面及一個曲面；是非多面體。" },
+        { zh: "圓錐", en: "cone", cat: "solid", def: "有一個圓形底面及一個曲面；是非多面體。" },
+        { zh: "球體", en: "sphere", cat: "solid", def: "只由一個曲面圍成的立體；是非多面體。" },
+        { zh: "面", en: "face", cat: "solid", def: "圍住多面體的多邊形。" },
+        { zh: "稜", en: "edge", cat: "solid", def: "兩個面相交而成的線段。" },
+        { zh: "側面", en: "lateral face", cat: "solid", def: "角柱或角錐除底面以外的面。" },
+        { zh: "側稜", en: "lateral edge", cat: "solid", def: "兩側面相交而成的稜。" },
+        { zh: "四面體", en: "tetrahedron", cat: "solid", def: "有 4 個面的多面體。" },
+        { zh: "五面體", en: "pentahedron", cat: "solid", def: "有 5 個面的多面體。" },
+        { zh: "六面體", en: "hexahedron", cat: "solid", def: "有 6 個面的多面體。" },
+        { zh: "直角柱", en: "right prism", cat: "solid", def: "所有側面都是長方形的角柱。" },
+        { zh: "直立圓柱", en: "right cylinder", cat: "solid", def: "兩底圓心連線垂直於兩底面的圓柱。" }
+      ];
+      var CAT_NAME = { angle: "角", line: "點、線、面", shape: "平面圖形", polygon: "多邊形", solid: "立體圖形" };
+
+      /* ================= 概念題庫（已核實答案，照單使用） ================= */
+      /* kind: text 文字概念 / fig 認圖形 / cross 橫切面；ans 為正確選項索引（0=A） */
+      var CONCEPTS = [
+        /* ---- Text questions ---- */
+        { kind: "text", q: "Which of the following is equiangular but not equilateral?", opts: ["Square", "Rectangle (length ≠ width)", "Rhombus (not a square)", "Equilateral triangle"], ans: 1, expl: "A rectangle has four right angles, but its adjacent sides are not equal in length." },
+        { kind: "text", q: "Which of the following is equilateral but not equiangular?", opts: ["Square", "Rectangle (length ≠ width)", "Rhombus (not a square)", "Regular pentagon"], ans: 2, expl: "A rhombus has four equal sides, but its angles are not all equal." },
+        { kind: "text", q: "How many diagonals does a pentagon have?", opts: ["3", "5", "7", "10"], ans: 1, expl: "n(n−3)/2 = 5×2/2 = 5." },
+        { kind: "text", q: "How many diagonals does a hexagon have?", opts: ["6", "9", "12", "15"], ans: 1, expl: "6×3/2 = 9." },
+        { kind: "text", q: "How many diagonals does an octagon have?", opts: ["14", "20", "27", "35"], ans: 1, expl: "8×5/2 = 20." },
+        { kind: "text", q: "Which of the following solids has 8 vertices and 6 faces?", opts: ["Triangular prism", "Cube", "Square pyramid", "Pentagonal prism"], ans: 1, expl: "Triangular prism: 6 vertices, 5 faces; square pyramid: 5 vertices, 5 faces; pentagonal prism: 10 vertices, 7 faces." },
+        { kind: "text", q: "How many faces does a triangular prism have?", opts: ["4", "5", "6", "7"], ans: 1, expl: "2 triangular faces + 3 rectangular faces." },
+        { kind: "text", q: "How many edges does a cube have?", opts: ["8", "10", "12", "14"], ans: 2, expl: "" },
+        { kind: "text", q: "How many vertices does a square pyramid have?", opts: ["4", "5", "6", "8"], ans: 1, expl: "4 base vertices + 1 apex." },
+        { kind: "text", q: "Which of the following solids is not a polyhedron?", opts: ["Triangular prism", "Cube", "Cylinder", "Square pyramid"], ans: 2, expl: "A cylinder has a curved surface." },
+        { kind: "text", q: "Two angles are complementary. One of them is 35°. What is the measure of the other angle?", opts: ["35°", "45°", "55°", "65°"], ans: 2, expl: "90°−35° = 55°." },
+        { kind: "text", q: "An angle is 125°. What is the measure of its supplementary angle?", opts: ["45°", "55°", "65°", "75°"], ans: 1, expl: "180°−125° = 55°." },
+        { kind: "text", q: "Two straight lines intersect. One of the vertically opposite angles is 70°. What is the measure of the other vertically opposite angle?", opts: ["20°", "70°", "110°", "160°"], ans: 1, expl: "Vertically opposite angles are equal." },
+        { kind: "text", q: "What is the sum of the angles at a point on a straight line?", opts: ["90°", "180°", "270°", "360°"], ans: 1, expl: "" },
+        { kind: "text", q: "Two parallel lines are cut by a transversal. What is the relation between the corresponding angles?", opts: ["They are equal.", "They are supplementary (sum 180°).", "They are complementary (sum 90°).", "No fixed relation."], ans: 0, expl: "" },
+        { kind: "text", q: "Which of the following triangles must be an acute-angled triangle?", opts: ["Angles 50°, 60°, 70°", "Angles 30°, 60°, 90°", "Angles 40°, 50°, 90°", "Angles 20°, 40°, 120°"], ans: 0, expl: "All three angles are less than 90°." },
+        { kind: "text", q: "Which of the following is a regular polygon?", opts: ["Rectangle (length ≠ width)", "Rhombus (not a square)", "Square", "Parallelogram"], ans: 2, expl: "A regular polygon has all sides and all angles equal." },
+        { kind: "text", q: "What is the property of the interior angles of a convex polygon?", opts: ["All less than 180°", "All equal to 180°", "One greater than 180°", "All greater than 180°"], ans: 0, expl: "A polygon with an interior angle greater than 180° is concave." },
+        /* ---- Interior angle vs exterior angle（分辨內角／外角） ---- */
+        { kind: "text", q: "What is an interior angle of a polygon?", opts: ["An angle inside the polygon, between two adjacent sides.", "An angle formed by extending one side of the polygon.", "An angle outside the polygon.", "An angle at the centre of the polygon."], ans: 0, expl: "An interior angle is the angle inside the polygon formed by two adjacent sides." },
+        { kind: "text", q: "Which of the following is an exterior angle of a polygon?", opts: ["An angle inside the polygon between two adjacent sides.", "An angle formed by one side and the extension of an adjacent side.", "An angle at a vertex inside the polygon.", "An angle between two diagonals."], ans: 1, expl: "An exterior angle is formed by one side and the extension of an adjacent side." },
+        { kind: "text", q: "An interior angle and its adjacent exterior angle add up to...?", opts: ["90°", "180°", "270°", "360°"], ans: 1, expl: "They are adjacent angles on a straight line, so they are supplementary." },
+        { kind: "text", q: "How many interior angles does a triangle have?", opts: ["2", "3", "4", "6"], ans: 1, expl: "A triangle has 3 sides, so it has 3 interior angles." },
+        { kind: "text", q: "How many interior angles does a hexagon have?", opts: ["5", "6", "7", "12"], ans: 1, expl: "A polygon has as many interior angles as it has sides." },
+        { kind: "text", q: "How many interior angles does an octagon have?", opts: ["6", "7", "8", "16"], ans: 2, expl: "An octagon has 8 sides, so it has 8 interior angles." },
+        { kind: "text", q: "Can an interior angle of a polygon be greater than 180°?", opts: ["Yes, in a concave polygon.", "No, never.", "Only in a triangle.", "Only in a regular polygon."], ans: 0, expl: "In a concave polygon, one interior angle is a reflex angle, greater than 180°." },
+        { kind: "text", q: "Which polygon must have all its interior angles less than 180°?", opts: ["Concave polygon", "Convex polygon", "Star polygon", "Any polygon"], ans: 1, expl: "That is the definition of a convex polygon." },
+        { kind: "text", q: "An exterior angle of a polygon is formed by...?", opts: ["Two adjacent sides inside the polygon.", "One side and the extension of an adjacent side.", "Two diagonals.", "A side and a diagonal."], ans: 1, expl: "Extend one side at a vertex; the angle between this extension and the adjacent side is an exterior angle." },
+        { kind: "text", q: "If an interior angle is 110°, what is its adjacent exterior angle?", opts: ["70°", "110°", "90°", "250°"], ans: 0, expl: "180° − 110° = 70°." },
+        { kind: "text", q: "If an exterior angle is 60°, what is its adjacent interior angle?", opts: ["60°", "120°", "30°", "300°"], ans: 1, expl: "180° − 60° = 120°." },
+        { kind: "text", q: "What is the measure of the interior angle at a vertex of a square?", opts: ["45°", "90°", "180°", "270°"], ans: 1, expl: "A square has four right angles." },
+        { kind: "text", q: "Which statement about interior angles is true?", opts: ["Every polygon has exactly 3 interior angles.", "The number of interior angles equals the number of sides.", "Interior angles are always acute.", "Interior angles are always outside the polygon."], ans: 1, expl: "Each side meets the next side at a vertex, forming one interior angle for each side." },
+        { kind: "text", q: "In a concave quadrilateral, how many interior angles are greater than 180°?", opts: ["0", "1", "2", "4"], ans: 1, expl: "A concave quadrilateral has exactly one reflex interior angle." },
+        { kind: "text", stem: "triABC", q: "In the figure, which marked angle is an interior angle of the triangle?", opts: ["P only", "Q only", "Both P and Q", "Neither"], ans: 0, expl: "P is inside the triangle between two sides. Q is outside, formed by extending a side — it is an exterior angle." },
+        /* ---- Shape questions (options are drawn SVG shapes only) ---- */
+        { kind: "fig", q: "Which of the following polygons is convex?", opts: [{ s: "triangle", label: "Triangle" }, { s: "star5", label: "Five-pointed star" }, { s: "mShape", label: "M-shape (with a V-shaped notch at the top)" }, { s: "dart", label: "Arrowhead" }], ans: 0, expl: "" },
+        { kind: "fig", q: "Which of the following polygons is concave?", opts: [{ s: "octagon", label: "Regular octagon" }, { s: "parallelogram", label: "Parallelogram" }, { s: "trapezium", label: "Trapezium" }, { s: "dart", label: "Arrowhead" }], ans: 3, expl: "" },
+        { kind: "fig", q: "Which of the following polygons is not concave?", opts: [{ s: "star4", label: "Four-pointed star" }, { s: "house", label: "House-shaped pentagon" }, { s: "arrowR", label: "Arrowhead pointing right" }, { s: "arrowL", label: "Arrowhead pointing left" }], ans: 1, expl: "" },
+        { kind: "fig", q: "Which of the following polygons is convex?", opts: [{ s: "plus", label: "Cross shape" }, { s: "star5", label: "Five-pointed star" }, { s: "hexagon", label: "Regular hexagon" }, { s: "hourglass", label: "Hourglass shape" }], ans: 2, expl: "" },
+        /* ---- Identify the figure: angles ---- */
+        { kind: "fig", q: "Which of the following is an acute angle?", opts: [{ s: "ang30", label: "30°" }, { s: "ang90", label: "90°" }, { s: "ang120", label: "120°" }, { s: "ang240", label: "240°" }], ans: 0, expl: "An acute angle is greater than 0° and less than 90°." },
+        { kind: "fig", q: "Which of the following is a right angle?", opts: [{ s: "ang45", label: "45°" }, { s: "ang90", label: "90°" }, { s: "ang135", label: "135°" }, { s: "ang180", label: "180°" }], ans: 1, expl: "A right angle is exactly 90°." },
+        { kind: "fig", q: "Which of the following is an obtuse angle?", opts: [{ s: "ang30", label: "30°" }, { s: "ang90", label: "90°" }, { s: "ang120", label: "120°" }, { s: "ang240", label: "240°" }], ans: 2, expl: "An obtuse angle is greater than 90° and less than 180°." },
+        { kind: "fig", q: "Which of the following is a reflex angle?", opts: [{ s: "ang45", label: "45°" }, { s: "ang90", label: "90°" }, { s: "ang150", label: "150°" }, { s: "ang240", label: "240°" }], ans: 3, expl: "A reflex angle is greater than 180° and less than 360°." },
+        { kind: "fig", q: "Which of the following shows a pair of complementary angles?", opts: [{ s: "pairC30_60", label: "30° and 60°" }, { s: "pairC30_70", label: "30° and 70°" }, { s: "pairC45_60", label: "45° and 60°" }, { s: "pairC100_80", label: "100° and 80°" }], ans: 0, expl: "Complementary angles add up to 90°: 30° + 60° = 90°." },
+        { kind: "fig", q: "Which of the following shows a pair of supplementary angles?", opts: [{ s: "pairS110_70", label: "110° and 70°" }, { s: "pairS110_80", label: "110° and 80°" }, { s: "pairS90_80", label: "90° and 80°" }, { s: "pairS60_60", label: "60° and 60°" }], ans: 0, expl: "Supplementary angles add up to 180°: 110° + 70° = 180°." },
+        { kind: "fig", q: "Which of the following shows a pair of adjacent angles?", opts: [{ s: "adjPair", label: "Two angles sharing a common vertex and a common side" }, { s: "vertOpp", label: "Two opposite angles formed by two intersecting lines" }, { s: "sepAngles", label: "Two angles with no common vertex" }, { s: "overlap", label: "Two angles overlapping each other" }], ans: 0, expl: "Adjacent angles share a common vertex and a common side." },
+        { kind: "fig", q: "Which of the following shows a pair of vertically opposite angles?", opts: [{ s: "adjPair", label: "Two adjacent angles sharing a side" }, { s: "vertOpp", label: "Two opposite angles formed by two intersecting straight lines" }, { s: "adjStraight", label: "Two angles on a straight line" }, { s: "adjRight", label: "Two angles forming a right angle" }], ans: 1, expl: "Vertically opposite angles are the opposite angles formed when two straight lines intersect." },
+        { kind: "fig", q: "Which of the following shows a pair of corresponding angles?", opts: [{ s: "parCorr", label: "A pair of corresponding angles" }, { s: "parAlt", label: "A pair of alternate angles" }, { s: "parSS", label: "A pair of interior angles on the same side of the transversal" }, { s: "parNon", label: "Two non-parallel lines cut by a transversal" }], ans: 0, expl: "Corresponding angles are in the same relative position at each intersection." },
+        { kind: "fig", q: "Which of the following shows a pair of alternate angles?", opts: [{ s: "parCorr", label: "A pair of corresponding angles" }, { s: "parAlt", label: "A pair of alternate angles" }, { s: "parSS", label: "A pair of interior angles on the same side of the transversal" }, { s: "parNon", label: "Two non-parallel lines cut by a transversal" }], ans: 1, expl: "Alternate angles lie on opposite sides of the transversal, between the two parallel lines." },
+        { kind: "fig", q: "Which of the following shows a pair of interior angles on the same side of the transversal?", opts: [{ s: "parCorr", label: "A pair of corresponding angles" }, { s: "parAlt", label: "A pair of alternate angles" }, { s: "parSS", label: "A pair of interior angles on the same side of the transversal" }, { s: "parVO", label: "A pair of vertically opposite angles" }], ans: 2, expl: "These angles lie between the two parallel lines, on the same side of the transversal." },
+        /* ---- Identify the figure: triangles ---- */
+        { kind: "fig", q: "Which of the following is an equilateral triangle?", opts: [{ s: "triEqT", label: "Three sides marked equal" }, { s: "triIsoT", label: "Two sides marked equal" }, { s: "triScaT", label: "No sides marked equal" }, { s: "triRight", label: "Right-angled triangle with no equal sides" }], ans: 0, expl: "An equilateral triangle has all three sides equal." },
+        { kind: "fig", q: "Which of the following is an isosceles triangle?", opts: [{ s: "triEqT", label: "Three sides marked equal" }, { s: "triIsoT", label: "Two sides marked equal" }, { s: "triScaT", label: "No sides marked equal" }, { s: "triRight", label: "Right-angled triangle with all sides different" }], ans: 1, expl: "An isosceles triangle has two equal sides; an equilateral triangle is counted as a separate type." },
+        { kind: "fig", q: "Which of the following is a scalene triangle?", opts: [{ s: "triEqT", label: "Three sides marked equal" }, { s: "triIsoT", label: "Two sides marked equal" }, { s: "triScaT", label: "No sides marked equal" }, { s: "triRightIso", label: "Right-angled isosceles triangle" }], ans: 2, expl: "A scalene triangle has all three sides different in length." },
+        { kind: "fig", q: "Which of the following is a right-angled triangle?", opts: [{ s: "triRight", label: "Triangle with a right-angle mark" }, { s: "triAcute", label: "Triangle with all angles acute" }, { s: "triObtuse", label: "Triangle with one obtuse angle" }, { s: "triEqPlain", label: "Equilateral triangle" }], ans: 0, expl: "A right-angled triangle has one angle equal to 90°." },
+        { kind: "fig", q: "Which of the following is an obtuse-angled triangle?", opts: [{ s: "triAcute", label: "Triangle with all angles acute" }, { s: "triRight", label: "Triangle with one right angle" }, { s: "triObtuse", label: "Triangle with one obtuse angle" }, { s: "triEqPlain", label: "Equilateral triangle" }], ans: 2, expl: "An obtuse-angled triangle has one angle greater than 90°." },
+        /* ---- Identify the figure: polygons ---- */
+        { kind: "fig", q: "Which of the following is a pentagon?", opts: [{ s: "gQuad", label: "Quadrilateral" }, { s: "gPentagon", label: "Pentagon" }, { s: "hexagon", label: "Hexagon" }, { s: "triangle", label: "Triangle" }], ans: 1, expl: "A pentagon has 5 sides." },
+        { kind: "fig", q: "Which of the following is a hexagon?", opts: [{ s: "gPentagon", label: "Pentagon" }, { s: "hexagon", label: "Hexagon" }, { s: "gHeptagon", label: "Heptagon" }, { s: "octagon", label: "Octagon" }], ans: 1, expl: "A hexagon has 6 sides." },
+        { kind: "fig", q: "Which of the following is a heptagon?", opts: [{ s: "hexagon", label: "Hexagon" }, { s: "gHeptagon", label: "Heptagon" }, { s: "octagon", label: "Octagon" }, { s: "gNonagon", label: "Nonagon" }], ans: 1, expl: "A heptagon has 7 sides." },
+        { kind: "fig", q: "Which of the following is an octagon?", opts: [{ s: "hexagon", label: "Hexagon" }, { s: "gHeptagon", label: "Heptagon" }, { s: "octagon", label: "Octagon" }, { s: "gDecagon", label: "Decagon" }], ans: 2, expl: "An octagon has 8 sides." },
+        { kind: "fig", q: "Which of the following is a quadrilateral?", opts: [{ s: "triangle", label: "Triangle" }, { s: "gQuad", label: "Quadrilateral" }, { s: "gPentagon", label: "Pentagon" }, { s: "hexagon", label: "Hexagon" }], ans: 1, expl: "A quadrilateral has 4 sides." },
+        { kind: "fig", q: "Which of the following is a regular hexagon?", opts: [{ s: "hexagon", label: "Regular hexagon" }, { s: "gHexIrreg", label: "Irregular hexagon" }, { s: "gPentagon", label: "Regular pentagon" }, { s: "octagon", label: "Regular octagon" }], ans: 0, expl: "A regular hexagon has 6 equal sides and 6 equal angles." },
+        { kind: "fig", q: "Which of the following is a regular pentagon?", opts: [{ s: "gPentIrreg", label: "Irregular pentagon" }, { s: "gPentagon", label: "Regular pentagon" }, { s: "hexagon", label: "Regular hexagon" }, { s: "gHeptagon", label: "Regular heptagon" }], ans: 1, expl: "A regular pentagon has 5 equal sides and 5 equal angles." },
+        { kind: "fig", q: "Which of the following is a parallelogram?", opts: [{ s: "parallelogram", label: "Slanted parallelogram" }, { s: "trapezium", label: "Trapezium" }, { s: "gKite", label: "Kite" }, { s: "triangle", label: "Triangle" }], ans: 0, expl: "A parallelogram has two pairs of parallel sides." },
+        { kind: "fig", q: "Which of the following is a rectangle?", opts: [{ s: "gRect", label: "Rectangle" }, { s: "parallelogram", label: "Slanted parallelogram (angles not 90°)" }, { s: "gRhombus", label: "Rhombus (not a square)" }, { s: "trapezium", label: "Trapezium" }], ans: 0, expl: "A rectangle has four right angles and opposite sides equal." },
+        { kind: "fig", q: "Which of the following is a rhombus?", opts: [{ s: "gRhombus", label: "Rhombus (not a square)" }, { s: "gRect", label: "Rectangle (not a square)" }, { s: "gKite", label: "Kite" }, { s: "trapezium", label: "Trapezium" }], ans: 0, expl: "A rhombus has four equal sides." },
+        { kind: "fig", q: "Which of the following is a square?", opts: [{ s: "gSquare", label: "Square" }, { s: "gRect", label: "Rectangle (not a square)" }, { s: "gRhombus", label: "Rhombus (not a square)" }, { s: "parallelogram", label: "Slanted parallelogram" }], ans: 0, expl: "A square has four equal sides and four right angles." },
+        { kind: "fig", q: "Which of the following is a trapezium?", opts: [{ s: "trapezium", label: "Trapezium" }, { s: "parallelogram", label: "Parallelogram" }, { s: "gKite", label: "Kite" }, { s: "gRect", label: "Rectangle" }], ans: 0, expl: "A trapezium has exactly one pair of parallel sides. A parallelogram and a rectangle have two pairs." },
+        { kind: "fig", q: "Which of the following is a kite?", opts: [{ s: "gKite", label: "Kite" }, { s: "trapezium", label: "Trapezium" }, { s: "gRect", label: "Rectangle (not a square)" }, { s: "triIsoT", label: "Isosceles triangle" }], ans: 0, expl: "A kite has two pairs of adjacent equal sides." },
+        /* ---- Identify the figure: solids ---- */
+        { kind: "fig", q: "Which of the following is a cube?", opts: [{ s: "sCube", label: "Cube" }, { s: "sCuboid", label: "Cuboid (not a cube)" }, { s: "sTriPrism", label: "Triangular prism" }, { s: "sSqPyr", label: "Square pyramid" }], ans: 0, expl: "A cube has 6 equal square faces." },
+        { kind: "fig", q: "Which of the following is a cuboid?", opts: [{ s: "sCuboid", label: "Cuboid (not a cube)" }, { s: "sTriPrism", label: "Triangular prism" }, { s: "sCylinder", label: "Cylinder" }, { s: "sSqPyr", label: "Square pyramid" }], ans: 0, expl: "A cuboid has 6 rectangular faces." },
+        { kind: "fig", q: "Which of the following is a triangular prism?", opts: [{ s: "sTriPrism", label: "Triangular prism" }, { s: "sSqPyr", label: "Square pyramid" }, { s: "sCube", label: "Cube" }, { s: "sCylinder", label: "Cylinder" }], ans: 0, expl: "A triangular prism has two triangular bases and three rectangular faces." },
+        { kind: "fig", q: "Which of the following is a square pyramid?", opts: [{ s: "sSqPyr", label: "Square pyramid" }, { s: "sTriPyr", label: "Triangular pyramid" }, { s: "sCone", label: "Cone" }, { s: "sTriPrism", label: "Triangular prism" }], ans: 0, expl: "A square pyramid has a square base and four triangular faces." },
+        { kind: "fig", q: "Which of the following is a triangular pyramid?", opts: [{ s: "sTriPyr", label: "Triangular pyramid (tetrahedron)" }, { s: "sSqPyr", label: "Square pyramid" }, { s: "sCone", label: "Cone" }, { s: "sCube", label: "Cube" }], ans: 0, expl: "A triangular pyramid has a triangular base and three triangular faces — 4 faces in total." },
+        { kind: "fig", q: "Which of the following is a cylinder?", opts: [{ s: "sCylinder", label: "Cylinder" }, { s: "sCone", label: "Cone" }, { s: "sSphere", label: "Sphere" }, { s: "sTriPrism", label: "Triangular prism" }], ans: 0, expl: "A cylinder has two circular bases and a curved surface." },
+        { kind: "fig", q: "Which of the following is a cone?", opts: [{ s: "sCone", label: "Cone" }, { s: "sCylinder", label: "Cylinder" }, { s: "sSphere", label: "Sphere" }, { s: "sSqPyr", label: "Square pyramid" }], ans: 0, expl: "A cone has a circular base and a curved surface meeting at a point." },
+        { kind: "fig", q: "Which of the following is a sphere?", opts: [{ s: "sSphere", label: "Sphere" }, { s: "sHemi", label: "Hemisphere" }, { s: "sCylinder", label: "Cylinder" }, { s: "sCone", label: "Cone" }], ans: 0, expl: "A sphere is a solid with only one curved surface." },
+        /* ---- Identify the figure: diagonal ---- */
+        { kind: "fig", q: "Which of the following shows a diagonal of a pentagon?", opts: [{ s: "dDiag", label: "A line joining two non-adjacent vertices of a pentagon" }, { s: "dSide", label: "A side of the pentagon" }, { s: "dMid", label: "A line from a vertex to the midpoint of the opposite side" }, { s: "dOut", label: "A line drawn outside the pentagon" }], ans: 0, expl: "A diagonal joins two non-adjacent vertices of a polygon." },
+        /* ---- Cross-section questions ---- */
+        { kind: "cross", q: "A cylinder is cut vertically. What is the shape of the cross section obtained?", opts: ["Triangle", "Circle", "Rectangle", "Ellipse"], ans: 2, expl: "" },
+        { kind: "cross", q: "A cuboid is cut vertically. What is the shape of the cross section obtained?", opts: ["Triangle", "Parallelogram", "Rectangle", "Circle"], ans: 2, expl: "" },
+        { kind: "cross", q: "A hexagonal prism is cut horizontally (parallel to its base). What is the shape of the cross section obtained?", opts: ["Triangle", "Pentagon", "Hexagon", "Rectangle"], ans: 2, expl: "" },
+        { kind: "cross", q: "A triangular prism is cut horizontally. Which of the following may be the cross section obtained?", opts: ["Triangle", "Trapezium", "Pentagon", "Rectangle"], ans: 3, expl: "" },
+        { kind: "cross", q: "A cylinder is cut horizontally (parallel to its base). What is the shape of the cross section obtained?", opts: ["Triangle", "Circle", "Rectangle", "Ellipse"], ans: 1, expl: "The uniform cross section of a cylinder is the same as its base, a circle." }
+      ];
+      var CONCEPT_KIND_NAME = { text: "文字概念題", fig: "認圖形題", cross: "橫切面題" };
+
+      /* 認圖形題用嘅 SVG 圖形（viewBox 0 0 100 100 多邊形） */
+      var SHAPE_POINTS = {
+        triangle: "50,15 88,85 12,85",
+        star5: "50,8 62,38 94,38 68,57 78,90 50,70 22,90 32,57 6,38 38,38",
+        mShape: "12,88 12,12 36,12 50,45 64,12 88,12 88,88",
+        dart: "50,10 88,88 50,62 12,88",
+        octagon: "33,12 67,12 88,33 88,67 67,88 33,88 12,67 12,33",
+        parallelogram: "30,20 90,20 70,80 10,80",
+        trapezium: "25,20 75,20 88,80 12,80",
+        star4: "50,8 63,37 92,50 63,63 50,92 37,63 8,50 37,37",
+        house: "20,90 20,45 50,15 80,45 80,90",
+        arrowR: "10,35 50,35 50,18 90,50 50,82 50,65 10,65",
+        arrowL: "90,35 50,35 50,18 10,50 50,82 50,65 90,65",
+        plus: "38,10 62,10 62,34 88,34 88,62 62,62 62,90 38,90 38,62 12,62 12,34 38,34",
+        hexagon: "50,8 88,30 88,70 50,92 12,70 12,30",
+        hourglass: "12,12 88,12 57,50 88,88 12,88 43,50"
+      };
+      function shapeSVG(key) {
+        if (FIG_DRAW[key]) {
+          return '<svg class="shape-svg" viewBox="0 0 100 100" aria-hidden="true">' + FIG_DRAW[key]() + '</svg>';
         }
-        out += '<line x1="'+cx+'" y1="'+cy+'" x2="'+f(p1[0])+'" y2="'+f(p1[1])+'" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>';
-        out += '<line x1="'+cx+'" y1="'+cy+'" x2="'+f(p2[0])+'" y2="'+f(p2[1])+'" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>';
+        return '<svg class="shape-svg" viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + SHAPE_POINTS[key] +
+          '" fill="#efe8d8" stroke="#35312a" stroke-width="3.5" stroke-linejoin="round"/></svg>';
       }
-      out += '<circle cx="'+cx+'" cy="'+cy+'" r="3.4" fill="'+TEAL+'"/>';
-      if (opt.label) out += '<text x="98" y="30" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">'+opt.label+'</text>';
-      return S(out);
-    }
 
-    var FIGS = {
-      angle:      function(){ return angleFig(70, {label:""}); },
-      acute:      function(){ return angleFig(50, {label:"50°"}); },
-      right:      function(){ return angleFig(90, {square:true, label:"90°"}); },
-      obtuse:     function(){ return angleFig(130, {label:"130°"}); },
-      straight:   function(){ return angleFig(180, {label:"180°"}); },
-      reflex:     function(){ return angleFig(250, {r:24, label:"250°"}); },
-      round:      function(){ return angleFig(360, {label:"360°"}); },
-      protractor: function(){
-        var ticks = "";
-        for (var d = 0; d <= 180; d += 30){ var a = polar(60, 74, 40, d), b = polar(60, 74, 46, d); ticks += '<line x1="'+f(a[0])+'" y1="'+f(a[1])+'" x2="'+f(b[0])+'" y2="'+f(b[1])+'" stroke="'+INK+'" stroke-width="1.6"/>'; }
-        return S('<path d="M 14 74 A 46 46 0 0 1 106 74 Z" fill="var(--amber-soft)" stroke="'+AMBER+'" stroke-width="2.5"/>'+ticks+'<line x1="14" y1="74" x2="106" y2="74" stroke="'+INK+'" stroke-width="2"/><circle cx="60" cy="74" r="3" fill="'+TEAL+'"/>');
-      },
-      point: function(){
-        return S('<circle cx="42" cy="46" r="4" fill="'+TEAL+'"/><text x="42" y="30" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">A</text><path d="M 78 34 l 12 12 M 90 34 l -12 12" stroke="'+TEAL+'" stroke-width="3" stroke-linecap="round"/><text x="84" y="66" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">B</text>');
-      },
-      line: function(){
-        return S('<line x1="10" y1="58" x2="110" y2="34" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><path d="M 10 58 l 12 -5 l -3 10 z" fill="'+INK+'"/><path d="M 110 34 l -13 2 l 5 -9 z" fill="'+INK+'"/><circle cx="42" cy="51" r="3" fill="'+TEAL+'"/><circle cx="78" cy="43" r="3" fill="'+TEAL+'"/>');
-      },
-      straightline: function(){
-        return S('<line x1="14" y1="46" x2="106" y2="46" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><path d="M 14 46 l 11 -5 v 10 z" fill="'+INK+'"/><path d="M 106 46 l -11 -5 v 10 z" fill="'+INK+'"/>');
-      },
-      curve: function(){
-        return S('<path d="M 12 66 C 36 14, 62 84, 84 30 C 94 8, 104 22, 108 30" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="38" r="3" fill="'+TEAL+'"/><circle cx="72" cy="52" r="3" fill="'+TEAL+'"/>');
-      },
-      segment: function(){
-        return S('<line x1="24" y1="52" x2="96" y2="34" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="52" r="4.4" fill="'+TEAL+'"/><circle cx="96" cy="34" r="4.4" fill="'+TEAL+'"/><text x="24" y="76" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">A</text><text x="96" y="24" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">B</text>');
-      },
-      endpoint: function(){
-        return S('<line x1="30" y1="46" x2="90" y2="46" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="46" r="7" fill="none" stroke="'+RED+'" stroke-width="2.5"/><circle cx="30" cy="46" r="3.4" fill="'+TEAL+'"/><circle cx="90" cy="46" r="7" fill="none" stroke="'+RED+'" stroke-width="2.5"/><circle cx="90" cy="46" r="3.4" fill="'+TEAL+'"/><text x="30" y="76" font-size="13" font-weight="700" fill="'+INK+'" text-anchor="middle">端點</text><text x="90" y="76" font-size="13" font-weight="700" fill="'+INK+'" text-anchor="middle">端點</text>');
-      },
-      ray: function(){
-        return S('<circle cx="28" cy="56" r="4.4" fill="'+TEAL+'"/><line x1="28" y1="56" x2="104" y2="32" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><path d="M 104 32 l -13 1 l 6 -9 z" fill="'+INK+'"/><text x="28" y="80" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">A</text><circle cx="66" cy="44" r="3" fill="'+TEAL+'"/><text x="66" y="32" font-size="15" font-weight="700" fill="'+INK+'" text-anchor="middle">B</text>');
-      },
-      plane: function(){
-        return S('<path d="M 26 62 L 62 26 L 100 30 L 62 68 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5"/><path d="M 40 55 L 74 24 M 34 62 L 66 30 M 56 66 L 86 32" stroke="'+TEAL+'" stroke-width="1" opacity=".45"/>');
-      },
-      curvedsurface: function(){
-        return S('<path d="M 18 66 C 30 30, 52 24, 66 38 C 80 52, 92 40, 102 30 L 102 66 Z" fill="var(--amber-soft)" stroke="'+AMBER+'" stroke-width="2.5"/><path d="M 34 62 C 44 40, 56 36, 66 44 M 56 64 C 66 50, 78 46, 88 40" stroke="'+AMBER+'" stroke-width="1.2" fill="none" opacity=".6"/>');
-      },
-      surface: function(){
-        return S('<path d="M 14 58 L 52 30 L 78 34 L 44 62 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.2"/><path d="M 66 62 C 74 34, 92 30, 106 40 C 100 56, 84 64, 66 62 Z" fill="var(--amber-soft)" stroke="'+AMBER+'" stroke-width="2.2"/>');
-      },
-      planefigure: function(){
-        return S('<path d="M 22 66 L 56 24 L 98 40 L 82 70 L 40 76 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/>');
-      },
-      square: function(){
-        return S('<rect x="36" y="16" width="48" height="48" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5"/><path d="M 54 16 v 7 M 66 16 v 7 M 54 64 v -7 M 66 64 v -7 M 36 34 h 7 M 36 46 h 7 M 84 34 h -7 M 84 46 h -7" stroke="'+INK+'" stroke-width="1.6"/>');
-      },
-      rectangle: function(){
-        return S('<rect x="24" y="24" width="72" height="42" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5"/><path d="M 52 24 v 6 M 68 24 v 6 M 52 66 v -6 M 68 66 v -6" stroke="'+INK+'" stroke-width="1.6"/>');
-      },
-      triangle: function(){
-        return S('<path d="M 60 14 L 100 70 L 20 70 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/>');
-      },
-      parallelogram: function(){
-        return S('<path d="M 36 26 L 100 26 L 84 66 L 20 66 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/>');
-      },
-      trapezium: function(){
-        return S('<path d="M 38 28 L 84 28 L 102 66 L 20 66 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/>');
-      },
-      circle: function(){
-        return S('<circle cx="60" cy="46" r="31" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5"/><circle cx="60" cy="46" r="3" fill="'+INK+'"/><line x1="60" y1="46" x2="84" y2="28" stroke="'+INK+'" stroke-width="1.6"/>');
-      },
-      polygon: function(){
-        return S('<path d="M 60 12 L 98 38 L 84 76 L 36 76 L 22 38 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/>');
-      },
-      side: function(){
-        return S('<path d="M 60 12 L 98 38 L 84 76 L 36 76 L 22 38 Z" fill="none" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round" opacity=".45"/><path d="M 60 12 L 98 38" stroke="'+RED+'" stroke-width="5" stroke-linecap="round"/><text x="88" y="18" font-size="13" font-weight="700" fill="'+RED+'">邊</text>');
-      },
-      vertex: function(){
-        return S('<path d="M 60 12 L 98 38 L 84 76 L 36 76 L 22 38 Z" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round" opacity=".55"/><circle cx="60" cy="12" r="6" fill="'+RED+'"/><circle cx="98" cy="38" r="4" fill="'+TEAL+'"/><circle cx="84" cy="76" r="4" fill="'+TEAL+'"/><circle cx="36" cy="76" r="4" fill="'+TEAL+'"/><circle cx="22" cy="38" r="4" fill="'+TEAL+'"/><text x="60" y="34" font-size="13" font-weight="700" fill="'+RED+'" text-anchor="middle">頂點</text>');
-      },
-      diagonal: function(){
-        return S('<path d="M 60 12 L 98 38 L 84 76 L 36 76 L 22 38 Z" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><line x1="60" y1="12" x2="84" y2="76" stroke="'+RED+'" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="60" cy="12" r="3.4" fill="'+TEAL+'"/><circle cx="84" cy="76" r="3.4" fill="'+TEAL+'"/>');
-      },
-      equilateral: function(){
-        return S('<path d="M 60 12 L 98 38 L 84 76 L 36 76 L 22 38 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M 76 21 l 5 6 M 94 56 l -8 2 M 60 71 v 7 M 26 56 l 8 2 M 41 21 l -5 6" stroke="'+RED+'" stroke-width="2"/>');
-      },
-      triAcute: function(){
-        return S('<path d="M 58 14 L 98 72 L 18 72 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M 30 72 A 12 12 0 0 1 36 62" fill="none" stroke="'+AMBER+'" stroke-width="2"/><path d="M 86 72 A 12 12 0 0 0 82 61" fill="none" stroke="'+AMBER+'" stroke-width="2"/>');
-      },
-      triRight: function(){
-        return S('<path d="M 26 16 L 26 72 L 96 72 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M 26 59 L 39 59 L 39 72" fill="none" stroke="'+AMBER+'" stroke-width="2.2"/>');
-      },
-      triObtuse: function(){
-        return S('<path d="M 16 72 L 104 72 L 40 30 Z" fill="var(--teal-soft)" stroke="'+TEAL+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M 52 44 A 14 14 0 0 1 44 56" fill="none" stroke="'+AMBER+'" stroke-width="2"/>');
-      },
-      geometry: function(){
-        return S('<circle cx="42" cy="48" r="24" fill="none" stroke="'+TEAL+'" stroke-width="2.5"/><path d="M 66 70 L 96 22 L 104 70 Z" fill="var(--amber-soft)" stroke="'+AMBER+'" stroke-width="2.5" stroke-linejoin="round"/><line x1="18" y1="48" x2="66" y2="48" stroke="'+INK+'" stroke-width="1.6"/>');
+      /* ---------- 認圖形題（新增 38 條用）：角／角對／平行線／三角形／多邊形／立體 SVG 畫法 ---------- */
+      var FIG_INK = "#35312a", FIG_FILL = "#efe8d8", FIG_ACC = "#bc3f26", FIG_ACC2 = "#1e6f68";
+      /* 數學角度（逆時針、向上為正）→ 座標 */
+      function mptA(cx, cy, r, deg) { var t = deg * Math.PI / 180; return [+(cx + r * Math.cos(t)).toFixed(1), +(cy - r * Math.sin(t)).toFixed(1)]; }
+      /* 螢幕角度（順時針、向下為正）→ 座標 */
+      function sptA(cx, cy, r, deg) { var t = deg * Math.PI / 180; return [+(cx + r * Math.cos(t)).toFixed(1), +(cy + r * Math.sin(t)).toFixed(1)]; }
+      function figLine(x1, y1, x2, y2, w, color) {
+        return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (color || FIG_INK) + '" stroke-width="' + (w || 3.5) + '" stroke-linecap="round"/>';
       }
-    };
-    /* ---------- 3-D solids (dashed = hidden edges, as in the textbook) ---------- */
-    function solidWrap(inner){ return S(inner, "0 0 120 92"); }
-    FIGS.cube = function(){
-      return solidWrap(
-        '<path d="M 53 58 L 53 18 M 53 58 L 93 58" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 33 74 L 73 74 L 73 34 L 33 34 Z" fill="var(--teal-soft)" fill-opacity=".55" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M 33 34 L 53 18 L 93 18 L 73 34 M 93 18 L 93 58 L 73 74" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>');
-    };
-    FIGS.prism = function(){ /* triangular prism */
-      return solidWrap(
-        '<path d="M 58 66 L 96 66 M 58 66 L 72 38" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 34 78 L 72 78 L 48 40 Z" fill="var(--teal-soft)" fill-opacity=".55" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M 48 40 L 86 40 L 110 78 M 86 40 L 72 78 M 110 78 L 96 66" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M 34 78 L 58 66" stroke="'+INK+'" stroke-width="2.4"/>');
-    };
-    FIGS.pyramid = function(){ /* square pyramid */
-      return solidWrap(
-        '<path d="M 62 14 L 44 62" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>'+
-        '<path d="M 24 74 L 80 74 L 100 56 L 44 56 Z" fill="var(--amber-soft)" fill-opacity=".5" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-        '<path d="M 62 14 L 24 74 M 62 14 L 80 74 M 62 14 L 100 56" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/>');
-    };
-    FIGS.cylinder = function(){
-      return solidWrap(
-        '<path d="M 34 30 L 34 62 A 26 8 0 0 0 86 62 L 86 30" fill="var(--teal-soft)" fill-opacity=".5" stroke="'+INK+'" stroke-width="2.4"/>'+
-        '<path d="M 34 62 A 26 8 0 0 1 86 62" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>'+
-        '<ellipse cx="60" cy="30" rx="26" ry="8" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.4"/>');
-    };
-    FIGS.cone = function(){
-      return solidWrap(
-        '<path d="M 60 12 L 32 64 A 28 8 0 0 0 88 64 Z" fill="var(--amber-soft)" fill-opacity=".5" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M 32 64 A 28 8 0 0 1 88 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>');
-    };
-    FIGS.sphere = function(){
-      return solidWrap(
-        '<circle cx="60" cy="46" r="32" fill="var(--teal-soft)" fill-opacity=".5" stroke="'+INK+'" stroke-width="2.4"/>'+
-        '<path d="M 28 46 A 32 10 0 0 0 92 46" fill="none" stroke="'+INK+'" stroke-width="1.8"/>'+
-        '<path d="M 28 46 A 32 10 0 0 1 92 46" fill="none" stroke="'+INK+'" stroke-width="1.8" stroke-dasharray="5 4"/>');
-    };
-    FIGS.solid = function(){ /* generic 3-D figure icon */
-      return solidWrap(
-        '<path d="M 30 72 L 62 72 L 62 40 L 30 40 Z" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<path d="M 30 40 L 44 26 L 76 26 L 62 40 M 76 26 L 76 58 L 62 72" fill="none" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<circle cx="98" cy="58" r="13" fill="var(--amber-soft)" stroke="'+INK+'" stroke-width="2.2"/>');
-    };
-    FIGS.polyhedron = function(){
-      return solidWrap(
-        '<path d="M 24 70 L 56 70 L 56 38 L 24 38 Z" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<path d="M 24 38 L 38 24 L 70 24 L 56 38 M 70 24 L 70 56 L 56 70" fill="none" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<path d="M 82 70 L 96 42 L 110 70 Z" fill="var(--amber-soft)" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>');
-    };
-    FIGS.nonpolyhedron = function(){
-      return solidWrap(
-        '<path d="M 16 32 L 16 60 A 15 6 0 0 0 46 60 L 46 32" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<ellipse cx="31" cy="32" rx="15" ry="6" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<circle cx="82" cy="48" r="19" fill="var(--amber-soft)" stroke="'+INK+'" stroke-width="2.2"/>');
-    };
-    FIGS.face = function(){ /* cube with one face highlighted */
-      return solidWrap(
-        '<path d="M 53 58 L 53 18 M 53 58 L 93 58" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 33 34 L 53 18 L 93 18 L 73 34 M 93 18 L 93 58 L 73 74" fill="none" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-        '<path d="M 33 74 L 73 74 L 73 34 L 33 34 Z" fill="'+RED+'" fill-opacity=".4" stroke="'+INK+'" stroke-width="2.2"/>'+
-        '<text x="53" y="58" font-size="13" font-weight="700" fill="'+INK+'" text-anchor="middle">面</text>');
-    };
-    FIGS.edge = function(){ /* cube with one edge highlighted */
-      return solidWrap(
-        '<path d="M 53 58 L 53 18 M 53 58 L 93 58" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 33 74 L 73 74 L 73 34 L 33 34 Z M 33 34 L 53 18 L 93 18 L 73 34 M 93 18 L 93 58 L 73 74" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'+
-        '<line x1="33" y1="34" x2="73" y2="34" stroke="'+RED+'" stroke-width="5" stroke-linecap="round"/>'+
-        '<text x="53" y="24" font-size="13" font-weight="700" fill="'+RED+'" text-anchor="middle">稜</text>');
-    };
-    FIGS.vertex3d = function(){
-      return solidWrap(
-        '<path d="M 53 58 L 53 18 M 53 58 L 93 58" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 33 74 L 73 74 L 73 34 L 33 34 Z M 33 34 L 53 18 L 93 18 L 73 34 M 93 18 L 93 58 L 73 74" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round" opacity=".6"/>'+
-        '<circle cx="73" cy="34" r="6.5" fill="'+RED+'"/><text x="90" y="28" font-size="13" font-weight="700" fill="'+RED+'">頂點</text>');
-    };
-    FIGS.tetrahedron = function(){
-      return solidWrap(
-        '<path d="M 60 14 L 44 66" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>'+
-        '<path d="M 22 74 L 98 74 L 44 58 Z" fill="var(--amber-soft)" fill-opacity=".45" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-        '<path d="M 60 14 L 22 74 M 60 14 L 98 74" fill="none" stroke="'+INK+'" stroke-width="2.4"/>');
-    };
-    FIGS.pentahedron = function(){ return FIGS.pyramid(); };
-    FIGS.hexahedron = function(){ return FIGS.cube(); };
-    FIGS.rightprism = function(){
-      return solidWrap(
-        '<path d="M 26 30 L 26 68 L 62 68 L 62 30 Z" fill="var(--teal-soft)" fill-opacity=".55" stroke="'+INK+'" stroke-width="2.4"/>'+
-        '<path d="M 26 30 L 40 18 L 76 18 L 62 30 M 76 18 L 76 56 L 62 68" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M 40 56 L 40 18 M 40 56 L 76 56" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'+
-        '<path d="M 26 56 h 8 v 12" fill="none" stroke="'+AMBER+'" stroke-width="2"/>');
-    };
-    FIGS.rightcylinder = function(){
-      return solidWrap(
-        '<path d="M 38 26 L 38 64 A 22 7 0 0 0 82 64 L 82 26" fill="var(--teal-soft)" fill-opacity=".5" stroke="'+INK+'" stroke-width="2.4"/>'+
-        '<path d="M 38 64 A 22 7 0 0 1 82 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>'+
-        '<ellipse cx="60" cy="26" rx="22" ry="7" fill="var(--teal-soft)" stroke="'+INK+'" stroke-width="2.4"/>'+
-        '<line x1="60" y1="26" x2="60" y2="64" stroke="'+RED+'" stroke-width="2.2" stroke-dasharray="4 3"/>'+
-        '<path d="M 60 57 h 7 v 7" fill="none" stroke="'+RED+'" stroke-width="1.8"/>');
-    };
-
-    /* ============================================================
-       Term bank — from OJM 1A Ch.6 bilingual term lists.
-       sec: 0 = 6.0 角 | 1 = 6.1 點、線、面 | 2 = 6.2 立體圖形
-       ============================================================ */
-    var TERMS = [
-      {id:"geometry", sec:1, zh:"幾何", en:"geometry", fig:"geometry", def:"研究<b>形狀、大小、位置</b>及物件之間關係的數學分支。"},
-      {id:"angle", sec:0, zh:"角", en:"angle", fig:"angle", def:"由一點引出的<b>兩條邊（arm）</b>所組成的圖形，兩條邊相交的點稱為<b>頂點（vertex）</b>；角以<b>度（°）</b>量度。"},
-      {id:"acute", sec:0, zh:"銳角", en:"acute angle", fig:"acute", def:"大於 <b>0°</b> 但小於 <b>90°</b> 的角。"},
-      {id:"right", sec:0, zh:"直角", en:"right angle", fig:"right", def:"等於 <b>90°</b> 的角。"},
-      {id:"obtuse", sec:0, zh:"鈍角", en:"obtuse angle", fig:"obtuse", def:"大於 <b>90°</b> 但小於 <b>180°</b> 的角。"},
-      {id:"straight", sec:0, zh:"平角", en:"straight angle", fig:"straight", def:"等於 <b>180°</b> 的角，兩條邊成一直線。"},
-      {id:"reflex", sec:0, zh:"反角", en:"reflex angle", fig:"reflex", def:"大於 <b>180°</b> 但小於 <b>360°</b> 的角。"},
-      {id:"round", sec:0, zh:"周角", en:"round angle", fig:"round", def:"等於 <b>360°</b> 的角，即旋轉一整圈。"},
-      {id:"protractor", sec:0, zh:"量角器", en:"protractor", fig:"protractor", def:"用來<b>量度</b>及<b>繪畫</b>角的工具。"},
-      {id:"point", sec:1, zh:"點", en:"point", fig:"point", def:"最簡單的幾何元素，只表示<b>位置</b>，沒有大小；用小交叉 ✕ 或小圓點 • 表示，並以<b>大寫字母</b>命名。"},
-      {id:"line", sec:1, zh:"線", en:"line", fig:"line", def:"由<b>無限多點</b>組成，有長度但沒有闊度，可向兩邊<b>無限延伸</b>。"},
-      {id:"straightline", sec:1, zh:"直線", en:"straight line", fig:"straightline", def:"筆直的線。書中未有特別說明時，「線」即指直線。"},
-      {id:"curve", sec:1, zh:"曲線", en:"curve", fig:"curve", def:"<b>彎曲</b>的線。"},
-      {id:"segment", sec:1, zh:"線段", en:"line segment", fig:"segment", def:"直線的一部分，以兩個<b>端點</b>命名，例如 AB；它的長度等於兩端點之間的距離。"},
-      {id:"endpoint", sec:1, zh:"端點", en:"end point", fig:"endpoint", def:"線段<b>兩端</b>的點。"},
-      {id:"ray", sec:1, zh:"射線", en:"ray", fig:"ray", def:"只有<b>一個端點</b>、只向<b>一個方向</b>無限延伸的直線。"},
-      {id:"surface", sec:1, zh:"面", en:"surface", fig:"surface", def:"面可以是<b>平面</b>（平坦、沒有厚度）或<b>曲面</b>（彎曲的面）。"},
-      {id:"plane", sec:1, zh:"平面", en:"plane", fig:"plane", def:"<b>平坦而沒有厚度</b>的面，包含無限多條線。"},
-      {id:"curvedsurface", sec:1, zh:"曲面", en:"curved surface", fig:"curvedsurface", def:"<b>彎曲</b>的面，例如球體的表面。"},
-      {id:"planefigure", sec:1, zh:"平面圖形", en:"plane figure", fig:"planefigure", def:"在平面上的<b>封閉圖形</b>，又稱為 <b>2-D 圖形</b>。"},
-      {id:"square", sec:1, zh:"正方形", en:"square", fig:"square", def:"四條邊相等、四隻角都是直角的平面圖形。"},
-      {id:"rectangle", sec:1, zh:"長方形", en:"rectangle", fig:"rectangle", def:"對邊相等、四隻角都是直角的平面圖形。"},
-      {id:"triangle", sec:1, zh:"三角形", en:"triangle", fig:"triangle", def:"由 <b>3 條線段</b>圍成的平面圖形。"},
-      {id:"parallelogram", sec:1, zh:"平行四邊形", en:"parallelogram", fig:"parallelogram", def:"兩對對邊分別<b>平行</b>的四邊形。"},
-      {id:"trapezium", sec:1, zh:"梯形", en:"trapezium", fig:"trapezium", def:"只有<b>一對對邊平行</b>的四邊形。"},
-      {id:"circle", sec:1, zh:"圓", en:"circle", fig:"circle", def:"平面上與圓心保持<b>相同距離</b>的所有點組成的圖形。"},
-      {id:"polygon", sec:1, zh:"多邊形", en:"polygon", fig:"polygon", def:"由 <b>3 條或以上線段</b>圍成的平面圖形。"},
-      {id:"side", sec:1, zh:"邊", en:"side", fig:"side", def:"組成多邊形的<b>線段</b>。"},
-      {id:"vertex", sec:1, zh:"頂點", en:"vertex（複數 vertices）", fig:"vertex", def:"多邊形中，兩條<b>相鄰邊</b>相交的點。"},
-      {id:"diagonal", sec:1, zh:"對角線", en:"diagonal", fig:"diagonal", def:"連接兩個<b>不相鄰</b>頂點的線段。"},
-      {id:"equilateral", sec:1, zh:"等邊多邊形", en:"equilateral polygon", fig:"equilateral", def:"<b>所有邊都相等</b>的多邊形。"},
-      {id:"triacute", sec:1, zh:"銳角三角形", en:"acute-angled triangle", fig:"triAcute", def:"三隻角<b>都是銳角</b>的三角形。"},
-      {id:"triright", sec:1, zh:"直角三角形", en:"right-angled triangle", fig:"triRight", def:"有<b>一隻角是直角</b>的三角形。"},
-      {id:"triobtuse", sec:1, zh:"鈍角三角形", en:"obtuse-angled triangle", fig:"triObtuse", def:"有<b>一隻角是鈍角</b>的三角形。"},
-      {id:"solid", sec:2, zh:"立體圖形（立體）", en:"3-D figure / solid", fig:"solid", def:"<b>佔據空間</b>的物件，由平面或曲面包圍。"},
-      {id:"polyhedron", sec:2, zh:"多面體", en:"polyhedron（複數 polyhedra）", fig:"polyhedron", def:"<b>只由多邊形（平面）</b>圍成的立體。"},
-      {id:"nonpolyhedron", sec:2, zh:"非多面體", en:"non-polyhedron", fig:"nonpolyhedron", def:"只由<b>曲面</b>圍成，或由<b>平面及曲面</b>圍成的立體。"},
-      {id:"cube", sec:2, zh:"正方體", en:"cube", fig:"cube", def:"有 <b>6 個面、12 條稜、8 個頂點</b>；是多面體，也是六面體。", count:{f:6,e:12,v:8}},
-      {id:"pyramid", sec:2, zh:"角錐", en:"pyramid", fig:"pyramid", def:"底是一個<b>多邊形</b>，側面是<b>三角形</b>的立體。", count:{f:5,e:8,v:5}, countNote:"四角錐"},
-      {id:"prism", sec:2, zh:"角柱", en:"prism", fig:"prism", def:"有兩個<b>全等的底面</b>，側面是長方形或平行四邊形的立體。", count:{f:5,e:9,v:6}, countNote:"三角柱"},
-      {id:"cylinder", sec:2, zh:"圓柱", en:"circular cylinder", fig:"cylinder", def:"有兩個<b>圓形底面</b>及一個<b>曲面</b>；屬於非多面體。"},
-      {id:"cone", sec:2, zh:"圓錐", en:"circular cone", fig:"cone", def:"有一個<b>圓形底面</b>及一個<b>曲面</b>；屬於非多面體。"},
-      {id:"sphere", sec:2, zh:"球體", en:"sphere", fig:"sphere", def:"<b>只由一個曲面</b>圍成；屬於非多面體。"},
-      {id:"face", sec:2, zh:"面", en:"face", fig:"face", def:"圍住多面體的<b>多邊形</b>。"},
-      {id:"edge", sec:2, zh:"稜", en:"edge", fig:"edge", def:"兩個面<b>相交</b>而成的線段。"},
-      {id:"vertex3d", sec:2, zh:"頂點", en:"vertex", fig:"vertex3d", def:"在立體中，<b>三條或以上稜</b>相交的點。"},
-      {id:"tetrahedron", sec:2, zh:"四面體", en:"tetrahedron", fig:"tetrahedron", def:"有 <b>4 個面</b>的立體。", count:{f:4,e:6,v:4}},
-      {id:"pentahedron", sec:2, zh:"五面體", en:"pentahedron", fig:"pentahedron", def:"有 <b>5 個面</b>的立體，例如四角錐。"},
-      {id:"hexahedron", sec:2, zh:"六面體", en:"hexahedron", fig:"hexahedron", def:"有 <b>6 個面</b>的立體，例如正方體。"},
-      {id:"rightprism", sec:2, zh:"直角柱", en:"right prism", fig:"rightprism", def:"所有<b>側面都是長方形</b>的角柱。"},
-      {id:"rightcylinder", sec:2, zh:"直立圓柱", en:"right cylinder", fig:"rightcylinder", def:"兩底<b>圓心連線垂直於</b>兩底面的圓柱。"}
-    ];
-    var TERM = {};
-    TERMS.forEach(function(t){ TERM[t.id] = t; });
-    var SECTIONS = [
-      {key:0, name:"6.0 角", sub:"Angles"},
-      {key:1, name:"6.1 點、線、面與多邊形", sub:"Points, Lines, Surfaces & Polygons"},
-      {key:2, name:"6.2 立體圖形", sub:"3-D Figures"}
-    ];
-    function termsOf(sec){ return TERMS.filter(function(t){ return t.sec === sec; }); }
-
-    /* ============================================================
-       True / False bank — statements checked against the textbook
-       definitions above. w = wrong term whose definition is used.
-       ============================================================ */
-    var TF = [
-      {t:"acute", s:"銳角大於 0° 但小於 90°。", a:true},
-      {t:"acute", s:"銳角大於 90° 但小於 180°。", a:false, w:"obtuse"},
-      {t:"right", s:"直角等於 90°。", a:true},
-      {t:"obtuse", s:"鈍角大於 90° 但小於 180°。", a:true},
-      {t:"straight", s:"平角等於 180°。", a:true},
-      {t:"straight", s:"平角等於 90°。", a:false, w:"right"},
-      {t:"reflex", s:"反角大於 180° 但小於 360°。", a:true},
-      {t:"reflex", s:"反角大於 90° 但小於 180°。", a:false, w:"obtuse"},
-      {t:"round", s:"周角等於 360°。", a:true},
-      {t:"round", s:"周角等於 180°。", a:false, w:"straight"},
-      {t:"point", s:"點只表示位置，沒有大小。", a:true},
-      {t:"point", s:"點有長度同闊度。", a:false},
-      {t:"line", s:"線可以向兩邊無限延伸。", a:true},
-      {t:"segment", s:"線段有兩個端點。", a:true},
-      {t:"segment", s:"線段可以向兩邊無限延伸。", a:false, w:"line"},
-      {t:"ray", s:"射線只有一個端點，只向一個方向無限延伸。", a:true},
-      {t:"ray", s:"射線有兩個端點。", a:false, w:"segment"},
-      {t:"plane", s:"平面是平坦而沒有厚度的面。", a:true},
-      {t:"plane", s:"平面是彎曲的面。", a:false, w:"curvedsurface"},
-      {t:"planefigure", s:"平面圖形又稱為 2-D 圖形。", a:true},
-      {t:"polygon", s:"多邊形由 3 條或以上線段圍成。", a:true},
-      {t:"polygon", s:"多邊形可以由 2 條線段圍成。", a:false},
-      {t:"diagonal", s:"對角線連接兩個不相鄰的頂點。", a:true},
-      {t:"diagonal", s:"對角線連接兩個相鄰的頂點。", a:false, w:"side"},
-      {t:"equilateral", s:"等邊多邊形的所有邊都相等。", a:true},
-      {t:"triacute", s:"銳角三角形的三隻角都是銳角。", a:true},
-      {t:"triright", s:"直角三角形有一隻角是直角。", a:true},
-      {t:"triobtuse", s:"鈍角三角形有一隻角是銳角。", a:false},
-      {t:"solid", s:"立體圖形是佔據空間的物件。", a:true},
-      {t:"polyhedron", s:"多面體只由多邊形（平面）圍成。", a:true},
-      {t:"polyhedron", s:"圓柱是多面體。", a:false, w:"nonpolyhedron"},
-      {t:"nonpolyhedron", s:"球體只由一個曲面圍成，所以是非多面體。", a:true},
-      {t:"cube", s:"正方體有 6 個面、12 條稜、8 個頂點。", a:true},
-      {t:"cube", s:"正方體有 6 個面、8 條稜、12 個頂點。", a:false},
-      {t:"pyramid", s:"角錐的側面是三角形。", a:true},
-      {t:"prism", s:"角柱有兩個全等的底面。", a:true},
-      {t:"prism", s:"角柱只有一個底面。", a:false},
-      {t:"cylinder", s:"圓柱有兩個圓形底面及一個曲面。", a:true},
-      {t:"cylinder", s:"圓柱是多面體。", a:false, w:"nonpolyhedron"},
-      {t:"cone", s:"圓錐有一個圓形底面及一個曲面。", a:true},
-      {t:"sphere", s:"球體由 6 個平面圍成。", a:false, w:"cube"},
-      {t:"face", s:"面是圍住多面體的多邊形。", a:true},
-      {t:"edge", s:"稜是兩個面相交而成的線段。", a:true},
-      {t:"edge", s:"稜是三條或以上稜相交的點。", a:false, w:"vertex3d"},
-      {t:"tetrahedron", s:"四面體有 4 個面。", a:true},
-      {t:"hexahedron", s:"正方體是六面體。", a:true},
-      {t:"rightprism", s:"直角柱的所有側面都是長方形。", a:true}
-    ];
-
-    /* ============================================================
-       Small utilities
-       ============================================================ */
-    function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    function sample(a, n){ return shuffle(a).slice(0, n); }
-    function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
-    function el(id){ return document.getElementById(id); }
-    function esc(s){ return s; } /* term strings are authored in-file, trusted */
-
-    /* ============================================================
-       Progress (in-memory for this session only)
-       ============================================================ */
-    var progress = {}; /* levelIdx -> {stars, best} */
-    var LEVELS = [
-      {name:"第一關 · 角的家族", sub:"6.0 角 — 認識六種角與三角形分類", secs:[0], types:["fig2name","name2fig","tf"]},
-      {name:"第二關 · 點、線、面", sub:"6.1 基本概念 — 點、線、線段、射線、平面與曲面", secs:[1], types:["fig2name","name2fig","tf"]},
-      {name:"第三關 · 立體圖形", sub:"6.2 立體 — 認立體、數面、數稜、數頂點", secs:[2], types:["fig2name","name2fig","count","tf"]},
-      {name:"第四關 · 中英配對", sub:"全課詞彙 — 中文名配英文名，考你記性", secs:[0,1,2], types:["match"]},
-      {name:"終極挑戰 · 混合大考驗", sub:"全課總複習 — 所有題型混合，衝擊幾何小達人徽章", secs:[0,1,2], types:["fig2name","name2fig","count","tf","match1"], final:true}
-    ];
-    function isUnlocked(i){ return i === 0 || !!progress[i-1]; }
-    function totalStars(){ var s = 0; for (var k in progress) s += progress[k].stars; return s; }
-
-    /* ============================================================
-       Views
-       ============================================================ */
-    var VIEWS = ["view-home","view-learn","view-quiz","view-result"];
-    function show(id){
-      VIEWS.forEach(function(v){ el(v).classList.toggle("hidden", v !== id); });
-      window.scrollTo({top:0, behavior:"smooth"});
-    }
-
-    /* ---------- home / level list ---------- */
-    function starStr(n){
-      var s = "";
-      for (var i = 0; i < 3; i++) s += '<span class="'+(i < n ? "" : "off")+'">★</span>';
-      return s;
-    }
-    function renderLevels(){
-      el("totalStars").textContent = totalStars();
-      var html = "";
-      LEVELS.forEach(function(lv, i){
-        var p = progress[i], un = isUnlocked(i);
-        html += '<button class="level'+(lv.final ? " final" : "")+'" data-level="'+i+'" '+(un ? "" : "disabled")+'>'
-          + '<span class="lv-badge"><span class="n">'+(lv.final ? "★" : (i+1))+'</span><span class="t">'+(lv.final ? "終極" : "關卡")+'</span></span>'
-          + '<span class="lv-main"><h3>'+lv.name+'</h3><p>'+lv.sub+'</p>'
-          + (un ? "" : '<p class="lock-note">🔒 完成上一關先可以解鎖</p>') + '</span>'
-          + '<span class="lv-side"><span class="stars">'+starStr(p ? p.stars : 0)+'</span>'
-          + (p ? '<div class="lv-best">最佳 '+p.best+' 分</div>' : '<div class="lv-best">未挑戰</div>') + '</span></button>';
-      });
-      el("levelList").innerHTML = html;
-      Array.prototype.forEach.call(el("levelList").querySelectorAll("[data-level]"), function(b){
-        b.addEventListener("click", function(){ startLevel(parseInt(b.getAttribute("data-level"), 10)); });
-      });
-    }
-
-    /* ---------- learn mode ---------- */
-    var learnSec = 0;
-    function renderLearnTabs(){
-      var html = "";
-      SECTIONS.forEach(function(s){
-        html += '<button class="tab" role="tab" data-sec="'+s.key+'" aria-selected="'+(learnSec === s.key)+'">'+s.name+'<span class="cnt">'+termsOf(s.key).length+' 個詞</span></button>';
-      });
-      el("learnTabs").innerHTML = html;
-      Array.prototype.forEach.call(el("learnTabs").querySelectorAll("[data-sec]"), function(b){
-        b.addEventListener("click", function(){ learnSec = parseInt(b.getAttribute("data-sec"), 10); renderLearnTabs(); renderLearnCards(); });
-      });
-    }
-    function renderLearnCards(){
-      var html = "";
-      termsOf(learnSec).forEach(function(t){
-        html += '<article class="tcard"><div class="fig">'+FIGS[t.fig]()+'</div><div class="body">'
-          + '<div class="zh">'+t.zh+'</div><div class="en">'+t.en+'</div>'
-          + '<p class="def">'+t.def+'</p></div></article>';
-      });
-      el("learnCards").innerHTML = html;
-    }
-
-    /* ============================================================
-       Question builders. A question:
-       {type, promptHTML, figId?, options:[{html, fig?, correct}], term}
-       ============================================================ */
-    function distractors(term, n, sameSecFirst){
-      var pool = TERMS.filter(function(t){ return t.id !== term.id; });
-      var same = pool.filter(function(t){ return t.sec === term.sec; });
-      var rest = pool.filter(function(t){ return t.sec !== term.sec; });
-      var chosen = sample(same, Math.min(n, same.length));
-      if (chosen.length < n) chosen = chosen.concat(sample(rest, n - chosen.length));
-      return chosen;
-    }
-    function qFig2Name(term){
-      var opts = shuffle([term].concat(distractors(term, 3))).map(function(t){
-        return {html: t.zh + '<span class="en">'+t.en+'</span>', correct: t.id === term.id};
-      });
-      return {type:"fig2name", typeLabel:"睇圖揀名", term:term,
-        promptHTML:"下圖是哪一個專有名詞？", figId:term.fig, options:opts};
-    }
-    function qName2Fig(term){
-      var opts = shuffle([term].concat(distractors(term, 3))).map(function(t){
-        return {fig: t.fig, correct: t.id === term.id};
-      });
-      return {type:"name2fig", typeLabel:"睇名揀圖", term:term,
-        promptHTML:'哪一幅圖表示 <span class="big-term">'+term.zh+' <span class="en">'+term.en+'</span></span>？',
-        options:opts, figOpts:true};
-    }
-    function qCount(term){
-      var dims = [["f","面"],["e","稜"],["v","頂點"]];
-      var d = pick(dims);
-      var ans = term.count[d[0]];
-      var pool = [ans-2, ans-1, ans+1, ans+2, ans+3, ans-3].filter(function(x){ return x > 0 && x !== ans; });
-      var opts = shuffle([ans].concat(sample(pool, 3))).map(function(x){
-        return {html: String(x), correct: x === ans};
-      });
-      var name = term.countNote ? term.countNote+"（"+term.zh+"）" : term.zh;
-      return {type:"count", typeLabel:"數一數", term:term,
-        promptHTML:"數一數：圖中的<b>"+name+"</b>有幾多個<b>"+d[1]+"</b>？", figId:term.fig, options:opts};
-    }
-    function qTF(item){
-      var term = TERM[item.t];
-      return {type:"tf", typeLabel:"啱定錯", term:term,
-        promptHTML:"以下說法啱唔啱？<br><b>「"+item.s+"」</b>",
-        options:[{html:"✔ 啱", correct:item.a === true},{html:"✘ 錯", correct:item.a === false}],
-        tfItem:item};
-    }
-    function qMatchPair(term, dir){
-      var opts = shuffle([term].concat(distractors(term, 3))).map(function(t){
-        return dir === "zh2en"
-          ? {html:'<span style="font-family:Nunito,sans-serif">'+t.en+'</span>', correct: t.id === term.id}
-          : {html: t.zh, correct: t.id === term.id};
-      });
-      return {type:"match1", typeLabel:"中英配對", term:term,
-        promptHTML: dir === "zh2en"
-          ? '「<span class="big-term">'+term.zh+'</span>」的英文是甚麼？'
-          : '「<span class="big-term"><span class="en" style="font-size:22px">'+term.en+'</span></span>」的中文是甚麼？',
-        options:opts};
-    }
-    function buildQuestions(lv){
-      var pool = [];
-      lv.secs.forEach(function(s){ pool = pool.concat(termsOf(s)); });
-      var qs = [], usedFig = {}, guard = 0;
-      function add(q){ if (q) qs.push(q); }
-      if (lv.types.indexOf("match") >= 0){
-        return [{type:"match", typeLabel:"中英配對", pairs: sample(pool, 6)}];
+      function figPoly(pts) {
+        return '<polygon points="' + pts + '" fill="' + FIG_FILL + '" stroke="' + FIG_INK + '" stroke-width="3.5" stroke-linejoin="round"/>';
       }
-      while (qs.length < 8 && guard++ < 200){
-        var type = pick(lv.types);
-        if (type === "fig2name" || type === "name2fig"){
-          var t = pick(pool);
-          if (usedFig[t.id]) continue;
-          usedFig[t.id] = true;
-          add(type === "fig2name" ? qFig2Name(t) : qName2Fig(t));
-        } else if (type === "count"){
-          var ct = pool.filter(function(x){ return x.count; });
-          if (!ct.length) continue;
-          add(qCount(pick(ct)));
-        } else if (type === "tf"){
-          var items = TF.filter(function(x){ return lv.secs.indexOf(TERM[x.t].sec) >= 0; });
-          add(qTF(pick(items)));
-        } else if (type === "match1"){
-          add(qMatchPair(pick(pool), Math.random() < 0.5 ? "zh2en" : "en2zh"));
-        }
+      /* 扇形標示（數學角度，a1→a2 逆時針） */
+      function mathWedge(cx, cy, r, a1, a2, color) {
+        var p1 = mptA(cx, cy, r, a1), p2 = mptA(cx, cy, r, a2);
+        var large = (a2 - a1) > 180 ? 1 : 0;
+        return '<path d="M' + cx + ' ' + cy + ' L' + p1[0] + ' ' + p1[1] + ' A' + r + ' ' + r + ' 0 ' + large + ' 0 ' + p2[0] + ' ' + p2[1] + ' Z" fill="' + color + '" opacity=".30" stroke="' + color + '" stroke-width="2"/>';
       }
-      return qs;
-    }
+      /* 扇形標示（螢幕角度，a1→a2 順時針） */
+      function scrWedge(cx, cy, r, a1, a2, color) {
+        var p1 = sptA(cx, cy, r, a1), p2 = sptA(cx, cy, r, a2);
+        var large = (a2 - a1) > 180 ? 1 : 0;
+        return '<path d="M' + cx + ' ' + cy + ' L' + p1[0] + ' ' + p1[1] + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0] + ' ' + p2[1] + ' Z" fill="' + color + '" opacity=".30" stroke="' + color + '" stroke-width="2"/>';
+      }
+      function degText(x, y, txt, size) {
+        return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" font-weight="700" fill="' + FIG_INK + '" text-anchor="middle">' + txt + '</text>';
+      }
+      function regPolyPts(n) {
+        var pts = [];
+        for (var i = 0; i < n; i++) { var p = mptA(50, 52, 36, 90 + i * 360 / n); pts.push(p[0] + "," + p[1]); }
+        return pts.join(" ");
+      }
 
-    /* ============================================================
-       Quiz engine
-       ============================================================ */
-    var quiz = null;
-    function startLevel(idx){
-      quiz = {level: idx, qs: buildQuestions(LEVELS[idx]), i: 0, score: 0, streak: 0, best: 0, answered: false};
-      show("view-quiz");
-      renderQuestion();
-    }
-    function updateHUD(){
-      el("hudQ").textContent = "第 " + Math.min(quiz.i + 1, quiz.qs.length) + " / " + quiz.qs.length + " 題";
-      el("hudScore").textContent = "分數 " + quiz.score;
-      el("hudStreak").textContent = "連對 ×" + quiz.streak;
-      el("progBar").style.width = (quiz.qs.length ? (quiz.i / quiz.qs.length) * 100 : 0) + "%";
-    }
-    function renderQuestion(){
-      updateHUD();
-      var q = quiz.qs[quiz.i];
-      quiz.answered = false;
-      var card = el("qcard");
-      if (q.type === "match"){ renderMatch(q); return; }
-      var html = '<span class="qtype">'+q.typeLabel+'</span>'
-        + '<p class="qprompt">'+q.promptHTML+'</p>';
-      if (q.figId) html += '<div class="qfig">'+FIGS[q.figId]()+'</div>';
-      html += '<div class="opts'+(q.figOpts ? " figopts" : "")+'">';
-      q.options.forEach(function(o, i){
-        html += '<button class="opt'+(q.figOpts ? " figopt" : "")+'" data-opt="'+i+'">'
-          + (o.fig ? FIGS[o.fig]() : o.html) + '</button>';
-      });
-      html += '</div><div class="feedback" id="fb"></div>'
-        + '<button class="next-btn" id="nextBtn">'+(quiz.i === quiz.qs.length - 1 ? "睇結果 →" : "下一題 →")+'</button>';
-      card.innerHTML = html;
-      Array.prototype.forEach.call(card.querySelectorAll("[data-opt]"), function(b){
-        b.addEventListener("click", function(){ answer(parseInt(b.getAttribute("data-opt"), 10)); });
-      });
-      el("nextBtn").addEventListener("click", nextQuestion);
-    }
-    function answer(i){
-      if (quiz.answered) return;
-      quiz.answered = true;
-      var q = quiz.qs[quiz.i];
-      var card = el("qcard");
-      var btns = card.querySelectorAll("[data-opt]");
-      var correctIdx = -1;
-      q.options.forEach(function(o, j){ if (o.correct) correctIdx = j; });
-      btns.forEach(function(b, j){
-        b.disabled = true;
-        if (j === correctIdx) b.classList.add("correct");
-        else if (j === i) b.classList.add("wrong");
-      });
-      var good = q.options[i].correct;
-      if (good){ quiz.score += 10 + Math.min(quiz.streak, 5); quiz.streak++; quiz.best = Math.max(quiz.best, quiz.streak); }
-      else quiz.streak = 0;
-      var fb = el("fb");
-      var t = q.term;
-      var explain = "";
-      if (q.type === "tf"){
-        explain = q.tfItem.a
-          ? "呢句說法正確。<b>"+t.zh+"</b>（"+t.en+"）："+t.def
-          : "呢句說法係<b>錯</b>嘅。記住：<b>"+t.zh+"</b>（"+t.en+"）— "+t.def;
-      } else if (q.type === "count"){
-        var c = t.count;
-        explain = "<b>"+t.zh+"</b>共有 <b>"+c.f+" 個面、"+c.e+" 條稜、"+c.v+" 個頂點</b>。數嘅時候記得連隱藏（虛線）嘅稜都要數埋！";
-      } else {
-        explain = "<b>"+t.zh+"</b>（"+t.en+"）："+t.def;
+      /* 單隻角：兩條射線＋弧＋度數（反角畫大弧） */
+      function angFig(deg) {
+        return function () {
+          var vx = 46, vy = 60, L = 40, r = 20;
+          var ray2 = deg > 180 ? 360 - deg : deg;
+          var e1 = mptA(vx, vy, L, 0), e2 = mptA(vx, vy, L, ray2);
+          var a1 = mptA(vx, vy, r, 0), a2 = mptA(vx, vy, r, ray2);
+          var large = deg > 180 ? 1 : 0, sweep = deg > 180 ? 1 : 0;
+          var lp = deg > 180 ? [33, 84] : mptA(vx, vy, 33, deg / 2);
+          return figLine(vx, vy, e1[0], e1[1]) + figLine(vx, vy, e2[0], e2[1]) +
+            '<path d="M' + a1[0] + ' ' + a1[1] + ' A' + r + ' ' + r + ' 0 ' + large + ' ' + sweep + ' ' + a2[0] + ' ' + a2[1] + '" fill="none" stroke="' + FIG_ACC + '" stroke-width="3"/>' +
+            degText(lp[0], lp[1] + 5, deg + "°");
+        };
       }
-      fb.className = "feedback show " + (good ? "good" : "bad");
-      fb.innerHTML = '<div class="fb-title">'+(good ? "✔ 答啱咗！+" + (10 + Math.min(quiz.streak - 1, 5)) + " 分" : "✘ 未啱，正確答案係「"+t.zh+"」")+'</div><div class="fb-def">'+explain+'</div>';
-      el("nextBtn").classList.add("show");
-      updateHUD();
-      el("progBar").style.width = ((quiz.i + 1) / quiz.qs.length) * 100 + "%";
-    }
-    function nextQuestion(){
-      quiz.i++;
-      if (quiz.i >= quiz.qs.length) finishLevel();
-      else renderQuestion();
-    }
-
-    /* ---------- matching round ---------- */
-    function renderMatch(q){
-      var card = el("qcard");
-      var pairs = q.pairs;
-      var zhOrder = shuffle(pairs), enOrder = shuffle(pairs);
-      var html = '<span class="qtype">中英配對</span>'
-        + '<p class="qprompt">撳一個中文名，再撳返佢嘅英文名，將 6 對詞語全部配對！</p>'
-        + '<div class="match-wrap"><div class="match-col" id="mZh">'
-        + zhOrder.map(function(t){ return '<button class="match-btn" data-zh="'+t.id+'">'+t.zh+'</button>'; }).join("")
-        + '</div><div class="match-col" id="mEn">'
-        + enOrder.map(function(t){ return '<button class="match-btn en" data-en="'+t.id+'">'+t.en+'</button>'; }).join("")
-        + '</div></div><div class="feedback" id="fb"></div>'
-        + '<button class="next-btn" id="nextBtn">睇結果 →</button>';
-      card.innerHTML = html;
-      var selZh = null, done = 0, mistakes = 0;
-      function checkDone(){
-        if (done === pairs.length){
-          var gained = Math.max(20, 80 - mistakes * 10);
-          quiz.score += gained;
-          var fb = el("fb");
-          fb.className = "feedback show good";
-          fb.innerHTML = '<div class="fb-title">✔ 全部配對成功！+'+gained+' 分</div><div class="fb-def">過程中撳錯咗 '+mistakes+' 次。記熟呢 6 對：'
-            + pairs.map(function(t){ return "<b>"+t.zh+"</b> = "+t.en; }).join("、") + "。</div>";
-          el("nextBtn").classList.add("show");
-          updateHUD();
-          el("progBar").style.width = "100%";
-        }
+      /* 兩隻相鄰角（共頂點共邊），各標度數 */
+      function pairCFig(a, b) {
+        return function () {
+          var vx = 48, vy = 80, L = 42, r = 15, tot = Math.min(a + b, 180);
+          var e1 = mptA(vx, vy, L, 0), e2 = mptA(vx, vy, L, a), e3 = mptA(vx, vy, L, tot);
+          var l1 = mptA(vx, vy, 30, a / 2), l2 = mptA(vx, vy, 30, a + b / 2);
+          return figLine(vx, vy, e1[0], e1[1]) + figLine(vx, vy, e2[0], e2[1]) + figLine(vx, vy, e3[0], e3[1]) +
+            mathWedge(vx, vy, r, 0, a, FIG_ACC) + mathWedge(vx, vy, r, a, tot, FIG_ACC2) +
+            degText(l1[0], l1[1] + 4, a + "°", 12.5) + degText(l2[0], l2[1] + 4, b + "°", 12.5);
+        };
       }
-      card.querySelectorAll("[data-zh]").forEach(function(b){
-        b.addEventListener("click", function(){
-          card.querySelectorAll("[data-zh]").forEach(function(x){ x.classList.remove("sel"); });
-          selZh = b; b.classList.add("sel");
-        });
-      });
-      card.querySelectorAll("[data-en]").forEach(function(b){
-        b.addEventListener("click", function(){
-          if (!selZh || b.classList.contains("done")) return;
-          if (b.getAttribute("data-en") === selZh.getAttribute("data-zh")){
-            b.classList.add("done"); selZh.classList.add("done"); selZh.classList.remove("sel"); selZh = null;
-            done++; quiz.streak++; quiz.best = Math.max(quiz.best, quiz.streak);
-            checkDone();
-          } else {
-            mistakes++; quiz.streak = 0;
-            b.classList.add("shake"); selZh.classList.add("shake");
-            var bb = b, zz = selZh;
-            setTimeout(function(){ bb.classList.remove("shake"); zz.classList.remove("shake"); }, 320);
+      /* 直線上兩隻相鄰角，各標度數 */
+      function pairSFig(a, b) {
+        return function () {
+          var vx = 50, vy = 58, L = 38, r = 14, ray = 180 - a;
+          var e = mptA(vx, vy, L, ray);
+          var l1 = mptA(vx, vy, 27, ray / 2), l2 = mptA(vx, vy, 27, (ray + 180) / 2);
+          return figLine(6, vy, 94, vy) + figLine(vx, vy, e[0], e[1]) +
+            mathWedge(vx, vy, r, 0, ray, FIG_ACC) + mathWedge(vx, vy, r, ray, 180, FIG_ACC2) +
+            degText(l1[0], l1[1] + 4, a + "°", 12.5) + degText(l2[0], l2[1] + 4, b + "°", 12.5);
+        };
+      }
+      function adjPairFig() {
+        var vx = 50, vy = 80, L = 44;
+        var e1 = mptA(vx, vy, L, 0), e2 = mptA(vx, vy, L, 55), e3 = mptA(vx, vy, L, 115);
+        return figLine(vx, vy, e1[0], e1[1]) + figLine(vx, vy, e2[0], e2[1]) + figLine(vx, vy, e3[0], e3[1]) +
+          mathWedge(vx, vy, 20, 0, 55, FIG_ACC) + mathWedge(vx, vy, 20, 55, 115, FIG_ACC2);
+      }
+      function vertOppFig() {
+        return figLine(16, 18, 84, 86) + figLine(16, 86, 84, 18) +
+          scrWedge(50, 52, 17, 225, 315, FIG_ACC) + scrWedge(50, 52, 17, 45, 135, FIG_ACC);
+      }
+      function sepAnglesFig() {
+        var a1 = mptA(26, 74, 28, 0), a2 = mptA(26, 74, 28, 55);
+        var b1 = mptA(70, 38, 26, 95), b2 = mptA(70, 38, 26, 165);
+        return figLine(26, 74, a1[0], a1[1]) + figLine(26, 74, a2[0], a2[1]) + mathWedge(26, 74, 12, 0, 55, FIG_ACC) +
+          figLine(70, 38, b1[0], b1[1]) + figLine(70, 38, b2[0], b2[1]) + mathWedge(70, 38, 12, 95, 165, FIG_ACC2);
+      }
+      function overlapFig() {
+        var vx = 50, vy = 82, L = 46, s = "";
+        [0, 40, 80, 120].forEach(function (a) { var e = mptA(vx, vy, L, a); s += figLine(vx, vy, e[0], e[1]); });
+        return s + mathWedge(vx, vy, 27, 0, 80, FIG_ACC) + mathWedge(vx, vy, 18, 40, 120, FIG_ACC2);
+      }
+      function adjStraightFig() {
+        var e = mptA(50, 60, 38, 115);
+        return figLine(8, 60, 92, 60) + figLine(50, 60, e[0], e[1]) +
+          mathWedge(50, 60, 16, 0, 115, FIG_ACC) + mathWedge(50, 60, 16, 115, 180, FIG_ACC2);
+      }
+      function adjRightFig() {
+        var vx = 22, vy = 80;
+        var e1 = mptA(vx, vy, 62, 0), e2 = mptA(vx, vy, 50, 42), e3 = mptA(vx, vy, 58, 90);
+        return figLine(vx, vy, e1[0], e1[1]) + figLine(vx, vy, e2[0], e2[1]) + figLine(vx, vy, e3[0], e3[1]) +
+          mathWedge(vx, vy, 17, 0, 42, FIG_ACC) + mathWedge(vx, vy, 17, 42, 90, FIG_ACC2) +
+          '<path d="M36 80 L36 66 L22 66" fill="none" stroke="' + FIG_INK + '" stroke-width="2.6"/>';
+      }
+      /* 兩條平行線被一直線所截，標示指定角對；type: corr 同位 / alt 錯角 / ss 同側內角 / vo 對頂角 */
+      function parFig(type) {
+        return function () {
+          var s = figLine(6, 30, 94, 30, 3) + figLine(6, 70, 94, 70, 3) + figLine(32, 6, 68, 94, 3) +
+            '<path d="M17 25 L25 30 L17 35" fill="none" stroke="' + FIG_INK + '" stroke-width="2.5"/>' +
+            '<path d="M17 65 L25 70 L17 75" fill="none" stroke="' + FIG_INK + '" stroke-width="2.5"/>';
+          var T = 67.7, r = 13;
+          if (type === "corr") { s += scrWedge(41.8, 30, r, 180 + T, 360, FIG_ACC) + scrWedge(58.2, 70, r, 180 + T, 360, FIG_ACC); }
+          else if (type === "alt") { s += scrWedge(41.8, 30, r, 0, T, FIG_ACC) + scrWedge(58.2, 70, r, 180, 180 + T, FIG_ACC); }
+          else if (type === "ss") { s += scrWedge(41.8, 30, r, 0, T, FIG_ACC) + scrWedge(58.2, 70, r, 180 + T, 360, FIG_ACC); }
+          else { s += scrWedge(41.8, 30, r, 180 + T, 360, FIG_ACC) + scrWedge(41.8, 30, r, T, 180, FIG_ACC); }
+          return s;
+        };
+      }
+      function nonParFig() {
+        return figLine(6, 28, 94, 28, 3) + figLine(6, 76, 94, 60, 3) + figLine(34, 6, 64, 94, 3) +
+          scrWedge(41.5, 28, 12, 251.2, 360, FIG_ACC) + scrWedge(54.8, 67.1, 12, 251.2, 349.7, FIG_ACC);
+      }
+      /* 三角形：ticks[i] = 第 i 條邊嘅等長標記數（同數 = 等長）；rightAt = 直角所在頂點索引（-1 = 無） */
+      function triFig(pts, ticks, rightAt) {
+        return function () {
+          var s = figPoly(pts.map(function (p) { return p[0] + "," + p[1]; }).join(" "));
+          var i, k;
+          for (i = 0; i < 3; i++) {
+            if (!ticks[i]) continue;
+            var p = pts[i], q = pts[(i + 1) % 3];
+            var dx = q[0] - p[0], dy = q[1] - p[1], len = Math.sqrt(dx * dx + dy * dy);
+            var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+            var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+            for (k = 0; k < ticks[i]; k++) {
+              var off = (k - (ticks[i] - 1) / 2) * 6;
+              var cx = mx + ux * off, cy = my + uy * off;
+              s += figLine((cx - nx * 5).toFixed(1), (cy - ny * 5).toFixed(1), (cx + nx * 5).toFixed(1), (cy + ny * 5).toFixed(1), 2.6);
+            }
           }
-          updateHUD();
-        });
-      });
-      el("nextBtn").addEventListener("click", function(){ quiz.i++; finishLevel(); });
-    }
-
-    /* ---------- results ---------- */
-    function starsFor(score, isMatch){
-      var max = isMatch ? 80 : 120;
-      var r = score / max;
-      return r >= 0.85 ? 3 : r >= 0.6 ? 2 : r >= 0.35 ? 1 : 0;
-    }
-    function trophySVG(){
-      return '<svg class="trophy" viewBox="0 0 120 120" aria-hidden="true">'
-        + '<path d="M38 14 h44 v26 a22 22 0 0 1 -44 0 Z" fill="var(--amber)"/>'
-        + '<path d="M38 22 C 20 22 16 34 24 44 C 30 52 40 50 44 46 M82 22 C 100 22 104 34 96 44 C 90 52 80 50 76 46" fill="none" stroke="var(--amber)" stroke-width="6"/>'
-        + '<rect x="54" y="58" width="12" height="14" fill="var(--amber)"/>'
-        + '<path d="M40 84 h40 M46 72 h28 v12 h-28 Z" fill="var(--teal)"/>'
-        + '<path d="M60 24 l3.5 7 7.5 1 -5.5 5.2 1.4 7.5 -6.9 -3.7 -6.9 3.7 1.4 -7.5 -5.5 -5.2 7.5 -1 Z" fill="#fff" opacity=".9"/></svg>';
-    }
-    function finishLevel(){
-      var lv = LEVELS[quiz.level];
-      var isMatch = lv.types.indexOf("match") >= 0 && lv.types.length === 1;
-      var stars = starsFor(quiz.score, isMatch);
-      var prev = progress[quiz.level];
-      progress[quiz.level] = {stars: Math.max(stars, prev ? prev.stars : 0), best: Math.max(quiz.score, prev ? prev.best : 0)};
-      var allDone = LEVELS.every(function(_, i){ return !!progress[i]; });
-      var msg = stars === 3 ? "滿分表現，你已經掌握晒呢部分嘅專有名詞！"
-        : stars === 2 ? "做得好！再溫多次詞語卡，就可以衝三星。"
-        : stars === 1 ? "唔錯嘅開始，去詞語卡睇多次啲定義，再嚟挑戰。"
-        : "唔緊要，先去詞語卡慢慢認圖識字，再返嚟過關。";
-      var html = "";
-      if (lv.final && stars >= 2){
-        html += trophySVG();
-        html += '<h2>幾何小達人徽章到手！</h2><p>你完成咗終極挑戰，全課專有名詞都難唔到你。</p>';
-      } else {
-        html += '<div class="big-stars">'+starStr(stars)+'</div><h2>'+lv.name+' — 完成！</h2><p>'+msg+'</p>';
+          if (rightAt >= 0) {
+            var v = pts[rightAt], q1 = pts[(rightAt + 1) % 3], q2 = pts[(rightAt + 2) % 3];
+            var unit = function (a, b) { var ddx = b[0] - a[0], ddy = b[1] - a[1], l = Math.sqrt(ddx * ddx + ddy * ddy); return [ddx / l, ddy / l]; };
+            var u1 = unit(v, q1), u2 = unit(v, q2), S = 13;
+            var c1 = [v[0] + u1[0] * S, v[1] + u1[1] * S];
+            var c2 = [c1[0] + u2[0] * S, c1[1] + u2[1] * S];
+            var c3 = [v[0] + u2[0] * S, v[1] + u2[1] * S];
+            s += '<path d="M' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' L' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' L' + c3[0].toFixed(1) + ' ' + c3[1].toFixed(1) + '" fill="none" stroke="' + FIG_INK + '" stroke-width="2.6"/>';
+          }
+          return s;
+        };
       }
-      html += '<div class="score-big">'+quiz.score+' 分</div>'
-        + '<p>最高連對紀錄：×'+quiz.best+'</p>'
-        + (allDone && !lv.final ? '<p><b>五關全部完成！</b>你已經學識全課嘅幾何專有名詞，叻！</p>' : '')
-        + '<div class="row"><button class="btn" id="againBtn">再玩呢一關</button>'
-        + '<button class="btn ghost" id="homeBtn">返主頁揀關</button></div>';
-      el("resultBox").innerHTML = html;
-      show("view-result");
-      renderLevels();
-      el("againBtn").addEventListener("click", function(){ startLevel(quiz.level); });
-      el("homeBtn").addEventListener("click", function(){ show("view-home"); });
-    }
+      /* 五邊形＋一條線：diag 對角線 / side 一邊 / mid 頂點至對邊中點 / out 圖外一線 */
+      function pentDiagFig(mode) {
+        return function () {
+          var V = [[50, 16], [84.2, 40.9], [71.2, 81.1], [28.8, 81.1], [15.8, 40.9]];
+          var s = figPoly(V.map(function (p) { return p[0] + "," + p[1]; }).join(" "));
+          if (mode === "diag") { s += figLine(V[0][0], V[0][1], V[2][0], V[2][1], 3.5, FIG_ACC); }
+          else if (mode === "side") { s += figLine(V[0][0], V[0][1], V[1][0], V[1][1], 5.5, FIG_ACC); }
+          else if (mode === "mid") { s += figLine(50, 16, 50, 81.1, 3.5, FIG_ACC) + '<circle cx="50" cy="81.1" r="3.6" fill="' + FIG_ACC + '"/>'; }
+          else { s += figLine(88, 26, 96, 52, 3.5); }
+          return s;
+        };
+      }
+      /* ---------- 立體圖形 ---------- */
+      function solidLine(x1, y1, x2, y2, dash) {
+        return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + FIG_INK + '" stroke-width="3" stroke-linecap="round"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+      }
+      function solidPoly(pts) {
+        return '<polygon points="' + pts + '" fill="' + FIG_FILL + '" stroke="' + FIG_INK + '" stroke-width="3" stroke-linejoin="round"/>';
+      }
+      function cubeFig() {
+        return solidPoly("42,20 80,20 80,58 42,58") +
+          solidLine(26, 36, 42, 20) + solidLine(64, 36, 80, 20) + solidLine(64, 74, 80, 58) + solidLine(26, 74, 42, 58) +
+          solidPoly("26,36 64,36 64,74 26,74");
+      }
+      function cuboidFig() {
+        return solidPoly("32,25 80,25 80,59 32,59") +
+          solidLine(14, 40, 32, 25) + solidLine(62, 40, 80, 25) + solidLine(62, 74, 80, 59) + solidLine(14, 74, 32, 59) +
+          solidPoly("14,40 62,40 62,74 14,74");
+      }
+      function triPrismFig() {
+        return solidPoly("42,56 64,20 86,56") +
+          solidLine(16, 64, 42, 56) + solidLine(38, 28, 64, 20) + solidLine(60, 64, 86, 56) +
+          solidPoly("16,64 38,28 60,64");
+      }
+      function sqPyramidFig() {
+        return solidPoly("26,62 68,62 82,78 40,78") +
+          solidLine(52, 14, 26, 62) + solidLine(52, 14, 68, 62) + solidLine(52, 14, 82, 78) + solidLine(52, 14, 40, 78);
+      }
+      function triPyramidFig() {
+        return solidPoly("50,14 18,78 82,78") +
+          solidLine(82, 78, 58, 54) + solidLine(58, 54, 18, 78, true) + solidLine(50, 14, 58, 54);
+      }
+      function cylinderFig() {
+        return '<path d="M23 30 L23 72 A27 9 0 0 0 77 72 L77 30 Z" fill="' + FIG_FILL + '" stroke="none"/>' +
+          solidLine(23, 30, 23, 72) + solidLine(77, 30, 77, 72) +
+          '<path d="M23 72 A27 9 0 0 0 77 72" fill="none" stroke="' + FIG_INK + '" stroke-width="3"/>' +
+          '<ellipse cx="50" cy="30" rx="27" ry="9" fill="' + FIG_FILL + '" stroke="' + FIG_INK + '" stroke-width="3"/>';
+      }
+      function coneFig() {
+        return '<path d="M50 14 L21 74 A29 9.5 0 0 0 79 74 Z" fill="' + FIG_FILL + '" stroke="none"/>' +
+          '<path d="M21 74 A29 9.5 0 0 1 79 74" fill="none" stroke="' + FIG_INK + '" stroke-width="3" stroke-dasharray="5 4"/>' +
+          solidLine(50, 14, 21, 74) + solidLine(50, 14, 79, 74) +
+          '<path d="M21 74 A29 9.5 0 0 0 79 74" fill="none" stroke="' + FIG_INK + '" stroke-width="3"/>';
+      }
+      function sphereFig() {
+        return '<circle cx="50" cy="50" r="31" fill="' + FIG_FILL + '" stroke="' + FIG_INK + '" stroke-width="3"/>' +
+          '<path d="M19 50 A31 10 0 0 1 81 50" fill="none" stroke="' + FIG_INK + '" stroke-width="2.6" stroke-dasharray="5 4"/>' +
+          '<path d="M19 50 A31 10 0 0 0 81 50" fill="none" stroke="' + FIG_INK + '" stroke-width="2.6"/>';
+      }
+      function hemisphereFig() {
+        return '<path d="M18 62 A32 32 0 0 1 82 62 Z" fill="' + FIG_FILL + '" stroke="' + FIG_INK + '" stroke-width="3"/>' +
+          '<path d="M18 62 A32 9 0 0 1 82 62" fill="none" stroke="' + FIG_INK + '" stroke-width="2.6" stroke-dasharray="5 4"/>' +
+          '<path d="M18 62 A32 9 0 0 0 82 62" fill="none" stroke="' + FIG_INK + '" stroke-width="3"/>';
+      }
 
-    /* ============================================================
-       Wiring
-       ============================================================ */
-    el("goLearn").addEventListener("click", function(){ show("view-learn"); });
-    el("goPlay").addEventListener("click", function(){
-      var first = 0;
-      for (var i = 0; i < LEVELS.length; i++){ if (!progress[i]){ first = i; break; } first = i; }
-      startLevel(isUnlocked(first) ? first : 0);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(b){
-      b.addEventListener("click", function(){ show("view-home"); renderLevels(); });
-    });
-    el("quizBack").addEventListener("click", function(){ show("view-home"); renderLevels(); });
-    renderLevels();
-    renderLearnTabs();
-    renderLearnCards();
+      var FIG_DRAW = {
+        ang30: angFig(30), ang45: angFig(45), ang90: angFig(90), ang120: angFig(120),
+        ang135: angFig(135), ang150: angFig(150), ang180: angFig(180), ang240: angFig(240),
+        pairC30_60: pairCFig(30, 60), pairC30_70: pairCFig(30, 70), pairC45_60: pairCFig(45, 60), pairC100_80: pairCFig(100, 80),
+        pairS110_70: pairSFig(110, 70), pairS110_80: pairSFig(110, 80), pairS90_80: pairSFig(90, 80), pairS60_60: pairSFig(60, 60),
+        adjPair: adjPairFig, vertOpp: vertOppFig, sepAngles: sepAnglesFig, overlap: overlapFig,
+        adjStraight: adjStraightFig, adjRight: adjRightFig,
+        parCorr: parFig("corr"), parAlt: parFig("alt"), parSS: parFig("ss"), parVO: parFig("vo"), parNon: nonParFig,
+        triEqT: triFig([[50, 16], [82, 74], [18, 74]], [1, 1, 1], -1),
+        triIsoT: triFig([[50, 14], [78, 76], [22, 76]], [1, 0, 1], -1),
+        triScaT: triFig([[30, 18], [84, 68], [14, 76]], [0, 0, 0], -1),
+        triRight: triFig([[22, 20], [22, 78], [80, 78]], [0, 0, 0], 1),
+        triRightIso: triFig([[24, 22], [24, 76], [78, 76]], [1, 1, 0], 1),
+        triAcute: triFig([[50, 18], [80, 74], [24, 78]], [0, 0, 0], -1),
+        triObtuse: triFig([[14, 68], [88, 68], [30, 40]], [0, 0, 0], -1),
+        triEqPlain: triFig([[50, 16], [82, 74], [18, 74]], [0, 0, 0], -1),
+        gQuad: function () { return figPoly("24,22 80,18 86,72 30,84"); },
+        gPentagon: function () { return figPoly(regPolyPts(5)); },
+        gHeptagon: function () { return figPoly(regPolyPts(7)); },
+        gNonagon: function () { return figPoly(regPolyPts(9)); },
+        gDecagon: function () { return figPoly(regPolyPts(10)); },
+        gHexIrreg: function () { return figPoly("30,16 74,20 88,48 66,86 32,82 14,46"); },
+        gPentIrreg: function () { return figPoly("52,12 86,34 68,84 26,80 16,38"); },
+        gKite: function () { return figPoly("50,10 79,40 50,92 21,40"); },
+        gRhombus: function () { return figPoly("38,12 88,32 68,82 18,62"); },
+        gRect: function () { return figPoly("16,28 84,28 84,72 16,72"); },
+        gSquare: function () { return figPoly("26,26 74,26 74,74 26,74"); },
+        dDiag: pentDiagFig("diag"), dSide: pentDiagFig("side"), dMid: pentDiagFig("mid"), dOut: pentDiagFig("out"),
+        sCube: cubeFig, sCuboid: cuboidFig, sTriPrism: triPrismFig, sSqPyr: sqPyramidFig,
+        sTriPyr: triPyramidFig, sCylinder: cylinderFig, sCone: coneFig, sSphere: sphereFig, sHemi: hemisphereFig
+      };
+
+      /* 題幹圖：三角形 ABC，頂點 B 內側弧標 P（內角），AB 延長後 B 外側弧標 Q（外角） */
+      function stemSVG(key) {
+        if (key !== "triABC") return "";
+        return '<svg class="stem-svg" viewBox="0 0 200 170" role="img" aria-label="Triangle ABC with interior angle P and exterior angle Q marked at vertex B">' +
+          '<polygon points="35,25 140,70 55,145" fill="#efe8d8" stroke="#35312a" stroke-width="3" stroke-linejoin="round"/>' +
+          '<line x1="140" y1="70" x2="187" y2="90" stroke="#35312a" stroke-width="2.5" stroke-dasharray="6 4"/>' +
+          '<path d="M120.5 87.2 A26 26 0 0 1 116.1 59.8" fill="none" stroke="#bc3f26" stroke-width="3.5"/>' +
+          '<path d="M163.9 80.2 A26 26 0 0 1 120.5 87.2" fill="none" stroke="#1e6f68" stroke-width="3.5"/>' +
+          '<text x="100" y="82" font-size="17" font-weight="700" fill="#bc3f26">P</text>' +
+          '<text x="141" y="122" font-size="17" font-weight="700" fill="#1e6f68">Q</text>' +
+          '<text x="20" y="24" font-size="16" font-weight="700" fill="#35312a">A</text>' +
+          '<text x="148" y="62" font-size="16" font-weight="700" fill="#35312a">B</text>' +
+          '<text x="40" y="163" font-size="16" font-weight="700" fill="#35312a">C</text>' +
+          '</svg>';
+      }
+
+      /* ================= 角色（原創 SVG：中國古典武術人物・水墨古畫風） ================= */
+      /* 畫法：毛筆線條（粗幼濃淡變化）＋淡墨暈染＋留白；長袍寬袖、束髮、持中國長劍，飄逸瀟灑 */
+      /* 左：白衣劍客（向右）；右：青衣劍客（深藍綠長袍，鏡像向左） */
+      function swordsmanSVG(o) {
+        var ink = "#35312a", inkD = "#23201b", inkSoft = "#7a7263";
+        var skin = "#f2dcbc", skinD = "#deb98c";
+        var brass = "#a8822f", tassel = "#b03a26";
+        var robe = o.robe, robeD = o.robeD, robeW = o.robeW, trim = o.trim;
+        var inner = o.mirror ? '<g transform="translate(280 0) scale(-1 1)">' : '';
+        var innerEnd = o.mirror ? '</g>' : '';
+        return '' +
+        '<svg viewBox="0 0 280 600" width="100%" role="img" aria-label="' + o.label + '">' +
+        inner +
+          /* 地面淡墨影＋身後暈染（留白襯托） */
+          '<ellipse cx="142" cy="586" rx="90" ry="9" fill="rgba(53,49,42,.22)"/>' +
+          '<ellipse cx="140" cy="300" rx="118" ry="272" fill="' + ink + '" opacity=".05"/>' +
+          '<ellipse cx="116" cy="180" rx="70" ry="130" fill="' + ink + '" opacity=".045"/>' +
+          /* 腦後長髮（濃墨大筆觸＋乾筆絲線） */
+          '<path d="M132 12 C96 16 74 50 68 102 C62 156 72 226 90 292 L112 284 C96 220 94 158 101 106 C106 64 118 30 140 20 Z" fill="' + inkD + '"/>' +
+          '<path d="M84 108 C80 162 86 224 97 272 M94 84 C88 128 90 176 97 224" stroke="' + inkSoft + '" stroke-width="2.4" fill="none" opacity=".5"/>' +
+          /* 髮帶（隨風飄揚） */
+          '<path d="M148 10 C172 26 184 52 186 84 C176 62 162 40 146 26 Z" fill="' + trim + '" opacity=".85"/>' +
+          '<path d="M186 84 C188 108 184 132 176 152 C182 128 182 104 178 88 Z" fill="' + trim + '" opacity=".6"/>' +
+          /* 後側寬袖（垂落）＋露出的手 */
+          '<path d="M104 122 C78 142 64 190 68 246 L102 252 C96 204 100 162 116 138 Z" fill="' + robeD + '" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M72 236 L102 242 L100 254 L70 248 Z" fill="' + robeW + '"/>' +
+          '<path d="M80 240 L92 272 L104 264 L92 236 Z" fill="' + skin + '"/>' +
+          /* 長袍下襬（及踝；衣紋以筆觸線表現）＋布鞋 */
+          '<path d="M96 262 L186 262 L206 548 C168 558 116 558 80 548 Z" fill="' + robe + '" stroke="' + ink + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<path d="M112 280 C106 360 104 452 108 540 M146 300 C146 380 146 462 147 544 M172 280 C180 360 186 452 190 538" stroke="' + inkSoft + '" stroke-width="2.6" fill="none" opacity=".55"/>' +
+          '<path d="M82 520 C120 530 168 530 204 520 L206 548 C168 558 116 558 80 548 Z" fill="' + robeD + '" opacity=".65"/>' +
+          '<path d="M96 548 L140 548 L144 572 L92 572 Z" fill="' + inkD + '"/>' +
+          '<path d="M92 572 L146 572 L148 580 L90 580 Z" fill="' + inkSoft + '"/>' +
+          '<path d="M158 548 L200 548 L206 572 L156 572 Z" fill="' + inkD + '"/>' +
+          '<path d="M154 572 L210 572 L212 580 L152 580 Z" fill="' + inkSoft + '"/>' +
+          /* 長袍上身（交領右衽） */
+          '<path d="M100 112 C120 100 162 100 182 112 L190 268 C160 280 122 280 92 268 Z" fill="' + robe + '" stroke="' + ink + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<path d="M182 112 L190 268 C176 273 162 277 148 279 L156 116 C165 108 176 108 182 112 Z" fill="' + robeD + '" opacity=".4"/>' +
+          /* 交領內襯＋深色襟邊 */
+          '<path d="M121 105 L141 148 L161 105 L172 111 L141 176 L110 111 Z" fill="' + robeW + '"/>' +
+          '<path d="M112 107 L143 168 L133 175 L103 115 Z" fill="' + trim + '"/>' +
+          '<path d="M170 107 L139 168 L149 175 L179 115 Z" fill="' + trim + '"/>' +
+          /* 衣紋筆觸（乾筆淡墨） */
+          '<path d="M104 182 C116 198 122 222 123 250 M174 176 C168 204 167 230 170 254" stroke="' + inkSoft + '" stroke-width="2.4" fill="none" opacity=".5"/>' +
+          /* 腰帶（束腰＋垂帶飄逸＋銅扣） */
+          '<path d="M90 246 L192 246 L192 272 L90 272 Z" fill="' + trim + '"/>' +
+          '<path d="M96 272 C92 306 94 340 102 372 L116 368 C108 336 107 304 110 274 Z" fill="' + trim + '" opacity=".9"/>' +
+          '<rect x="128" y="250" width="26" height="18" rx="3" fill="' + brass + '"/>' +
+          /* 腰間佩劍：深漆劍鞘＋銅飾，左手輕扶鞘口 */
+          '<path d="M96 262 L109 267 L66 372 L53 365 Z" fill="' + inkD + '"/>' +
+          '<path d="M66 372 L53 365 L57 353 L70 360 Z" fill="' + brass + '"/>' +
+          '<path d="M92 257 L105 262 L101 274 L88 269 Z" fill="' + brass + '"/>' +
+          '<circle cx="99" cy="279" r="8.5" fill="' + skin + '"/>' +
+          /* 持劍前臂（寬袖橫過身前握柄）— 靜止姿勢，揮劍時隱藏 */
+          '<g class="idle-arm">' +
+          '<path d="M176 118 C200 138 210 176 198 214 L164 204 C172 172 164 144 150 128 Z" fill="' + robe + '" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M198 214 L164 204 L168 190 L202 200 Z" fill="' + robeD + '"/>' +
+          '<path d="M184 200 L120 220 L126 238 L190 216 Z" fill="' + skin + '"/>' +
+          /* 長劍劍柄（直柄纏繩）＋劍首劍穗＋圓形劍格 */
+          '<path d="M102 254 L116 250 L98 202 L84 206 Z" fill="#2c2118"/>' +
+          '<path d="M100 240 L90 232 M104 226 L94 218 M108 212 L98 204" stroke="' + brass + '" stroke-width="2.5"/>' +
+          '<path d="M84 206 L98 202 L100 193 L86 197 Z" fill="' + inkD + '"/>' +
+          '<path d="M86 198 C78 210 76 224 80 238 M92 196 C88 208 88 220 92 232" stroke="' + tassel + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="109" cy="253" rx="14" ry="5.5" fill="' + brass + '" stroke="#7c5f16" stroke-width="1.6" transform="rotate(-24 109 253)"/>' +
+          '<circle cx="107" cy="229" r="9.5" fill="' + skin + '"/>' +
+          '<path d="M100 224 C104 220 110 220 114 224 M99 232 C103 228 111 228 115 232" stroke="' + skinD + '" stroke-width="2" fill="none"/>' +
+          '</g>' +
+          /* 揮劍弧形軌跡：墨色劍氣筆觸（攻擊時先顯示） */
+          '<path class="swing-trail" d="M236 6 A150 150 0 0 1 322 196" stroke="' + ink + '" stroke-width="16"/>' +
+          '<path class="swing-trail" d="M236 6 A150 150 0 0 1 322 196" stroke="#f5efe0" stroke-width="5"/>' +
+          /* 揮劍手臂＋長劍（攻擊時先顯示，繞膊頭大弧度旋轉） */
+          '<g class="sword-arm">' +
+          '<path d="M148 112 C178 98 206 112 218 144 L194 164 C184 140 168 128 146 134 Z" fill="' + robe + '" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M194 164 L218 144 L224 158 L200 178 Z" fill="' + robeD + '"/>' +
+          '<path d="M208 150 L240 128 L248 143 L218 166 Z" fill="' + skin + '"/>' +
+          '<path d="M234 136 L254 114 L264 125 L246 149 Z" fill="#2c2118"/>' +
+          '<path d="M242 128 L250 120 M248 135 L256 127" stroke="' + brass + '" stroke-width="2.2"/>' +
+          '<path d="M256 116 C250 128 250 140 254 152" stroke="' + tassel + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="260" cy="120" rx="13" ry="5.5" fill="' + brass + '" stroke="#7c5f16" stroke-width="1.6" transform="rotate(-42 260 120)"/>' +
+          /* 長劍：直身雙刃＋劍脊線＋劍尖 */
+          '<path d="M264 113 L310 0 L320 5 L280 121 Z" fill="#e9e7df" stroke="' + inkSoft + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M272 110 L312 10" stroke="' + inkSoft + '" stroke-width="2"/>' +
+          '<circle cx="242" cy="137" r="10" fill="' + skin + '"/>' +
+          '<path d="M235 132 C239 128 246 128 250 132 M234 140 C238 136 247 136 251 140" stroke="' + skinD + '" stroke-width="2" fill="none"/>' +
+          '</g>' +
+          /* 頸＋面（古畫勾線：清俊輪廓） */
+          '<path d="M127 84 L155 84 L153 110 C145 116 137 116 129 110 Z" fill="' + skinD + '"/>' +
+          '<path d="M113 28 C111 52 116 74 128 88 C135 95 147 95 154 88 C166 74 169 50 167 28 C151 17 129 17 113 28 Z" fill="' + skin + '"/>' +
+          '<ellipse cx="112" cy="56" rx="5" ry="9" fill="' + skin + '"/>' +
+          /* 束髮：髮髻＋髮簪＋兩側垂髮 */
+          '<path d="M109 44 C106 14 124 3 141 3 C160 3 176 15 174 46 C168 30 158 22 148 20 C154 30 155 37 151 44 C145 30 133 25 123 29 C115 32 110 37 109 44 Z" fill="' + inkD + '"/>' +
+          '<ellipse cx="141" cy="6" rx="12" ry="7" fill="' + inkD + '"/>' +
+          '<path d="M122 2 L168 10" stroke="' + brass + '" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<circle cx="168" cy="10" r="3.4" fill="' + tassel + '"/>' +
+          '<path d="M111 40 C103 66 102 112 109 162 L123 157 C115 110 115 68 121 42 Z" fill="' + inkD + '"/>' +
+          '<path d="M170 40 C177 62 178 94 172 122 L159 117 C165 88 165 60 160 42 Z" fill="' + inkD + '"/>' +
+          '<path d="M114 84 C113 112 115 138 119 156" stroke="' + inkSoft + '" stroke-width="2.2" fill="none" opacity=".55"/>' +
+          /* 劍眉鳳眼（單筆勾勒）＋淡唇 */
+          '<path d="M118 52 C126 49 134 50 140 54 M142 54 C149 50 158 49 165 52" stroke="' + inkD + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+          '<path d="M120 63 C127 60 135 61 139 64 M143 64 C148 61 156 60 162 63" stroke="' + inkD + '" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="130" cy="66" rx="3" ry="4.2" fill="' + inkD + '"/>' +
+          '<ellipse cx="152" cy="66" rx="3" ry="4.2" fill="' + inkD + '"/>' +
+          '<path d="M141 66 L138 78 L143 80" stroke="' + skinD + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M134 87 C138 85 145 85 149 87 C145 90 138 90 134 87 Z" fill="#b06a4e"/>' +
+        innerEnd +
+        '</svg>';
+      }
+
+      var FIG_P1 = swordsmanSVG({ label: "白衣劍客", robe: "#f8f4e9", robeD: "#d9d0b8", robeW: "#efe9d6", trim: "#4a4234", mirror: false });
+      var FIG_P2 = swordsmanSVG({ label: "青衣劍客", robe: "#2f6f68", robeD: "#20524b", robeW: "#e9e4d2", trim: "#14332f", mirror: true });
+
+      /* ================= 音效（WebAudio） ================= */
+      var audioCtx = null, soundOn = true;
+      function ensureAudio() {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+        }
+        if (audioCtx && audioCtx.state === "suspended") { audioCtx.resume(); }
+      }
+      function tone(freq, dur, type, vol, delay, slideTo) {
+        if (!audioCtx || !soundOn) return;
+        var t0 = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.05);
+      }
+      function noiseBurst(dur, vol, delay) {
+        if (!audioCtx || !soundOn) return;
+        var t0 = audioCtx.currentTime + (delay || 0);
+        var len = Math.floor(audioCtx.sampleRate * dur);
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = audioCtx.createBufferSource(); src.buffer = buf;
+        var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+        var g = audioCtx.createGain(); g.gain.value = vol || 0.25;
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+        src.start(t0);
+      }
+      function sfx(name) {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        if (name === "click") { tone(660, 0.07, "triangle", 0.12); }
+        else if (name === "correct") { tone(660, 0.1, "sine", 0.16); tone(880, 0.12, "sine", 0.16, 0.08); tone(1320, 0.16, "sine", 0.14, 0.16); }
+        else if (name === "wrong") { tone(220, 0.22, "sawtooth", 0.1, 0, 130); tone(160, 0.28, "sawtooth", 0.09, 0.1, 90); }
+        else if (name === "whoosh") { noiseBurst(0.18, 0.12); tone(300, 0.18, "sine", 0.06, 0, 900); }
+        else if (name === "hit") { noiseBurst(0.22, 0.3); tone(150, 0.25, "square", 0.16, 0, 55); tone(90, 0.3, "sine", 0.22, 0.02, 40); }
+        else if (name === "tick") { tone(1050, 0.05, "square", 0.06); }
+        else if (name === "victory") {
+          var notes = [523, 659, 784, 1047, 784, 1047, 1319];
+          for (var i = 0; i < notes.length; i++) tone(notes[i], 0.22, "triangle", 0.16, i * 0.13);
+        }
+      }
+
+      /* ================= 遊戲狀態 ================= */
+      var DMG = 10, TURN_TIME = 15;
+      var hp = [100, 100], hits = [0, 0], asked = [0, 0], correctCount = [0, 0];
+      var locked = [false, false];   /* 該題已答錯鎖死 */
+      var phase = "idle";            /* idle | answering | anim | over */
+      var deck = [], deckIdx = 0;
+      var curQ = [null, null];       /* 左右各自獨立題目：curQ[0]=玩家一，curQ[1]=玩家二 */
+      var timeLeft = TURN_TIME, timerId = null, lastTickSec = -1;
+      var questionNo = 1;            /* 第幾輪 */
+      var totalQuestions = 0;        /* 全場出過幾多輪 */
+
+      var $ = function (id) { return document.getElementById(id); };
+      var startScreen = $("startScreen"), battleScreen = $("battleScreen");
+      var arena = $("arena"), projectile = $("projectile"), slash = $("slash"), dmgNum = $("dmgNum");
+      var fighters = [$("fighter1"), $("fighter2")];
+
+      fighters[0].innerHTML = '<div class="fig">' + FIG_P1 + '</div>';
+      fighters[1].innerHTML = '<div class="fig">' + FIG_P2 + '</div>';
+      $("startFig1").innerHTML = FIG_P1;
+      $("startFig2").innerHTML = FIG_P2;
+      buildSpeedlines();
+
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function buildDeck() {
+        deck = shuffle(TERMS.slice());
+        deckIdx = 0;
+      }
+      function nextTerm() {
+        if (deckIdx >= deck.length) buildDeck();
+        return deck[deckIdx++];
+      }
+
+      /* 出題：隨機方向；選項干擾項優先同類名詞 */
+      function makeVocabQuestion() {
+        var term = nextTerm();
+        var enToZh = Math.random() < 0.5;
+        var sameCat = TERMS.filter(function (t) { return t !== term && t.cat === term.cat; });
+        var others = TERMS.filter(function (t) { return t !== term && t.cat !== term.cat; });
+        shuffle(sameCat); shuffle(others);
+        var distractors = sameCat.concat(others).slice(0, 3);
+        var opts = shuffle([term].concat(distractors));
+        return { isConcept: false, term: term, enToZh: enToZh, options: opts, answerIdx: opts.indexOf(term) };
+      }
+
+      /* 概念題：三類（文字／認圖形／橫切面）輪住出，唔會淨係出同一類 */
+      var conceptQueues = { text: [], fig: [], cross: [] };
+      var conceptKindOrder = ["fig", "text", "fig", "text", "cross"];
+      var conceptKindIdx = 0;
+      function nextConceptItem() {
+        var kind = conceptKindOrder[conceptKindIdx % conceptKindOrder.length];
+        conceptKindIdx++;
+        if (!conceptQueues[kind].length) {
+          conceptQueues[kind] = shuffle(CONCEPTS.filter(function (c) { return c.kind === kind; }));
+        }
+        return conceptQueues[kind].pop();
+      }
+      function makeConceptQuestion() {
+        var c = nextConceptItem();
+        var correctOpt = c.opts[c.ans];
+        var opts = shuffle(c.opts.slice());
+        return {
+          isConcept: true, kind: c.kind, q: c.q, expl: c.expl, stem: c.stem || null,
+          options: opts, answerIdx: opts.indexOf(correctOpt),
+          correctText: c.kind === "fig" ? correctOpt.label : correctOpt
+        };
+      }
+
+      /* 生字題同概念題混合：每 10 題一袋（5 生字 + 5 概念，洗牌抽出），長期約各一半 */
+      var drawBag = [];
+      function makeQuestion() {
+        if (!drawBag.length) {
+          drawBag = shuffle(["vocab", "vocab", "vocab", "vocab", "vocab", "concept", "concept", "concept", "concept", "concept"]);
+        }
+        return drawBag.pop() === "concept" ? makeConceptQuestion() : makeVocabQuestion();
+      }
+      function sameQuestion(a, b) {
+        if (!a || !b || a.isConcept !== b.isConcept) return false;
+        return a.isConcept ? a.q === b.q : a.term === b.term;
+      }
+
+      function playerName(p) { return p === 0 ? "玩家一（白衣劍客）" : "玩家二（青衣劍客）"; }
+      function keysFor(p) { return p === 0 ? ["1", "2", "3", "4"] : ["7", "8", "9", "0"]; }
+
+      function renderQuestion() {
+        /* 左右各自出題，兩題唔可以重複 */
+        curQ[0] = makeQuestion();
+        do { curQ[1] = makeQuestion(); } while (sameQuestion(curQ[0], curQ[1]));
+        totalQuestions++;
+        locked = [false, false];
+        for (var p = 0; p < 2; p++) {
+          var q = curQ[p];
+          if (q.isConcept) {
+            $("qMeta" + (p + 1)).textContent = "第六章〈基本幾何〉・概念題（" + CONCEPT_KIND_NAME[q.kind] + "）｜" + playerName(p) + " 嘅題目";
+            if (q.stem) { $("qText" + (p + 1)).innerHTML = stemSVG(q.stem) + q.q; }
+            else { $("qText" + (p + 1)).textContent = q.q; }
+          } else {
+            var t = q.term;
+            $("qMeta" + (p + 1)).textContent = "第六章〈基本幾何〉・" + CAT_NAME[t.cat] + "｜" + playerName(p) + " 嘅題目";
+            if (q.enToZh) {
+              $("qText" + (p + 1)).innerHTML = "英文生字 <span class=\"term\">" + t.en + "</span> 係咩意思？";
+            } else {
+              $("qText" + (p + 1)).innerHTML = "「<span class=\"term-zh\">" + t.zh + "</span>」嘅英文係咩？";
+            }
+          }
+          buildOptions(p);
+        }
+        $("feedback").innerHTML = "";
+        updateRaceUI();
+        startTimer();
+        phase = "answering";
+      }
+
+      function buildOptions(p) {
+        var q = curQ[p];
+        var keys = keysFor(p);
+        var box = $("optionsP" + (p + 1));
+        box.innerHTML = "";
+        q.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt" + (q.isConcept && q.kind === "fig" ? " fig-opt" : "");
+          var body;
+          if (q.isConcept) {
+            body = q.kind === "fig" ? shapeSVG(opt.s) : '<span>' + opt + '</span>';
+          } else {
+            body = '<span>' + (q.enToZh ? opt.zh : opt.en) + '</span>';
+          }
+          b.innerHTML = '<span class="key">' + keys[i] + '</span><span class="letter">' +
+            "ABCD"[i] + '.</span>' + body;
+          (function (player, idx) {
+            b.addEventListener("click", function () { answer(player, idx); });
+          })(p, i);
+          box.appendChild(b);
+        });
+      }
+
+      function updateRaceUI() {
+        var bothLocked = locked[0] && locked[1];
+        $("turnBanner").textContent = bothLocked ? "兩邊都答錯 — 一齊換新題目" :
+          (locked[0] || locked[1]) ? (locked[0] ? "玩家一罰企！玩家二繼續答自己嗰題！" : "玩家二罰企！玩家一繼續答自己嗰題！") :
+          "搶答！鬥快答啱自己嗰題，先啱先攻擊！";
+        $("turnBanner").className = "turn-banner" + ((locked[0] || locked[1]) ? " urgent" : "");
+        $("turnCount").textContent = "第 " + questionNo + " 輪";
+        for (var p = 0; p < 2; p++) {
+          var boxEl = $("optsBox" + (p + 1));
+          boxEl.classList.toggle("locked", locked[p]);
+          var st = $("statusP" + (p + 1));
+          st.textContent = locked[p] ? "已鎖死・罰企" : "可搶答";
+          st.className = locked[p] ? "lock-badge" : "ready-badge";
+          $("hudP" + (p + 1)).classList.toggle("locked", locked[p]);
+          $("hudP" + (p + 1)).classList.remove("active");
+        }
+      }
+
+      function updateHP() {
+        for (var p = 0; p < 2; p++) {
+          var fill = $("hpFill" + (p + 1));
+          fill.style.width = hp[p] + "%";
+          fill.className = "hpfill" + (hp[p] <= 25 ? " low" : hp[p] <= 55 ? " mid" : "");
+          $("hpNum" + (p + 1)).textContent = hp[p];
+          $("hitsP" + (p + 1)).textContent = hits[p];
+        }
+      }
+
+      /* ---------- 計時器 ---------- */
+      function startTimer() {
+        stopTimer();
+        timeLeft = TURN_TIME;
+        lastTickSec = -1;
+        drawTimer();
+        timerId = setInterval(function () {
+          if (phase !== "answering") return;
+          timeLeft -= 0.1;
+          if (timeLeft <= 0) { timeLeft = 0; drawTimer(); onTimeout(); return; }
+          drawTimer();
+          var sec = Math.ceil(timeLeft);
+          if (sec <= 5 && sec !== lastTickSec) { lastTickSec = sec; sfx("tick"); }
+        }, 100);
+      }
+      function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+      function drawTimer() {
+        var pct = (timeLeft / TURN_TIME) * 100;
+        var fill = $("timerFill");
+        fill.style.width = pct + "%";
+        fill.className = "timer-fill" + (timeLeft <= 5 ? " danger" : timeLeft <= 8 ? " warn" : "");
+        var num = $("timerNum");
+        num.textContent = timeLeft.toFixed(1);
+        num.className = "timer-num" + (timeLeft <= 5 ? " danger" : "");
+      }
+
+      /* ---------- 作答 ---------- */
+      /* 將某位玩家嗰套掣鎖死（disabled）；reveal=true 時同時標示佢自己嗰題嘅正確答案 */
+      function lockPlayerOptions(p, chosenIdx, reveal) {
+        var ans = curQ[p].answerIdx;
+        var btns = $("optionsP" + (p + 1)).children;
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].disabled = true;
+          if (reveal && i === ans) btns[i].classList.add("correct");
+          else if (i === chosenIdx && chosenIdx !== ans) btns[i].classList.add("wrong");
+        }
+      }
+      function revealAll(chosenBy, chosenIdx) {
+        for (var p = 0; p < 2; p++) {
+          lockPlayerOptions(p, p === chosenBy ? chosenIdx : -1, true);
+        }
+      }
+      function pairText(p) {
+        var q = curQ[p];
+        if (q.isConcept) {
+          return "正確答案：<b>" + "ABCD"[q.answerIdx] + ". " + q.correctText + "</b>";
+        }
+        return "<b>" + q.term.en + "</b> = <b>" + q.term.zh + "</b>";
+      }
+      function answerLineHTML(p) {
+        var q = curQ[p];
+        var expl = q.isConcept ? q.expl : q.term.def;
+        if (!expl) return pairText(p);
+        return pairText(p) + " <span class=\"def\">— " + expl + "</span>";
+      }
+      function bothPairsHTML() {
+        return "玩家一嗰題：" + answerLineHTML(0) + "<br>" +
+               "玩家二嗰題：" + answerLineHTML(1);
+      }
+      function answer(p, idx) {
+        if (phase !== "answering") return;
+        if (locked[p]) return;
+        asked[p]++;
+        if (idx === curQ[p].answerIdx) {
+          /* 先答啱自己嗰題：即刻完結呢輪，出招，之後兩邊一齊換題 */
+          stopTimer();
+          phase = "anim";
+          correctCount[p]++;
+          hits[p]++;
+          revealAll(p, idx);
+          updateRaceUI();
+          $("turnBanner").textContent = playerName(p) + " 搶答成功！拔刀攻擊！";
+          $("turnBanner").className = "turn-banner";
+          $("feedback").innerHTML = "<b class=\"good\">" + playerName(p) + " 最快答啱自己嗰題！</b><br>" + bothPairsHTML() +
+            "<br>" + playerName(p) + " 出招攻擊對手，扣 10 HP！";
+          sfx("correct");
+          updateHP();
+          setTimeout(function () { doAttack(p, 1 - p); }, 280);
+        } else {
+          /* 答錯：即刻鎖死罰企，等下一輪；對手繼續答自己嗰題 */
+          locked[p] = true;
+          lockPlayerOptions(p, idx, false);
+          sfx("wrong");
+          updateHP();
+          if (locked[0] && locked[1]) {
+            stopTimer();
+            phase = "anim";
+            revealAll(-1, -1);
+            updateRaceUI();
+            $("feedback").innerHTML = "<b class=\"bad\">兩邊都答錯！</b><br>" + bothPairsHTML() +
+              "<br>呢輪冇人得分，冇人扣血，兩邊一齊換新題目。";
+            setTimeout(nextQuestion, 2300);
+          } else {
+            updateRaceUI();
+            $("feedback").innerHTML = "<b class=\"bad\">" + playerName(p) + " 答錯咗，罰企鎖死！</b> 要等下一輪先可以再答。<br>" +
+              playerName(1 - p) + " 可以繼續答自己嗰題，答啱仍然可以攻擊！";
+          }
+        }
+      }
+      function onTimeout() {
+        if (phase !== "answering") return;
+        stopTimer();
+        phase = "anim";
+        revealAll(-1, -1);
+        $("feedback").innerHTML = "<b class=\"bad\">時間到！無人答啱。</b><br>" + bothPairsHTML() +
+          "<br>呢輪冇人得分，冇人扣血，兩邊一齊換新題目。";
+        sfx("wrong");
+        setTimeout(nextQuestion, 2300);
+      }
+
+      /* ---------- 攻擊動畫 ---------- */
+      function spawnGhost(figHTML, el, dir) {
+        var g = document.createElement("div");
+        g.className = "ghost";
+        g.style.left = el.offsetLeft + "px";
+        g.style.top = el.offsetTop + "px";
+        g.style.width = el.offsetWidth + "px";
+        g.innerHTML = figHTML;
+        arena.appendChild(g);
+        var anim = g.animate(
+          [{ opacity: .5, transform: "translateX(0px)" }, { opacity: 0, transform: "translateX(" + (-dir * 30) + "px)" }],
+          { duration: 320, easing: "ease-out" }
+        );
+        var done = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+        if (anim && anim.finished) { anim.finished.then(done); } else { setTimeout(done, 340); }
+      }
+      function buildSpeedlines() {
+        var s = "", seed = 1234567;
+        function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+        for (var i = 0; i < 18; i++) {
+          var y = Math.round(24 + rnd() * 350), x = Math.round(rnd() * 880);
+          var len = Math.round(70 + rnd() * 180), w = (2.5 + rnd() * 3.5).toFixed(1), o = (0.35 + rnd() * 0.5).toFixed(2);
+          s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#6f6450" stroke-width="' + w + '" opacity="' + o + '" stroke-linecap="round"/>';
+        }
+        $("speedlines").innerHTML = s;
+      }
+      function doAttack(atk, def) {
+        var atkEl = fighters[atk], defEl = fighters[def];
+        var dir = atk === 0 ? 1 : -1;
+        var figHTML = atk === 0 ? FIG_P1 : FIG_P2;
+        var aRect = arena.getBoundingClientRect();
+        var from = atkEl.getBoundingClientRect(), to = defEl.getBoundingClientRect();
+        var facingGap = atk === 0 ? (to.left - from.right) : (from.left - to.right);
+        var dashX = dir * Math.max(14, facingGap + from.width * 0.30);
+        var sl = $("speedlines");
+        sl.classList.toggle("rev", dir < 0);
+
+        /* 全程時間軸：蓄勢後退蹲低（腰膊擰後） → 疾衝向對手 → 斬擊停留 → 收勢返回 */
+        var atkAnim = atkEl.animate([
+          { transform: "translate(0px, 0px) rotate(0deg)", offset: 0 },
+          { transform: "translate(" + (-18 * dir) + "px, 9px) rotate(" + (-5 * dir) + "deg)", offset: 0.13 },
+          { transform: "translate(" + dashX + "px, -4px) rotate(" + (6 * dir) + "deg)", offset: 0.33 },
+          { transform: "translate(" + dashX + "px, 0px) rotate(" + (6 * dir) + "deg)", offset: 0.40 },
+          { transform: "translate(" + dashX + "px, 0px) rotate(" + (3 * dir) + "deg)", offset: 0.58 },
+          { transform: "translate(0px, 0px) rotate(0deg)", offset: 1 }
+        ], { duration: 1200, easing: "ease-in-out", fill: "forwards" });
+
+        /* 揮劍：持劍手臂連劍舉高向後蓄勢，再向前下揮（同疾衝同步，斬落嗰刻啱啱 impact） */
+        atkEl.classList.remove("swinging"); void atkEl.offsetWidth;
+        atkEl.classList.add("swinging");
+        setTimeout(function () { atkEl.classList.remove("swinging"); }, 1250);
+
+        /* 疾衝一刻：風聲、速度線、兩重殘影 */
+        setTimeout(function () {
+          sfx("whoosh");
+          sl.classList.add("show");
+          spawnGhost(figHTML, atkEl, dir);
+          setTimeout(function () { spawnGhost(figHTML, atkEl, dir); }, 80);
+        }, 150);
+
+        setTimeout(function () { impact(); }, 405);
+
+        function impact() {
+          sl.classList.remove("show");
+          hp[def] = Math.max(0, hp[def] - DMG);
+          updateHP();
+          /* 短暫定格（hitstop）＋白色閃光，攻擊者動作同時凍結 */
+          arena.classList.add("hitstop");
+          var fl = $("flash");
+          fl.classList.remove("show"); void fl.offsetWidth; fl.classList.add("show");
+          if (atkAnim && atkAnim.pause) {
+            atkAnim.pause();
+            setTimeout(function () { if (atkAnim.play) atkAnim.play(); }, 110);
+          }
+          setTimeout(function () { arena.classList.remove("hitstop"); }, 115);
+          /* 被擊者向後彈開、身體傾斜、短暫硬直後回復 */
+          defEl.classList.add("hit");
+          defEl.style.transformOrigin = "50% 100%";
+          defEl.animate([
+            { transform: "translate(0px, 0px) rotate(0deg)", offset: 0 },
+            { transform: "translate(" + (54 * dir) + "px, 2px) rotate(" + (8 * dir) + "deg)", offset: 0.16 },
+            { transform: "translate(" + (38 * dir) + "px, 1px) rotate(" + (5 * dir) + "deg)", offset: 0.38 },
+            { transform: "translate(" + (14 * dir) + "px, 0px) rotate(" + (2 * dir) + "deg)", offset: 0.62 },
+            { transform: "translate(0px, 0px) rotate(0deg)", offset: 1 }
+          ], { duration: 680, easing: "ease-out" });
+          arena.classList.add("shake");
+          /* 橫向刀光掃過受擊者 */
+          var dRect = defEl.getBoundingClientRect();
+          projectile.style.background = atk === 0
+            ? "linear-gradient(90deg, rgba(245,239,224,0) 0%, #f5efe0 38%, #cfc3a5 72%, #6f6450 100%)"
+            : "linear-gradient(270deg, rgba(245,239,224,0) 0%, #f5efe0 38%, #cfc3a5 72%, #6f6450 100%)";
+          projectile.style.left = (dRect.left - aRect.left + dRect.width / 2 - 46) + "px";
+          projectile.style.top = (dRect.top - aRect.top + dRect.height * 0.30) + "px";
+          projectile.style.opacity = "1";
+          var pAnim = projectile.animate(
+            [{ transform: "translateX(" + (-dir * 30) + "px) scale(.7)" }, { transform: "translateX(" + (dir * 44) + "px) scale(1.2)" }],
+            { duration: 170, easing: "ease-out" }
+          );
+          var pDone = function () { projectile.style.opacity = "0"; };
+          if (pAnim && pAnim.finished) { pAnim.finished.then(pDone); } else { setTimeout(pDone, 180); }
+          /* 斬擊效果 + 大字傷害數字 */
+          slash.style.left = (dRect.left - aRect.left + dRect.width / 2 - 60) + "px";
+          slash.style.top = (dRect.top - aRect.top + dRect.height * 0.18) + "px";
+          slash.classList.remove("show"); void slash.offsetWidth; slash.classList.add("show");
+          dmgNum.style.left = (dRect.left - aRect.left + dRect.width / 2 - 30) + "px";
+          dmgNum.style.top = (dRect.top - aRect.top - 14) + "px";
+          dmgNum.textContent = "−" + DMG;
+          dmgNum.classList.remove("show"); void dmgNum.offsetWidth; dmgNum.classList.add("show");
+          sfx("hit");
+          setTimeout(function () {
+            defEl.classList.remove("hit");
+            arena.classList.remove("shake");
+            if (atkAnim && atkAnim.cancel) atkAnim.cancel();
+            if (hp[def] <= 0) { gameOver(atk); }
+            else { nextQuestion(); }
+          }, 900);
+        }
+      }
+
+      function nextQuestion() {
+        questionNo++;
+        renderQuestion();
+      }
+
+      function gameOver(winner) {
+        phase = "over";
+        stopTimer();
+        fighters[1 - winner].classList.add("ko");
+        fighters[winner].classList.add("sheathe");
+        sfx("victory");
+        var acc = function (p) { return asked[p] ? Math.round(correctCount[p] / asked[p] * 100) : 0; };
+        setTimeout(function () {
+          $("winnerFig").innerHTML = winner === 0 ? FIG_P1 : FIG_P2;
+          $("victoryWho").textContent = playerName(winner) + " 勝出！";
+          $("victoryStats").innerHTML =
+            "全場共打咗 " + totalQuestions + " 輪（每輪左右各一題，鬥快答啱自己嗰題）<br>" +
+            "玩家一：搶答 " + asked[0] + " 次，答啱 " + correctCount[0] + " 次（" + acc(0) + "%）｜剩餘 HP " + hp[0] + "<br>" +
+            "玩家二：搶答 " + asked[1] + " 次，答啱 " + correctCount[1] + " 次（" + acc(1) + "%）｜剩餘 HP " + hp[1];
+          $("victoryOverlay").hidden = false;
+        }, 950);
+      }
+
+      /* ---------- 開局 / 重賽 ---------- */
+      function startGame() {
+        ensureAudio();
+        hp = [100, 100]; hits = [0, 0]; asked = [0, 0]; correctCount = [0, 0];
+        locked = [false, false]; questionNo = 1; totalQuestions = 0;
+        drawBag = []; conceptKindIdx = 0; conceptQueues = { text: [], fig: [], cross: [] };
+        fighters[0].classList.remove("ko", "hit", "attacking", "sheathe", "swinging");
+        fighters[1].classList.remove("ko", "hit", "attacking", "sheathe", "swinging");
+        buildDeck();
+        updateHP();
+        startScreen.hidden = true;
+        $("victoryOverlay").hidden = true;
+        battleScreen.hidden = false;
+        sfx("click");
+        renderQuestion();
+        window.scrollTo({ top: 0 });
+      }
+
+      $("btnStart").addEventListener("click", startGame);
+      $("btnRematch").addEventListener("click", startGame);
+      $("btnHome").addEventListener("click", function () {
+        stopTimer(); phase = "idle";
+        $("victoryOverlay").hidden = true;
+        battleScreen.hidden = true;
+        startScreen.hidden = false;
+        sfx("click");
+      });
+      $("btnSound").addEventListener("click", function () {
+        soundOn = !soundOn;
+        $("btnSound").textContent = soundOn ? "音效：開" : "音效：關";
+        if (soundOn) sfx("click");
+      });
+
+      /* ---------- 鍵盤答題 ---------- */
+      document.addEventListener("keydown", function (e) {
+        if (phase !== "answering" || battleScreen.hidden) return;
+        var idx1 = keysFor(0).indexOf(e.key);
+        if (idx1 >= 0) { e.preventDefault(); answer(0, idx1); return; }
+        var idx2 = keysFor(1).indexOf(e.key);
+        if (idx2 >= 0) { e.preventDefault(); answer(1, idx2); }
+      });
     </script>
   </body>
 </html>
