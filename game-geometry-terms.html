@@ -51,12 +51,13 @@
         }
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+      html, body { margin: 0; padding: 0; overscroll-behavior: none; height: 100%; overflow: hidden; }
       body {
         font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
         background: var(--bg);
         color: var(--ink);
-        min-height: 100vh;
+        height: 100svh;
+        height: 100dvh;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
@@ -68,7 +69,7 @@
       button.pressed { filter: brightness(.88); }
       [hidden] { display: none !important; }
 
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 14px 14px 28px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 10px 12px; height: 100svh; height: 100dvh; display: flex; flex-direction: column; }
 
       /* ---------- Start screen ---------- */
       .start-card {
@@ -76,35 +77,40 @@
         border: 1px solid var(--line);
         border-radius: 20px;
         box-shadow: var(--shadow);
-        padding: clamp(20px, 4vw, 44px);
+        padding: clamp(10px, 2.2vh, 26px) clamp(16px, 3vw, 36px);
         text-align: center;
-        margin-top: clamp(8px, 3vh, 36px);
+        flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+        display: flex; flex-direction: column; justify-content: flex-start;
       }
+      /* 內容放得入就靠 auto margin 垂直置中；放唔入就由頂排起、卡內可捲動，開始掣永遠去得到 */
+      .start-card > :first-child { margin-top: auto; }
+      .start-card > :last-child { margin-bottom: auto; }
       .start-card h1 {
         font-family: "Noto Serif TC", "Noto Sans TC", serif;
-        font-size: clamp(2rem, 6.5vw, 3.4rem);
+        font-size: clamp(1.55rem, 4.6vh, 3.2rem);
         font-weight: 900;
-        margin: 0 0 6px;
+        margin: 0 0 2px;
         letter-spacing: .06em;
       }
       .start-card h1 .vs-word { color: var(--p2); }
-      .start-sub { color: var(--ink-soft); font-size: clamp(1rem, 2.6vw, 1.2rem); margin: 0 0 22px; }
-      .start-fighters { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 3vw, 30px); margin: 6px 0 8px; }
-      .start-fighters .mini { width: clamp(64px, 13vw, 104px); }
+      .start-sub { color: var(--ink-soft); font-size: clamp(.85rem, 1.8vh, 1.1rem); margin: 0 0 6px; }
+      .start-fighters { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 3vw, 30px); margin: 0; }
+      .start-fighters .mini { width: clamp(38px, 7vh, 84px); }
       .start-vs {
-        font-weight: 900; font-size: clamp(1.6rem, 5vw, 2.6rem);
+        font-weight: 900; font-size: clamp(1.2rem, 3.4vh, 2.4rem);
         color: var(--gold); -webkit-text-stroke: 1.5px rgba(0,0,0,.25);
-        padding-bottom: 34px;
+        padding-bottom: 8px;
       }
       .rules {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 12px; text-align: left; margin: 18px auto 24px; max-width: 760px;
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        gap: 7px; text-align: left; margin: 6px auto 10px; max-width: 1080px; width: 100%;
       }
+      @media (max-width: 900px) { .rules { grid-template-columns: repeat(2, 1fr); } }
       .rule {
-        background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
-        padding: 14px 16px; font-size: 1rem; line-height: 1.55;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 11px; font-size: clamp(.76rem, 1.6vh, .92rem); line-height: 1.42;
       }
-      .rule b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+      .rule b { display: block; font-size: 1.02em; margin-bottom: 3px; }
       .rule .kbd {
         display: inline-block; min-width: 1.7em; text-align: center;
         background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 3px;
@@ -112,32 +118,41 @@
       }
       .btn-start {
         background: var(--p2); color: #fff; border: none; border-radius: 999px;
-        font-size: clamp(1.2rem, 3.4vw, 1.5rem); font-weight: 900;
-        padding: 16px 52px; box-shadow: 0 8px 22px rgba(188, 63, 38, .35);
+        font-size: clamp(1.05rem, 2.6vh, 1.35rem); font-weight: 900;
+        padding: 11px 44px; box-shadow: 0 8px 22px rgba(188, 63, 38, .35);
         transition: transform .12s ease, box-shadow .12s ease;
+        align-self: center; flex: none;
       }
       .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(188, 63, 38, .42); }
       .btn-start:active { transform: translateY(0); }
-      .start-note { color: var(--ink-soft); font-size: .95rem; margin-top: 16px; }
+      .start-note { color: var(--ink-soft); font-size: .82rem; margin-top: 8px; }
 
-      /* ---------- HUD ---------- */
-      .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+      /* ---------- Battle layout：一屏兩欄，唔使捲頁 ---------- */
+      #battleScreen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .battle-grid {
+        position: relative; flex: 1; min-height: 0;
+        display: grid; grid-template-columns: 1fr clamp(60px, 8vw, 92px) 1fr; gap: 10px;
+      }
+      .pcol { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
       .hud-card {
         background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
-        padding: 10px 14px 12px; transition: border-color .2s, box-shadow .2s;
+        padding: 6px 10px 7px; transition: border-color .2s, box-shadow .2s; flex: none;
+        display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center;
+        grid-template-areas: "name name" "bar hp";
       }
       .hud-card.p1.active { border-color: var(--p1); box-shadow: 0 0 0 3px var(--p1-soft); }
       .hud-card.p2.active { border-color: var(--p2); box-shadow: 0 0 0 3px var(--p2-soft); }
       .hud-card.p2 { text-align: right; }
-      .hud-name { font-weight: 900; font-size: clamp(1rem, 3vw, 1.3rem); display: flex; align-items: center; gap: 8px; }
+      .hud-name { grid-area: name; font-weight: 900; font-size: clamp(.85rem, 2vh, 1.05rem); display: flex; align-items: center; gap: 8px; }
       .hud-card.p2 .hud-name { justify-content: flex-end; }
-      .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+      .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
       .p1 .dot { background: var(--p1); }
       .p2 .dot { background: var(--p2); }
-      .hud-sub { color: var(--ink-soft); font-size: .85rem; margin-top: 1px; }
+      .hud-sub { display: none; }
       .hpbar {
-        height: 20px; border-radius: 999px; background: var(--line);
-        margin-top: 8px; overflow: hidden; position: relative;
+        grid-area: bar;
+        height: clamp(10px, 1.8vh, 14px); border-radius: 999px; background: var(--line);
+        margin-top: 4px; overflow: hidden; position: relative;
       }
       .hud-card.p2 .hpbar { transform: scaleX(-1); }
       .hpfill {
@@ -146,24 +161,38 @@
       }
       .hpfill.mid { background: var(--hp-mid); }
       .hpfill.low { background: var(--hp-low); }
-      .hptext { font-weight: 900; font-size: 1.05rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
-      .hud-mid {
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-        min-width: 74px;
+      .hptext { grid-area: hp; font-weight: 900; font-size: clamp(.82rem, 1.9vh, .98rem); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .mid-col {
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+        padding: 4px 0; min-height: 0;
       }
       .vs-badge {
-        font-weight: 900; font-size: 1.5rem; color: var(--gold);
+        font-weight: 900; font-size: clamp(1.15rem, 3.4vh, 1.6rem); color: var(--gold);
         -webkit-text-stroke: 1px rgba(0,0,0,.22); line-height: 1;
       }
-      .turn-count { color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
+      .turn-count { color: var(--ink-soft); font-size: clamp(.72rem, 1.7vh, .85rem); font-weight: 700; text-align: center; }
+      .timer-num {
+        font-weight: 900; font-size: clamp(1.05rem, 2.9vh, 1.4rem); text-align: center;
+        font-variant-numeric: tabular-nums; line-height: 1;
+      }
+      .timer-track-v {
+        position: relative; width: 12px; flex: 1; min-height: 36px;
+        border-radius: 999px; background: var(--line); overflow: hidden;
+      }
+      .timer-fill-v {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+        background: var(--good); transition: height .1s linear, background .3s;
+      }
+      .timer-fill-v.warn { background: var(--hp-mid); }
+      .timer-fill-v.danger { background: var(--hp-low); }
       .btn-sound {
         background: var(--panel); border: 1.5px solid var(--line); color: var(--ink);
-        border-radius: 999px; font-size: .85rem; font-weight: 700; padding: 4px 14px; min-height: 2.25rem;
+        border-radius: 999px; font-size: .8rem; font-weight: 700; padding: 4px 10px; min-height: 2.1rem;
       }
 
       .turn-banner {
-        text-align: center; font-weight: 900; font-size: clamp(1.1rem, 3.4vw, 1.5rem);
-        padding: 8px 12px; border-radius: 12px; margin-bottom: 10px; color: #fff;
+        text-align: center; font-weight: 900; font-size: clamp(.82rem, 2vh, 1.05rem);
+        padding: 4px 10px; border-radius: 10px; margin-bottom: 6px; color: #fff; flex: none;
         background: #33414f; transition: background .25s;
       }
       .turn-banner.urgent { background: var(--bad); }
@@ -171,17 +200,18 @@
       .hud-card.locked .hud-name::after { content: "・罰企中"; color: var(--bad); font-size: .85em; }
 
       /* ---------- Arena ---------- */
-      .arena {
-        position: relative; border-radius: 18px; overflow: hidden;
+      .stage {
+        position: relative; border-radius: 14px; flex: none;
         border: 1px solid var(--line); box-shadow: var(--shadow);
         touch-action: none;
-        background: linear-gradient(180deg, var(--arena-top) 0%, var(--arena-mid) 62%, var(--arena-floor) 62.2%, var(--arena-floor) 100%);
-        height: clamp(300px, 46vw, 400px);
+        background: linear-gradient(180deg, var(--arena-top) 0%, var(--arena-mid) 80%, var(--arena-floor) 80.2%, var(--arena-floor) 100%);
+        height: clamp(88px, 15vh, 120px);
       }
-      .arena::after {
-        content: ""; position: absolute; left: 0; right: 0; top: 62.2%; height: 3px;
+      .stage::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 80.2%; height: 3px;
         background: var(--arena-floor-line); opacity: .7;
       }
+      .fx-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .arena.shake { animation: shake .32s ease; }
       @keyframes shake {
         0%, 100% { transform: translateX(0); }
@@ -191,30 +221,15 @@
         90% { transform: translateX(3px); }
       }
       .fighter {
-        position: absolute; bottom: 4%; width: clamp(96px, 19vw, 168px);
+        position: absolute; bottom: 2%; width: clamp(38px, 6vh, 50px); max-width: 42%;
         z-index: 3; will-change: transform;
       }
-      .fighter.left { left: 6%; }
-      .fighter.right { right: 6%; }
+      .fighter.left { left: 34%; }
+      .fighter.right { right: 34%; }
       .fighter .fig { animation: bob 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
       .fighter.right .fig { animation-delay: .8s; }
       @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-      .fighter.attacking .fig { animation: lunge .5s cubic-bezier(.2, .7, .3, 1); }
-      .fighter.right.attacking .fig { animation-name: lungeR; }
-      @keyframes lunge {
-        0% { transform: translateX(0) translateY(0); }
-        18% { transform: translateX(-10px) translateY(5px); }   /* 收刀蓄勢 */
-        42% { transform: translateX(74px) translateY(-2px) rotate(2.5deg); }  /* 拔刀疾斬 */
-        62% { transform: translateX(68px) translateY(0); }
-        100% { transform: translateX(0) translateY(0); }
-      }
-      @keyframes lungeR {
-        0% { transform: translateX(0) translateY(0); }
-        18% { transform: translateX(10px) translateY(5px); }
-        42% { transform: translateX(-74px) translateY(-2px) rotate(-2.5deg); }
-        62% { transform: translateX(-68px) translateY(0); }
-        100% { transform: translateX(0) translateY(0); }
-      }
+      /* 衝刺位移由 JS 按兩名公仔實際座標即時計算（doAttack 內 getBoundingClientRect），唔用寫死距離 */
       .fighter.hit .fig { animation: hitshake .4s ease; }
       @keyframes hitshake {
         0%, 100% { transform: translateX(0); filter: none; }
@@ -268,43 +283,26 @@
         100% { opacity: 0; transform: translateY(-58px) scale(1); }
       }
 
-      /* ---------- Question panel ---------- */
-      .qpanel {
-        background: var(--panel); border: 2px solid var(--line); border-radius: 18px;
-        box-shadow: var(--shadow); padding: clamp(14px, 3vw, 24px);
-        margin-top: 12px; transition: border-color .25s;
-      }
-      .qpanel.p1 { border-color: var(--p1); }
-      .qpanel.p2 { border-color: var(--p2); }
-      .timer-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-      .timer-track { flex: 1; height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
-      .timer-fill { height: 100%; width: 100%; background: var(--good); border-radius: 999px; transition: width .1s linear, background .3s; }
-      .timer-fill.warn { background: var(--hp-mid); }
-      .timer-fill.danger { background: var(--hp-low); }
-      .timer-num {
-        font-weight: 900; font-size: 1.3rem; min-width: 2.6em; text-align: center;
-        font-variant-numeric: tabular-nums;
-      }
+      /* ---------- Question area（每欄：題目＋2×2 答案格） ---------- */
       .timer-num.danger { color: var(--hp-low); animation: pulse .5s ease infinite alternate; }
       @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
-      .q-meta { color: var(--ink-soft); font-weight: 700; font-size: .95rem; margin-bottom: 4px; }
-      .q-text { font-size: clamp(1.45rem, 4.6vw, 2.2rem); font-weight: 900; line-height: 1.35; margin: 0 0 16px; }
+      .q-meta { color: var(--ink-soft); font-weight: 700; font-size: clamp(.72rem, 1.7vh, .88rem); margin-bottom: 2px; }
+      .q-text { font-size: clamp(1.02rem, 2.9vh, 1.55rem); font-weight: 900; line-height: 1.3; margin: 0 0 8px; }
       .q-text .term { color: var(--p2); }
       .q-text .term-zh { color: var(--p1); }
-      .dual-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-      @media (max-width: 640px) { .dual-questions { grid-template-columns: 1fr; } }
       .player-opts {
-        border: 2.5px solid var(--line); border-radius: 14px; padding: 14px;
-        background: var(--bg); transition: opacity .2s, border-color .2s, filter .2s;
+        flex: 1; min-height: 0; display: flex; flex-direction: column;
+        border: 2.5px solid var(--line); border-radius: 14px; padding: 8px 10px;
+        background: var(--panel); box-shadow: var(--shadow);
+        transition: opacity .2s, border-color .2s, filter .2s;
       }
       .player-opts.p1 { border-color: var(--p1); }
       .player-opts.p2 { border-color: var(--p2); }
       .player-opts.locked { opacity: .55; filter: grayscale(.35); border-color: var(--bad); }
       .player-opts .q-meta { margin-bottom: 2px; }
-      .player-opts .q-text { font-size: clamp(1.25rem, 3.4vw, 1.7rem); margin: 0 0 12px; }
       .player-opts-head {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        font-weight: 900; font-size: 1.05rem; margin-bottom: 10px;
+        font-weight: 900; font-size: clamp(.85rem, 2.1vh, 1.02rem); margin-bottom: 6px;
       }
       .player-opts.p1 .player-opts-head { color: var(--p1-dark); }
       .player-opts.p2 .player-opts-head { color: var(--p2-dark); }
@@ -320,13 +318,13 @@
         font-size: .82rem; font-weight: 700; color: var(--ink-soft);
         border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--panel);
       }
-      .options-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      .options-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; flex: 1; min-height: 0; }
       .opt {
-        display: flex; align-items: center; gap: 12px; text-align: left;
-        background: var(--bg); border: 2.5px solid var(--line); border-radius: 14px;
-        padding: 14px 16px; font-size: clamp(1.1rem, 3.2vw, 1.4rem); font-weight: 700; color: var(--ink);
+        display: flex; align-items: center; gap: 8px; text-align: left; min-width: 0; overflow: hidden;
+        background: var(--bg); border: 2.5px solid var(--line); border-radius: 12px;
+        padding: 8px 10px; font-size: clamp(.92rem, 2.3vh, 1.22rem); font-weight: 700; color: var(--ink);
         transition: border-color .15s, background .15s, transform .1s;
-        min-height: 3.75rem;
+        min-height: 3rem;
         touch-action: none; user-select: none; -webkit-user-select: none;
         -webkit-touch-callout: none;
       }
@@ -340,10 +338,10 @@
       .opt.pressed .key { background: #fff; }
       .opt:disabled { cursor: default; opacity: .92; }
       .opt .key {
-        flex: none; width: 2rem; height: 2rem; border-radius: 8px;
+        flex: none; width: 1.7rem; height: 1.7rem; border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
         background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 3px;
-        font-size: 1rem; font-weight: 900;
+        font-size: .88rem; font-weight: 900;
       }
       .opt .letter { flex: none; font-weight: 900; color: var(--ink-soft); }
       .opt.correct { background: #e3f7ea; border-color: var(--good); color: #0d5c31; }
@@ -353,18 +351,44 @@
         .opt.wrong { background: #471d20; color: #ffb3b5; }
       }
       .feedback {
-        margin-top: 14px; font-size: clamp(1rem, 2.8vw, 1.2rem); line-height: 1.55;
-        min-height: 1.6em; font-weight: 500;
+        flex: none; margin-top: 6px; background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 5px 12px;
+        font-size: clamp(.72rem, 1.7vh, .92rem); line-height: 1.45;
+        min-height: 2.4em; max-height: 12vh; overflow: hidden; font-weight: 500;
       }
-      .opt .shape-svg { width: 92px; height: 92px; flex: none; }
-      /* 平板橫向（如 iPad）：圖形選項放大啲，睇得清、撳得準 */
-      @media (min-width: 900px) {
-        .opt .shape-svg { width: 118px; height: 118px; }
-        .opt.fig-opt { min-height: 9rem; }
-        .opt { font-size: 1.45rem; }
+      .opt .shape-svg { width: clamp(38px, 8vh, 58px); height: clamp(38px, 8vh, 58px); flex: none; }
+      .stem-svg { width: clamp(96px, 19vh, 150px); max-width: 88%; height: auto; display: block; margin: 0 auto 6px; }
+      .opt.fig-opt { min-height: 3rem; }
+      /* 窄熒幕（手機直向）：收細中欄同字體，兩欄照樣並排一屏顯示 */
+      @media (max-width: 700px) {
+        .battle-grid { grid-template-columns: 1fr 46px 1fr; gap: 6px; }
+        .hud-sub { display: none; }
+        .stage { height: clamp(80px, 14vh, 104px); }
+        .fighter { width: 42px; }
+        .opt { font-size: .85rem; padding: 6px 8px; }
+        .q-text { font-size: .92rem; line-height: 1.25; margin-bottom: 5px; }
+        .q-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .66rem; }
+        .player-opts { padding: 6px; }
+        .player-opts-head { font-size: .78rem; margin-bottom: 4px; }
+        .player-opts-head > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .opt { gap: 5px; padding: 5px 6px; }
+        .opt .key { width: 1.3rem; height: 1.3rem; font-size: .72rem; border-radius: 6px; }
+        .opt .letter { display: none; }
+        .opt .shape-svg { width: 30px; height: 30px; }
+        .opt.fig-opt { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 3px; }
+        .stem-svg { width: 84px; margin-bottom: 4px; }
+        .btn-sound { font-size: .68rem; padding: 3px 6px; }
+        .start-fighters .mini { width: 30px; }
+        .start-card { padding-top: 10px; padding-bottom: 10px; }
+        .start-card h1 { font-size: 2rem; }
+        .start-sub { font-size: .8rem; margin-bottom: 4px; }
+        .start-vs { font-size: 1.15rem; padding-bottom: 5px; }
+        .rules { gap: 6px; margin: 4px auto 8px; }
+        .rule { font-size: .7rem; line-height: 1.3; padding: 6px 8px; }
+        .rule b { margin-bottom: 2px; }
+        .btn-start { padding: 9px 38px; font-size: 1.02rem; }
+        .start-note { font-size: .76rem; margin-top: 6px; }
       }
-      .stem-svg { width: 210px; max-width: 82%; height: auto; display: block; margin: 2px auto 12px; }
-      .opt.fig-opt { min-height: 7.5rem; }
       .feedback b.good { color: var(--good); }
       .feedback b.bad { color: var(--bad); }
       .feedback .def { color: var(--ink-soft); }
@@ -376,17 +400,18 @@
       }
       .victory-card {
         background: var(--panel); border-radius: 22px; box-shadow: var(--shadow);
-        max-width: 560px; width: 100%; text-align: center; padding: clamp(22px, 5vw, 42px);
+        max-width: 560px; width: 100%; text-align: center; padding: clamp(16px, 3.6vh, 38px);
+        max-height: 96dvh; overflow: hidden;
         animation: pop .45s cubic-bezier(.2, 1.6, .4, 1);
       }
       @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
       .victory-word {
         font-family: "Noto Serif TC", "Noto Sans TC", serif;
-        font-size: clamp(2.6rem, 10vw, 4.4rem); font-weight: 900; letter-spacing: .06em;
+        font-size: clamp(2.2rem, 8.5vh, 4.2rem); font-weight: 900; letter-spacing: .06em;
         color: var(--gold); -webkit-text-stroke: 2px rgba(0,0,0,.28); line-height: 1.05; margin: 0;
       }
       .victory-who { font-size: clamp(1.3rem, 4.5vw, 1.8rem); font-weight: 900; margin: 10px 0 4px; }
-      .victory-stats { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.7; margin-bottom: 20px; }
+      .victory-stats { color: var(--ink-soft); font-size: .98rem; line-height: 1.65; margin-bottom: 14px; }
       .victory-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
       .btn-rematch {
         background: var(--p2); color: #fff; border: none; border-radius: 999px;
@@ -397,7 +422,7 @@
         background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 999px;
         font-size: 1.2rem; font-weight: 900; padding: 14px 30px;
       }
-      .winner-fig { width: 108px; margin: 4px auto 0; }
+      .winner-fig { width: clamp(58px, 13vh, 104px); margin: 4px auto 0; }
 
       /* ---------- 疾衝速度線、殘影、定格閃光 ---------- */
       .speedlines {
@@ -476,8 +501,30 @@
         100%    { opacity: 0; stroke-dashoffset: -60; }
       }
 
+      /* ---------- 開始畫面：細高度視口再壓縮（標題、公仔、規則、掣全部入一屏） ---------- */
+      @media (max-height: 780px) {
+        .start-card { padding-top: 10px; padding-bottom: 10px; }
+        .start-card h1 { font-size: clamp(1.4rem, 4.2vh, 2.6rem); }
+        .start-fighters .mini { width: clamp(32px, 6vh, 60px); }
+        .start-vs { padding-bottom: 6px; }
+        .rule { font-size: .78rem; line-height: 1.38; padding: 7px 10px; }
+        .btn-start { padding: 9px 40px; font-size: 1.05rem; }
+        .start-note { margin-top: 6px; }
+      }
+      @media (max-height: 660px) {
+        .start-card h1 { font-size: clamp(1.25rem, 3.8vh, 2.1rem); margin-bottom: 0; }
+        .start-sub { font-size: .8rem; margin-bottom: 4px; }
+        .start-fighters .mini { width: clamp(26px, 5vh, 46px); }
+        .start-vs { font-size: 1.1rem; padding-bottom: 4px; }
+        .rules { gap: 6px; margin: 4px auto 8px; }
+        .rule { font-size: .72rem; line-height: 1.32; padding: 6px 8px; }
+        .rule b { margin-bottom: 2px; }
+        .btn-start { padding: 8px 36px; font-size: 1rem; }
+        .start-note { font-size: .76rem; margin-top: 5px; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .fighter .fig, .fighter.attacking .fig, .fighter.hit .fig { animation: none; }
+        .fighter .fig, .fighter.hit .fig { animation: none; }
         .fighter.swinging .sword-arm, .fighter.swinging .swing-trail { animation: none; }
         .arena.shake, .dmg.show, .slash.show, .victory-card { animation: none; }
         .dmg.show, .slash.show { opacity: 1; }
@@ -500,14 +547,14 @@
           <div class="mini" id="startFig2"></div>
         </div>
         <div class="rules">
-          <div class="rule"><b>點樣玩？搶答！</b>左右兩邊各有一條唔同嘅四選一數學名詞題，兩題同時出，各人答自己嗰邊嗰題，15 秒內鬥快答啱自己嗰題。</div>
-          <div class="rule"><b>快啱 = 出招攻擊</b>邊個先答啱自己嗰題，邊個嘅劍客就拔刀攻擊對手，扣對方 <b style="display:inline">10 HP</b>，然後兩邊一齊換新題目。</div>
-          <div class="rule"><b>答錯 = 罰企鎖死</b>答錯嗰位即刻鎖死，要等下一輪先可以再答；對手可以繼續答自己嗰題。兩邊都答錯，或者 15 秒無人答啱，就兩邊一齊換新題目，冇人扣血。</div>
+          <div class="rule"><b>點樣玩？搶答！</b>左右兩邊各有一條四選一數學名詞題，兩題同時出；15 秒內鬥快答啱自己嗰邊嗰題。</div>
+          <div class="rule"><b>快啱 = 出招攻擊</b>邊個先答啱，邊個嘅劍客就拔刀攻擊對手，扣對方 <b style="display:inline">10 HP</b>，然後兩邊一齊換新題目。</div>
+          <div class="rule"><b>答錯 = 罰企鎖死</b>答錯嗰位即刻鎖死，等下一輪先可以再答；對手可以繼續答。兩邊都答錯，或者 15 秒無人答啱，就一齊換題，冇人扣血。</div>
           <div class="rule"><b>點樣贏？</b>雙方各有 100 HP，最先將對手 HP 打到 0 嘅一方獲勝。</div>
-          <div class="rule"><b>撳熒幕答題（觸控對戰）</b>兩位玩家各自用手指直接撳自己嗰邊嘅答案掣就得，可以兩隻手同時撳、唔使等對方。有鍵盤嘅話亦可以用鍵：左邊玩家一用 <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span>，右邊玩家二用 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span>。</div>
-          <div class="rule"><b>題目內容</b>全部嚟自第六章〈基本幾何〉：大約一半係名詞生字題（問英文生字嘅中文意思，或者中文名詞嘅英文寫法），另一半係概念題，唔止考意思，仲考識唔識用。</div>
-          <div class="rule"><b>概念題三類</b>文字概念題（例如邊個係等角但唔等邊、多邊形有幾多條對角線、立體有幾多個面）、認圖形題（睇圖分辨角、三角形、多邊形同立體圖形，同埋分凸／凹多邊形）同橫切面題（立體切開之後個切面係咩形狀），三類會輪住出。另外有一組專門分辨內角（interior angle）同外角（exterior angle）嘅題目，幫你分清咩先係內角。</div>
-          <div class="rule"><b>小提示</b>每答完一題，都會顯示正確答案：生字題會顯示正確配對同課本定義，概念題會顯示正確答案連簡短解釋，邊玩邊溫書。</div>
+          <div class="rule"><b>撳熒幕答題（觸控對戰）</b>各自撳自己嗰邊嘅答案掣就得，可以兩隻手同時撳。有鍵盤嘅話：玩家一用 <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span>，玩家二用 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span>。</div>
+          <div class="rule"><b>題目內容</b>全部嚟自第六章〈基本幾何〉：約一半係名詞生字題（英文生字 ↔ 中文名詞），另一半係概念題，唔止考意思，仲考識唔識用。</div>
+          <div class="rule"><b>概念題三類</b>文字概念題、認圖形題、橫切面題，三類輪住出；另有一組題專門分辨內角（interior angle）同外角（exterior angle）。</div>
+          <div class="rule"><b>小提示</b>每答完一題都會顯示正確答案：生字題顯示正確配對同課本定義，概念題顯示答案連簡短解釋，邊玩邊溫書。</div>
         </div>
         <button class="btn-start" id="btnStart" type="button">開始對戰</button>
         <p class="start-note">建議兩位玩家坐喺畫面左右兩邊，一齊望住同一個螢幕；用平板或觸控熒幕嘅話，各自撳自己嗰邊就得。</p>
@@ -515,53 +562,38 @@
 
       <!-- ===== Battle screen ===== -->
       <section id="battleScreen" hidden>
-        <div class="hud">
-          <div class="hud-card p1" id="hudP1">
-            <div class="hud-name"><span class="dot"></span>玩家一（白衣劍客）</div>
-            <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>1–4</b>）搶答｜答啱 <span id="hitsP1">0</span> 次</div>
-            <div class="hpbar"><div class="hpfill" id="hpFill1"></div></div>
-            <div class="hptext"><span id="hpNum1">100</span> HP</div>
-          </div>
-          <div class="hud-mid">
-            <div class="vs-badge">VS</div>
-            <div class="turn-count" id="turnCount">第 1 輪</div>
-            <button class="btn-sound" id="btnSound" type="button">音效：開</button>
-          </div>
-          <div class="hud-card p2" id="hudP2">
-            <div class="hud-name">玩家二（青衣劍客）<span class="dot"></span></div>
-            <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>7–0</b>）搶答｜答啱 <span id="hitsP2">0</span> 次</div>
-            <div class="hpbar"><div class="hpfill" id="hpFill2"></div></div>
-            <div class="hptext"><span id="hpNum2">100</span> HP</div>
-          </div>
-        </div>
-
         <div class="turn-banner" id="turnBanner">搶答！鬥快答啱自己嗰題，先啱先攻擊！</div>
-
-        <div class="arena" id="arena">
-          <div class="fighter left" id="fighter1"></div>
-          <div class="fighter right" id="fighter2"></div>
-          <svg class="speedlines" id="speedlines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="projectile" id="projectile"></div>
-          <svg class="slash" id="slash" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M12 88 Q 55 40 92 10 Q 58 52 22 96 Z" fill="#f5efe0" stroke="#35312a" stroke-width="3"/>
-            <path d="M30 92 Q 62 52 86 30" fill="none" stroke="#8a7c5f" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-          <div class="dmg" id="dmgNum">−10</div>
-          <div class="flash" id="flash"></div>
-        </div>
-
-        <div class="qpanel" id="qpanel">
-          <div class="timer-row">
-            <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-            <div class="timer-num" id="timerNum">15.0</div>
-          </div>
-          <div class="dual-questions">
+        <div class="battle-grid arena" id="arena">
+          <div class="pcol">
+            <div class="hud-card p1" id="hudP1">
+              <div class="hud-name"><span class="dot"></span>玩家一（白衣劍客）</div>
+              <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>1–4</b>）搶答｜答啱 <span id="hitsP1">0</span> 次</div>
+              <div class="hpbar"><div class="hpfill" id="hpFill1"></div></div>
+              <div class="hptext"><span id="hpNum1">100</span> HP</div>
+            </div>
+            <div class="stage"><div class="fighter left" id="fighter1"></div></div>
             <div class="player-opts p1" id="optsBox1">
               <div class="player-opts-head"><span>玩家一（白衣劍客）・撳掣或鍵 1–4</span><span class="ready-badge" id="statusP1">可搶答</span></div>
               <div class="q-meta" id="qMeta1"></div>
               <p class="q-text" id="qText1"></p>
               <div class="options-list" id="optionsP1"></div>
             </div>
+          </div>
+          <div class="mid-col">
+            <div class="vs-badge">VS</div>
+            <div class="turn-count" id="turnCount">第 1 輪</div>
+            <div class="timer-num" id="timerNum">15.0</div>
+            <div class="timer-track-v"><div class="timer-fill-v" id="timerFill"></div></div>
+            <button class="btn-sound" id="btnSound" type="button">音效：開</button>
+          </div>
+          <div class="pcol">
+            <div class="hud-card p2" id="hudP2">
+              <div class="hud-name">玩家二（青衣劍客）<span class="dot"></span></div>
+              <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>7–0</b>）搶答｜答啱 <span id="hitsP2">0</span> 次</div>
+              <div class="hpbar"><div class="hpfill" id="hpFill2"></div></div>
+              <div class="hptext"><span id="hpNum2">100</span> HP</div>
+            </div>
+            <div class="stage"><div class="fighter right" id="fighter2"></div></div>
             <div class="player-opts p2" id="optsBox2">
               <div class="player-opts-head"><span>玩家二（青衣劍客）・撳掣或鍵 7–0</span><span class="ready-badge" id="statusP2">可搶答</span></div>
               <div class="q-meta" id="qMeta2"></div>
@@ -569,8 +601,18 @@
               <div class="options-list" id="optionsP2"></div>
             </div>
           </div>
-          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="fx-layer" id="fxLayer">
+            <svg class="speedlines" id="speedlines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="projectile" id="projectile"></div>
+            <svg class="slash" id="slash" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M12 88 Q 55 40 92 10 Q 58 52 22 96 Z" fill="#f5efe0" stroke="#35312a" stroke-width="3"/>
+              <path d="M30 92 Q 62 52 86 30" fill="none" stroke="#8a7c5f" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="dmg" id="dmgNum">−10</div>
+            <div class="flash" id="flash"></div>
+          </div>
         </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
       </section>
     </div>
 
@@ -1224,6 +1266,7 @@
       var $ = function (id) { return document.getElementById(id); };
       var startScreen = $("startScreen"), battleScreen = $("battleScreen");
       var arena = $("arena"), projectile = $("projectile"), slash = $("slash"), dmgNum = $("dmgNum");
+      var fxLayer = $("fxLayer");
       var fighters = [$("fighter1"), $("fighter2")];
 
       fighters[0].innerHTML = '<div class="fig">' + FIG_P1 + '</div>';
@@ -1422,8 +1465,8 @@
       function drawTimer() {
         var pct = (timeLeft / TURN_TIME) * 100;
         var fill = $("timerFill");
-        fill.style.width = pct + "%";
-        fill.className = "timer-fill" + (timeLeft <= 5 ? " danger" : timeLeft <= 8 ? " warn" : "");
+        fill.style.height = pct + "%";
+        fill.className = "timer-fill-v" + (timeLeft <= 5 ? " danger" : timeLeft <= 8 ? " warn" : "");
         var num = $("timerNum");
         num.textContent = timeLeft.toFixed(1);
         num.className = "timer-num" + (timeLeft <= 5 ? " danger" : "");
@@ -1517,11 +1560,13 @@
       function spawnGhost(figHTML, el, dir) {
         var g = document.createElement("div");
         g.className = "ghost";
-        g.style.left = el.offsetLeft + "px";
-        g.style.top = el.offsetTop + "px";
-        g.style.width = el.offsetWidth + "px";
+        var aRect = arena.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        g.style.left = (r.left - aRect.left) + "px";
+        g.style.top = (r.top - aRect.top) + "px";
+        g.style.width = r.width + "px";
         g.innerHTML = figHTML;
-        arena.appendChild(g);
+        fxLayer.appendChild(g);
         var anim = g.animate(
           [{ opacity: .5, transform: "translateX(0px)" }, { opacity: 0, transform: "translateX(" + (-dir * 30) + "px)" }],
           { duration: 320, easing: "ease-out" }
