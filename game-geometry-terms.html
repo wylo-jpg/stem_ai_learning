@@ -51,14 +51,21 @@
         }
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
+      html, body { margin: 0; padding: 0; overscroll-behavior: none; }
       body {
         font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
         background: var(--bg);
         color: var(--ink);
         min-height: 100vh;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
-      button { font-family: inherit; cursor: pointer; min-height: 2.75rem; }
+      button {
+        font-family: inherit; cursor: pointer; min-height: 2.75rem;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+      }
+      button.pressed { filter: brightness(.88); }
       [hidden] { display: none !important; }
 
       .wrap { max-width: 1080px; margin: 0 auto; padding: 14px 14px 28px; }
@@ -167,6 +174,7 @@
       .arena {
         position: relative; border-radius: 18px; overflow: hidden;
         border: 1px solid var(--line); box-shadow: var(--shadow);
+        touch-action: none;
         background: linear-gradient(180deg, var(--arena-top) 0%, var(--arena-mid) 62%, var(--arena-floor) 62.2%, var(--arena-floor) 100%);
         height: clamp(300px, 46vw, 400px);
       }
@@ -318,9 +326,18 @@
         background: var(--bg); border: 2.5px solid var(--line); border-radius: 14px;
         padding: 14px 16px; font-size: clamp(1.1rem, 3.2vw, 1.4rem); font-weight: 700; color: var(--ink);
         transition: border-color .15s, background .15s, transform .1s;
-        min-height: 4rem;
+        min-height: 3.75rem;
+        touch-action: none; user-select: none; -webkit-user-select: none;
+        -webkit-touch-callout: none;
       }
       .opt:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+      /* 手指撳落去即刻凹落＋變色（pointerdown 按壓反饋） */
+      .opt:active:not(:disabled), .opt.pressed {
+        transform: translateY(3px) scale(.985);
+        background: var(--gold); border-color: var(--gold); color: #2b2620;
+        transition: none;
+      }
+      .opt.pressed .key { background: #fff; }
       .opt:disabled { cursor: default; opacity: .92; }
       .opt .key {
         flex: none; width: 2rem; height: 2rem; border-radius: 8px;
@@ -340,6 +357,12 @@
         min-height: 1.6em; font-weight: 500;
       }
       .opt .shape-svg { width: 92px; height: 92px; flex: none; }
+      /* 平板橫向（如 iPad）：圖形選項放大啲，睇得清、撳得準 */
+      @media (min-width: 900px) {
+        .opt .shape-svg { width: 118px; height: 118px; }
+        .opt.fig-opt { min-height: 9rem; }
+        .opt { font-size: 1.45rem; }
+      }
       .stem-svg { width: 210px; max-width: 82%; height: auto; display: block; margin: 2px auto 12px; }
       .opt.fig-opt { min-height: 7.5rem; }
       .feedback b.good { color: var(--good); }
@@ -481,13 +504,13 @@
           <div class="rule"><b>快啱 = 出招攻擊</b>邊個先答啱自己嗰題，邊個嘅劍客就拔刀攻擊對手，扣對方 <b style="display:inline">10 HP</b>，然後兩邊一齊換新題目。</div>
           <div class="rule"><b>答錯 = 罰企鎖死</b>答錯嗰位即刻鎖死，要等下一輪先可以再答；對手可以繼續答自己嗰題。兩邊都答錯，或者 15 秒無人答啱，就兩邊一齊換新題目，冇人扣血。</div>
           <div class="rule"><b>點樣贏？</b>雙方各有 100 HP，最先將對手 HP 打到 0 嘅一方獲勝。</div>
-          <div class="rule"><b>㩒鍵答題</b>左邊玩家一用 <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> 㩒自己左邊嗰套掣；右邊玩家二用 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span> 㩒自己右邊嗰套掣。亦可以直接㩒畫面上面自己嗰邊嘅答案。</div>
+          <div class="rule"><b>撳熒幕答題（觸控對戰）</b>兩位玩家各自用手指直接撳自己嗰邊嘅答案掣就得，可以兩隻手同時撳、唔使等對方。有鍵盤嘅話亦可以用鍵：左邊玩家一用 <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span>，右邊玩家二用 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span>。</div>
           <div class="rule"><b>題目內容</b>全部嚟自第六章〈基本幾何〉：大約一半係名詞生字題（問英文生字嘅中文意思，或者中文名詞嘅英文寫法），另一半係概念題，唔止考意思，仲考識唔識用。</div>
           <div class="rule"><b>概念題三類</b>文字概念題（例如邊個係等角但唔等邊、多邊形有幾多條對角線、立體有幾多個面）、認圖形題（睇圖分辨角、三角形、多邊形同立體圖形，同埋分凸／凹多邊形）同橫切面題（立體切開之後個切面係咩形狀），三類會輪住出。另外有一組專門分辨內角（interior angle）同外角（exterior angle）嘅題目，幫你分清咩先係內角。</div>
           <div class="rule"><b>小提示</b>每答完一題，都會顯示正確答案：生字題會顯示正確配對同課本定義，概念題會顯示正確答案連簡短解釋，邊玩邊溫書。</div>
         </div>
         <button class="btn-start" id="btnStart" type="button">開始對戰</button>
-        <p class="start-note">建議兩位玩家坐喺畫面左右兩邊，一齊望住同一個螢幕。</p>
+        <p class="start-note">建議兩位玩家坐喺畫面左右兩邊，一齊望住同一個螢幕；用平板或觸控熒幕嘅話，各自撳自己嗰邊就得。</p>
       </section>
 
       <!-- ===== Battle screen ===== -->
@@ -495,7 +518,7 @@
         <div class="hud">
           <div class="hud-card p1" id="hudP1">
             <div class="hud-name"><span class="dot"></span>玩家一（白衣劍客）</div>
-            <div class="hud-sub">鍵盤 <b>1–4</b> 搶答｜答啱 <span id="hitsP1">0</span> 次</div>
+            <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>1–4</b>）搶答｜答啱 <span id="hitsP1">0</span> 次</div>
             <div class="hpbar"><div class="hpfill" id="hpFill1"></div></div>
             <div class="hptext"><span id="hpNum1">100</span> HP</div>
           </div>
@@ -506,7 +529,7 @@
           </div>
           <div class="hud-card p2" id="hudP2">
             <div class="hud-name">玩家二（青衣劍客）<span class="dot"></span></div>
-            <div class="hud-sub">鍵盤 <b>7–0</b> 搶答｜答啱 <span id="hitsP2">0</span> 次</div>
+            <div class="hud-sub">撳自己嗰邊嘅掣（或鍵盤 <b>7–0</b>）搶答｜答啱 <span id="hitsP2">0</span> 次</div>
             <div class="hpbar"><div class="hpfill" id="hpFill2"></div></div>
             <div class="hptext"><span id="hpNum2">100</span> HP</div>
           </div>
@@ -534,13 +557,13 @@
           </div>
           <div class="dual-questions">
             <div class="player-opts p1" id="optsBox1">
-              <div class="player-opts-head"><span>玩家一（白衣劍客）・鍵 1–4</span><span class="ready-badge" id="statusP1">可搶答</span></div>
+              <div class="player-opts-head"><span>玩家一（白衣劍客）・撳掣或鍵 1–4</span><span class="ready-badge" id="statusP1">可搶答</span></div>
               <div class="q-meta" id="qMeta1"></div>
               <p class="q-text" id="qText1"></p>
               <div class="options-list" id="optionsP1"></div>
             </div>
             <div class="player-opts p2" id="optsBox2">
-              <div class="player-opts-head"><span>玩家二（青衣劍客）・鍵 7–0</span><span class="ready-badge" id="statusP2">可搶答</span></div>
+              <div class="player-opts-head"><span>玩家二（青衣劍客）・撳掣或鍵 7–0</span><span class="ready-badge" id="statusP2">可搶答</span></div>
               <div class="q-meta" id="qMeta2"></div>
               <p class="q-text" id="qText2"></p>
               <div class="options-list" id="optionsP2"></div>
@@ -1209,6 +1232,29 @@
       $("startFig2").innerHTML = FIG_P2;
       buildSpeedlines();
 
+      /* ---------- 觸控／滑鼠統一撳掣 ---------- */
+      /* 用 pointerdown 即時反應（唔等 click 嗰幾百毫秒）；每個掣獨立處理自己嘅 pointer 事件，
+         兩位玩家同時撳唔同掣（多點觸控）兩個都登記到。pointerdown 之後瀏覽器會補發 click，
+         用時間戳記住，click 跟尾嗰次直接忽略，確保同一吓撳唔會觸發兩次。
+         冇 Pointer Events 嘅舊瀏覽器會自動退返用 click。 */
+      function bindTap(el, handler) {
+        var lastPointerAt = 0;
+        function release() { el.classList.remove("pressed"); }
+        el.addEventListener("pointerdown", function (e) {
+          lastPointerAt = Date.now();
+          el.classList.add("pressed");
+          if (e.cancelable) e.preventDefault();
+          handler(e);
+        });
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("lostpointercapture", release);
+        el.addEventListener("click", function (e) {
+          if (Date.now() - lastPointerAt < 700) return; /* pointerdown 已經處理咗 */
+          handler(e);
+        });
+      }
+
       function shuffle(a) {
         for (var i = a.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
@@ -1323,7 +1369,7 @@
           b.innerHTML = '<span class="key">' + keys[i] + '</span><span class="letter">' +
             "ABCD"[i] + '.</span>' + body;
           (function (player, idx) {
-            b.addEventListener("click", function () { answer(player, idx); });
+            bindTap(b, function () { answer(player, idx); });
           })(p, i);
           box.appendChild(b);
         });
@@ -1627,16 +1673,16 @@
         window.scrollTo({ top: 0 });
       }
 
-      $("btnStart").addEventListener("click", startGame);
-      $("btnRematch").addEventListener("click", startGame);
-      $("btnHome").addEventListener("click", function () {
+      bindTap($("btnStart"), startGame);
+      bindTap($("btnRematch"), startGame);
+      bindTap($("btnHome"), function () {
         stopTimer(); phase = "idle";
         $("victoryOverlay").hidden = true;
         battleScreen.hidden = true;
         startScreen.hidden = false;
         sfx("click");
       });
-      $("btnSound").addEventListener("click", function () {
+      bindTap($("btnSound"), function () {
         soundOn = !soundOn;
         $("btnSound").textContent = soundOn ? "音效：開" : "音效：關";
         if (soundOn) sfx("click");
