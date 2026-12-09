@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>全班挑戰賽 — 正負數、有理數、分數（自動計分版）</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #D6EAF8; color: #0f172a; }
+  .screen { display: none; min-height: 100vh; padding: 20px; }
+  .screen.active { display: block; }
+  h1 { font-size: 40px; margin: 8px 0; text-align: center; }
+  h2 { font-size: 26px; margin: 10px 0; text-align: center; }
+  p, li { font-size: 18px; line-height: 1.7; }
+  .sub { text-align: center; color: #334155; font-size: 18px; }
+  .btn { display: block; width: 100%; max-width: 560px; margin: 12px auto; padding: 18px 20px; font-size: 22px; font-weight: 700; border: none; border-radius: 14px; cursor: pointer; background: #2563eb; color: #fff; }
+  .btn.green { background: #16a34a; }
+  .btn.red { background: #dc2626; }
+  .btn.grey { background: #475569; }
+  .btn.small { max-width: 260px; font-size: 18px; padding: 12px; display: inline-block; width: auto; margin: 6px; }
+  .btn.big { font-size: 30px; padding: 24px 20px; }
+  .btn.big:disabled { opacity: 0.45; }
+  .card { background: #ffffff; border: 2px solid #bae6fd; border-radius: 16px; padding: 20px; max-width: 860px; margin: 16px auto; color: #0f172a; }
+  .card.light { background: #f1f5f9; color: #0f172a; }
+  textarea, input, select { width: 100%; font-size: 18px; padding: 12px; border-radius: 10px; border: 2px solid #64748b; margin: 6px 0 14px; background: #fff; color: #0f172a; }
+  textarea { min-height: 150px; font-family: inherit; }
+  label { font-size: 18px; font-weight: 700; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  /* 主畫面 */
+  .scoreboard { display: flex; gap: 16px; max-width: 1100px; margin: 0 auto; }
+  .team { flex: 1; border-radius: 18px; padding: 16px; text-align: center; }
+  .team.red { background: #7f1d1d; border: 4px solid #ef4444; }
+  .team.blue { background: #1e3a8a; border: 4px solid #3b82f6; }
+  .team h2 { font-size: 30px; margin: 4px 0; }
+  .team .score { font-size: 72px; font-weight: 800; line-height: 1; }
+  .team .meta { font-size: 18px; color: #e2e8f0; margin-top: 6px; }
+  .qbox { max-width: 1100px; margin: 16px auto; background: #f8fafc; color: #0f172a; border: 2px solid #bae6fd; border-radius: 18px; padding: 24px; text-align: center; }
+  .qnum { font-size: 20px; color: #475569; }
+  .qtext { font-size: 52px; font-weight: 800; margin: 10px 0; line-height: 1.3; word-break: break-word; }
+  .timerbar { height: 18px; background: #cbd5e1; border-radius: 9px; overflow: hidden; margin: 10px 0; }
+  .timerfill { height: 100%; background: #16a34a; width: 100%; }
+  .timerfill.low { background: #dc2626; }
+  .timertext { font-size: 28px; font-weight: 800; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .opt { padding: 20px; font-size: 34px; font-weight: 800; border-radius: 14px; border: 3px solid #94a3b8; background: #fff; color: #0f172a; cursor: pointer; }
+  .opt.correct { background: #bbf7d0; border-color: #16a34a; }
+  .opt.wrong { background: #fecaca; border-color: #dc2626; }
+  .opt.dim { opacity: 0.45; }
+  .opt:disabled { cursor: default; }
+  .explain { font-size: 22px; margin-top: 14px; background: #e0f2fe; border-radius: 10px; padding: 12px; }
+  .controls { max-width: 1100px; margin: 0 auto; text-align: center; }
+  .stepper { display: inline-block; background: #e0f2fe; color: #0f172a; border: 2px solid #7dd3fc; border-radius: 12px; padding: 10px 16px; margin: 6px; }
+  .stepper span { font-size: 22px; font-weight: 800; margin: 0 10px; }
+  .stepper button { font-size: 24px; width: 52px; height: 52px; border-radius: 10px; border: none; cursor: pointer; background: #0369a1; color: #fff; }
+  .roomcode { font-size: 44px; font-weight: 800; letter-spacing: 10px; text-align: center; background: #0f172a; color: #fff; border: 3px dashed #facc15; border-radius: 14px; padding: 10px; margin: 10px auto; max-width: 420px; }
+  .codename { font-size: 40px; font-weight: 800; text-align: center; color: #0369a1; }
+  .big { font-size: 26px; text-align: center; }
+  .winner { font-size: 54px; font-weight: 800; text-align: center; }
+  .note { font-size: 15px; color: #475569; line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+  .chip { background: #dbeafe; color: #1e40af; border-radius: 999px; padding: 6px 14px; font-size: 16px; }
+  .setting-block { background: #e0f2fe; border: 2px solid #7dd3fc; border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .setting-block h3 { font-size: 22px; margin: 0 0 10px; text-align: left; }
+  .summary { background: #fef9c3; border: 2px solid #facc15; border-radius: 10px; padding: 12px; font-size: 20px; font-weight: 700; color: #854d0e; text-align: center; margin-top: 12px; }
+  .mascot-wrap { text-align: center; margin: 6px auto; }
+  .usagi-jump { animation: usagiJump 0.7s ease; display: inline-block; }
+  @keyframes usagiJump { 0%{transform:translateY(0)} 35%{transform:translateY(-20px)} 65%{transform:translateY(0)} 80%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
+  .cheer { display: none; background: #fff; border: 2px solid #f9a8d4; color: #be185d; border-radius: 16px; padding: 8px 14px; font-size: 20px; font-weight: 700; margin: 6px auto; }
+  .level-line { font-size: 22px; font-weight: 800; text-align: center; color: #0369a1; }
+  table.records { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.records th, table.records td { border: 1px solid #bae6fd; padding: 6px 8px; text-align: center; }
+  table.records th { background: #e0f2fe; }
+  .sync-ok { color: #166534; }
+  .sync-warn { color: #92400e; }
+  .sync-bad { color: #b91c1c; }
+  @media (max-width: 700px) {
+    h1 { font-size: 30px; }
+    .qtext { font-size: 36px; }
+    .opt { font-size: 24px; padding: 16px; }
+    .team .score { font-size: 52px; }
+    .scoreboard { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 主頁：揀模式 -->
+<div class="screen active" id="screen-home">
+  <h1>🏆 全班挑戰賽</h1>
+  <p class="sub">正負數四則運算 · 有理數 · 分數（中一程度）</p>
+  <div class="mascot-wrap" id="mascot-home"></div>
+  <div class="card">
+    <p><b>玩法：</b>全班分紅組、藍組兩隊。老師喺大螢幕出題，學生用自己手機／平板答題，每題限時由老師設定（10／15／20 秒），答啱自動加分，即時傳返大螢幕。自由作答模式下，學生自己不停答，答完即跳下一題，難度會按表現自動調整。大螢幕即時顯示兩隊分數，先到目標分數，或者限時內高分嗰隊勝出。</p>
+    <p><b>代號：</b>每位學生會獲派一個動物代號（例如：小鸚鵡·1H），大螢幕只顯示代號，唔顯示真名。</p>
+    <p class="note">自動計分版：學生答題後分數會即時傳返老師大螢幕，自動加分；老師主機同時會記低每位學生嘅答題紀錄（每題答咗咩、啱定錯、得分、用咗幾多秒），完場可以下載 CSV／JSON 備份。紀錄只係 save 喺老師嗰部機，唔會上雲端。</p>
+    <p class="note">自動計分需要老師同學生裝置都上網。如果連唔到（例如學校 Wi-Fi 有問題），會自動轉做手動加分模式：學生答完舉起手機畀老師睇，老師手動加分，遊戲唔會停。</p>
+    <p class="note" id="net-note" style="display:none"></p>
+    <p class="note" id="sim-note" style="display:none">🧪 模擬模式（?sim=1）：同一瀏覽器開兩個分頁，一個做老師、一個做學生，即可測試同步流程，唔使上網。老師畫面亦有「加入模擬學生」掣，可以喺同一頁自動答題測試。</p>
+  </div>
+  <button class="btn red" onclick="showScreen('screen-teacher-setup')">我是老師（大螢幕主畫面）</button>
+  <button class="btn" onclick="showScreen('screen-student-join')">我是學生（手機答題）</button>
+</div>
+
+<!-- 老師設定 -->
+<div class="screen" id="screen-teacher-setup">
+  <h2>老師設定</h2>
+  <div class="card" id="restore-box" style="display:none">
+    <p><b>♻️ 還原上一局</b></p>
+    <p id="restore-info"></p>
+    <button class="btn green small" onclick="restoreSavedGame()">還原呢局紀錄</button>
+    <button class="btn grey small" onclick="clearSavedGame()">清除已儲存紀錄</button>
+    <p class="note">紀錄只係 save 喺呢部機（localStorage）。如果老師唔小心 refresh 頁面，用同一個房間碼可以還原返已記錄嘅分數同學生名單。</p>
+  </div>
+  <div class="card">
+    <label>學生名單（每行一位，格式：班別 座號 姓名，例如「1H 3號 陳小明」）</label>
+    <textarea id="roster-input" placeholder="1H 1號 陳小明&#10;1H 2號 李小花&#10;2H 1號 王小明&#10;……"></textarea>
+    <div class="row">
+      <div>
+        <label>分組方法</label>
+        <select id="split-mode">
+          <option value="auto">自動：兩個班別各一隊；同一班就單雙號分隊</option>
+          <option value="alternate">單雙號分隊（忽略班別）</option>
+          <option value="byclass">按班別分隊</option>
+        </select>
+      </div>
+      <div>
+        <label>房間碼（4 位數字，學生入呢個碼加入）</label>
+        <input id="room-code-input" maxlength="4" inputmode="numeric" value="">
+      </div>
+    </div>
+    <div class="setting-block">
+      <h3>勝利條件</h3>
+      <label>點樣先算贏？</label>
+      <select id="win-mode" onchange="onWinModeChange()">
+        <option value="target">先到目標分數勝出</option>
+        <option value="questions">指定題數後，高分勝出</option>
+        <option value="timed">限時內，高分勝出</option>
+      </select>
+      <div id="target-score-wrap">
+        <label>目標分數（先到呢個分數嗰隊就勝出）</label>
+        <input id="target-score-input" type="number" value="100" min="10" max="999" onchange="updateSettingsSummary()">
+      </div>
+      <p class="note" id="win-mode-note"></p>
+    </div>
+    <div class="setting-block">
+      <h3>比賽設定（請揀四樣）</h3>
+      <label>① 全場做幾耐 — 成場遊戲總時間</label>
+      <select id="duration-input" onchange="updateSettingsSummary()">
+        <option value="5">5 分鐘</option>
+        <option value="10" selected>10 分鐘</option>
+        <option value="15">15 分鐘</option>
+      </select>
+      <p class="note">時間一到就完場，唔理做咗幾多題。</p>
+      <div id="perq-wrap">
+      <label>② 每條題目幾耐 — 每題答題限時</label>
+      <select id="perq-input" onchange="updateSettingsSummary()">
+        <option value="10" selected>10 秒</option>
+        <option value="15">15 秒</option>
+        <option value="20">20 秒</option>
+      </select>
+      <p class="note">每題倒數完就公佈答案。</p>
+      </div>
+      <p class="note" id="perq-free-note" style="display:none">② 每條題目幾耐 — 自由作答模式唔限每題時間，學生按自己速度作答。</p>
+      <label>③ 一共幾多條題目</label>
+      <select id="totalq-input" onchange="updateSettingsSummary()">
+        <option value="5">5 條</option>
+        <option value="10" selected>10 條</option>
+        <option value="15">15 條</option>
+        <option value="20">20 條</option>
+        <option value="30">30 條</option>
+      </select>
+      <p class="note">做完呢個數目就完場。</p>
+      <label>④ 出題方式 — 答完一題之後點出下一題</label>
+      <select id="advance-input" onchange="updateSettingsSummary()">
+        <option value="manual" selected>手動出題（等老師撳「下一題」先出）</option>
+        <option value="auto">自動出題（答案顯示 8 秒後自動出下一題）</option>
+        <option value="free">自由作答（學生自己不停答，答完即跳下一題）</option>
+      </select>
+      <p class="note">手動：答案顯示後停留，等老師講解完撳「下一題」先出。自動：答案顯示 8 秒後自動出下一題，老師都可以隨時撳「下一題」提早跳過。自由：學生自己不停答，答完約 1 秒後自動跳下一題，難度按表現自動調整；唔限每題時間。</p>
+      <p class="summary" id="settings-summary"></p>
+    </div>
+    <div class="row">
+      <div><label>紅組名稱</label><input id="team-red-name" value="紅組"></div>
+      <div><label>藍組名稱</label><input id="team-blue-name" value="藍組"></div>
+      <div><label>每題答啱分數</label><input id="points-input" type="number" value="10" min="1" max="50"></div>
+    </div>
+    <p class="note">自動計分需要老師同學生裝置都上網；如果連唔到，會自動轉做手動加分模式，遊戲唔會停。</p>
+    <button class="btn green" onclick="startTeacherGame()">開波 — 去大螢幕主畫面</button>
+    <button class="btn grey" onclick="showScreen('screen-home')">返回</button>
+    <p class="note">分組提示：名單有兩個班別（例如 1H 同 2H）會按班別分隊；得一個班別就按座號單雙分隊。代號由班別加座號決定（例如 1H 3號 → 小鸚鵡·1H），學生喺手機入返班別同座號就會攞到同一個代號。</p>
+  </div>
+</div>
+
+<!-- 老師主畫面 -->
+<div class="screen" id="screen-teacher-main">
+  <div class="scoreboard">
+    <div class="team red">
+      <h2 id="t-red-name">紅組</h2>
+      <div class="score" id="t-red-score">0</div>
+      <div class="meta"><span id="t-red-correct">答啱 0 人次</span> · <span id="t-red-count"></span></div>
+    </div>
+    <div class="team blue">
+      <h2 id="t-blue-name">藍組</h2>
+      <div class="score" id="t-blue-score">0</div>
+      <div class="meta"><span id="t-blue-correct">答啱 0 人次</span> · <span id="t-blue-count"></span></div>
+    </div>
+  </div>
+  <div class="card" id="t-sync-card">
+    <p class="big" id="t-sync-status" style="margin:4px 0">⏳ 準備緊…</p>
+    <p class="sub" id="t-mode-note"></p>
+    <p class="sub">已加入 <b id="t-joined-count">0</b> / <span id="t-total-count"></span> 人</p>
+    <div class="chips" id="t-joined-chips"></div>
+    <div class="controls">
+      <button class="btn green small" onclick="downloadCSV()">⬇ 下載紀錄 CSV</button>
+      <button class="btn small" onclick="downloadJSON()">⬇ 下載備份 JSON</button>
+    </div>
+    <div id="t-sim-panel" style="display:none">
+      <button class="btn small" onclick="startSimStudent()">🤖 加入模擬學生（自動答題）</button>
+      <p class="note" id="t-sim-status"></p>
+    </div>
+  </div>
+  <div class="qbox">
+    <div class="qnum"><span id="t-qnum">第 1 題</span> · 房間碼 <b id="t-roomcode"></b> · <span id="t-matchinfo"></span></div>
+    <div class="timerbar"><div class="timerfill" id="t-timerfill"></div></div>
+    <div class="timertext" id="t-timertext">10 秒</div>
+    <div class="qtext" id="t-qtext">按「出題」開始</div>
+    <div class="opts" id="t-opts"></div>
+    <div class="explain" id="t-explain" style="display:none"></div>
+  </div>
+  <div class="controls" id="t-free-panel" style="display:none">
+    <p class="big">🐰 自由作答進行中 — 同學自由作答，答得愈多愈好</p>
+    <button class="btn red big" onclick="teacherEndGame()">結束自由作答，公佈賽果</button>
+  </div>
+  <div class="controls" id="t-controls">
+    <button class="btn green big" id="btn-next-q" onclick="teacherNextQuestion()">出第 1 題 ▶</button>
+    <button class="btn small" id="btn-reveal" onclick="teacherReveal()" disabled>提早公佈答案</button>
+    <p class="big" id="t-autoinfo" style="display:none"></p>
+  </div>
+  <div class="controls" id="t-scoring" style="display:none">
+    <p class="big" id="t-scoring-title">今題答啱人數（學生舉起手機畀老師睇 ✅）：</p>
+    <div class="stepper"><span id="t-red-name2">紅組</span>
+      <button onclick="stepCount('red',-1)">−</button><span id="cnt-red">0</span><button onclick="stepCount('red',1)">＋</button>
+      <button onclick="stepCount('red',5)">＋5</button>
+    </div>
+    <div class="stepper"><span id="t-blue-name2">藍組</span>
+      <button onclick="stepCount('blue',-1)">−</button><span id="cnt-blue">0</span><button onclick="stepCount('blue',1)">＋</button>
+      <button onclick="stepCount('blue',5)">＋5</button>
+    </div>
+    <br>
+    <button class="btn green small" id="btn-apply-free" style="display:none" onclick="teacherApplyScoreFree()">加分</button>
+    <p class="note" id="t-scoring-note">設定好答啱人數後，撳上面「下一題 ▶」就會加分並出下一題。</p>
+  </div>
+  <div class="controls">
+    <button class="btn grey small" id="btn-end-early" onclick="teacherEndGame()">提早結束，公佈賽果</button>
+    <button class="btn grey small" onclick="showScreen('screen-home')">離開</button>
+  </div>
+  <div class="card" id="t-records-card">
+    <h3 style="text-align:center">📋 學生紀錄（即時更新）</h3>
+    <div style="overflow-x:auto">
+    <table class="records"><thead><tr><th>代號</th><th>班別</th><th>座號</th><th>姓名</th><th>組別</th><th>已加入</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="t-records-body"><tr><td colspan="9">未有紀錄</td></tr></tbody></table>
+    </div>
+    <p class="note">紀錄會即時 autosave 去呢部機（localStorage），每收到一個已計分答案就 save 一次。完場後可以下載 CSV／JSON 備份。</p>
+  </div>
+  <div class="card">
+    <div class="mascot-wrap" id="mascot-teacher"></div>
+    <p class="note">學生加入方法：學生用手機開同一個檔案 → 揀「我是學生」→ 輸入房間碼 <b id="t-roomcode2"></b> → 輸入自己班別同座號 → 會見到自己嘅代號。每題大螢幕出題嗰陣，學生喺手機按「開始答題」，限時內揀答案。</p>
+    <div class="chips" id="t-roster-chips"></div>
+  </div>
+</div>
+
+<!-- 老師賽果 -->
+<div class="screen" id="screen-teacher-end">
+  <h1>🏆 賽果</h1>
+  <div class="winner" id="end-winner"></div>
+  <div class="card light" style="text-align:center">
+    <p class="big" id="end-scores"></p>
+    <p id="end-detail"></p>
+  </div>
+  <div class="card light" id="end-records-card">
+    <h3>每位學生總分（按總分排）</h3>
+    <div style="overflow-x:auto"><table class="records"><thead><tr><th>排名</th><th>代號</th><th>班別</th><th>座號</th><th>姓名</th><th>組別</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="end-records-body"></tbody></table></div>
+  </div>
+  <div class="controls">
+    <button class="btn green small" onclick="downloadCSV()">⬇ 下載紀錄 CSV</button>
+    <button class="btn small" onclick="downloadJSON()">⬇ 下載備份 JSON</button>
+    <button class="btn grey small" onclick="clearSavedGame()">清除呢局已儲存紀錄</button>
+  </div>
+  <button class="btn green" onclick="teacherRematch()">再玩一次（新房間碼）</button>
+  <button class="btn grey" onclick="showScreen('screen-home')">返回主頁</button>
+</div>
+
+<!-- 學生加入 -->
+<div class="screen" id="screen-student-join">
+  <h2>學生加入</h2>
+  <div class="card">
+    <label>房間碼（大螢幕顯示嘅 4 位數字）</label>
+    <input id="s-room-code" maxlength="4" inputmode="numeric" placeholder="例如 1234">
+    <label>班別（例如 1H）</label>
+    <input id="s-class" maxlength="3" placeholder="例如 1H" style="text-transform:uppercase">
+    <label>座號（例如 3）</label>
+    <input id="s-number" type="number" min="1" max="60" placeholder="例如 3">
+    <p class="note" id="s-net-note">自動計分需要上網；如果連唔到老師主機，會自動轉做手動模式，答完舉起手機畀老師睇就得。</p>
+    <button class="btn green" onclick="studentJoin()">加入比賽</button>
+    <button class="btn grey" onclick="showScreen('screen-home')">返回</button>
+    <p class="note">你嘅代號會由班別同座號決定，同大螢幕上面顯示嘅代號一樣。請唔好用其他同學嘅座號。</p>
+  </div>
+</div>
+
+<!-- 學生答題 -->
+<div class="screen" id="screen-student-play">
+  <p class="sub">房間碼 <b id="s-roomcode-show"></b></p>
+  <div class="mascot-wrap" id="mascot-student"></div>
+  <div style="text-align:center"><span class="cheer" id="s-cheer"></span></div>
+  <p class="codename" id="s-codename">—</p>
+  <p class="sub" id="s-sync-status">未連接</p>
+  <p class="sub" id="s-team-scores"></p>
+  <p class="sub" id="s-mode-show"></p>
+  <p class="level-line" id="s-level-show" style="display:none">難度：第 1 級</p>
+  <p class="big">我嘅分數：<b id="s-myscore">0</b> · 答啱 <b id="s-mycorrect">0</b> 題</p>
+  <div class="qbox">
+    <div class="qnum"><span id="s-qnum">第 1 題</span> · <span id="s-perq-show">限時 10 秒</span></div>
+    <div class="timerbar"><div class="timerfill" id="s-timerfill"></div></div>
+    <div class="timertext" id="s-timertext">未開始</div>
+    <div class="qtext" id="s-qtext">等老師出題…<br><span style="font-size:22px">大螢幕顯示第幾題，你就喺下面揀第幾題</span></div>
+    <div class="opts" id="s-opts"></div>
+    <div class="explain" id="s-explain" style="display:none"></div>
+  </div>
+  <div class="card" id="s-end-panel" style="display:none">
+    <h2>🏆 完場</h2>
+    <p class="big" id="s-end-title"></p>
+    <p class="big" id="s-end-myscore"></p>
+    <p id="s-end-teamscores" style="text-align:center"></p>
+    <p class="note">你嘅成績已經記錄喺老師嗰邊。</p>
+  </div>
+  <div class="controls" id="s-manual-controls">
+    <label style="color:#0f172a">題號：</label>
+    <input id="s-qnum-input" type="number" min="1" max="60" value="1" style="max-width:120px;display:inline-block">
+    <button class="btn green small" id="btn-s-start" onclick="studentStartQuestion()">開始答題</button>
+    <button class="btn small" onclick="studentNextQ()">下一題</button>
+  </div>
+  <div class="controls" id="s-free-controls" style="display:none">
+    <button class="btn green big" id="btn-s-free-start" onclick="studentFreeStartQuestion()">開始自由作答 ▶</button>
+  </div>
+  <div class="controls">
+    <button class="btn grey small" onclick="showScreen('screen-home')">離開</button>
+  </div>
+  <p class="sub">答啱 10 分，答得快有速度獎分（最多 +5 分），分數會自動傳返大螢幕。如果顯示未連接，答完舉起手機畀老師睇，老師會手動幫你加分。</p>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- 工具 ---------- */
+function mulberry32(seed){ let a = seed >>> 0; return function(){ a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function ri(rng, lo, hi){ return lo + Math.floor(rng() * (hi - lo + 1)); }
+function pick(rng, arr){ return arr[Math.floor(rng() * arr.length)]; }
+function shuffle(rng, arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ const t = a % b; a = b; b = t; } return a || 1; }
+function fmtInt(n){ return n < 0 ? "−" + Math.abs(n) : String(n); }
+function paren(n){ return n < 0 ? "(" + fmtInt(n) + ")" : String(n); }
+function fmtFrac(n, d){ // n/d, d > 0, 約簡；假分數化帶分數
+  if (d < 0){ n = -n; d = -d; }
+  const g = gcd(n, d); n /= g; d /= g;
+  const neg = n < 0; n = Math.abs(n);
+  let s;
+  if (n % d === 0) s = String(n / d);
+  else if (n > d) s = Math.floor(n / d) + " " + (n % d) + "/" + d;
+  else s = n + "/" + d;
+  return neg ? "−" + s : s;
+}
+function fracParts(s){ // "a/b" 或整數 -> {n,d}
+  if (s.indexOf("/") === -1) return { n: parseInt(s, 10), d: 1 };
+  const p = s.split("/"); return { n: parseInt(p[0], 10), d: parseInt(p[1], 10) };
+}
+function fracAdd(a, b, sign){ // a,b 為 {n,d}；sign +1/-1
+  const n = a.n * b.d + sign * b.n * a.d, d = a.d * b.d;
+  return { n: n, d: d };
+}
+function fracVal(f){ return f.n / f.d; }
+function uniqOpts(correct, distractors){
+  const seen = {}; const out = [];
+  const all = [correct].concat(distractors);
+  for (const o of all){ if (seen[o] === undefined){ seen[o] = 1; out.push(o); } }
+  return out;
+}
+
+/* ---------- 代號 ---------- */
+const ANIMALS = ["小鸚鵡","大笨象","飛天豬","懶樹熊","快閃兔","慢吞龜","機靈猴","威猛獅","溫柔羊","跳跳蛙","勤力蟻","雪白鵝","花斑豹","棕熊仔","企鵝仔","海豚仔","鯊魚仔","章魚哥","蝸牛仔","蜜蜂仔","蝴蝶仔","獨角獸","小龍仔","鳳凰仔","熊貓仔","考拉仔","袋鼠仔","駱駝仔","斑馬仔","長頸鹿","河馬仔","犀牛仔","鱷魚仔","眼鏡蛇","孔雀仔","貓頭鷹"];
+function codenameFor(cls, num){
+  const animal = ANIMALS[(num - 1) % ANIMALS.length];
+  return animal + "·" + cls;
+}
+
+/* ---------- 吉祥物 Usagi（原創 SVG：金髮雙馬尾少女＋兔耳，唔係官方圖片） ---------- */
+function usagiSVG(size){
+  const h = Math.round(size * 1.1);
+  return '<svg width="' + size + '" height="' + h + '" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="吉祥物 Usagi">'
+    + '<ellipse cx="70" cy="26" rx="11" ry="28" fill="#fff" stroke="#f9a8d4" stroke-width="2" transform="rotate(-12 70 26)"/>'
+    + '<ellipse cx="70" cy="28" rx="5" ry="18" fill="#f9a8d4" transform="rotate(-12 70 28)"/>'
+    + '<ellipse cx="130" cy="26" rx="11" ry="28" fill="#fff" stroke="#f9a8d4" stroke-width="2" transform="rotate(12 130 26)"/>'
+    + '<ellipse cx="130" cy="28" rx="5" ry="18" fill="#f9a8d4" transform="rotate(12 130 28)"/>'
+    + '<ellipse cx="34" cy="108" rx="20" ry="36" fill="#fcd34d"/>'
+    + '<ellipse cx="166" cy="108" rx="20" ry="36" fill="#fcd34d"/>'
+    + '<circle cx="50" cy="74" r="6" fill="#ec4899"/>'
+    + '<circle cx="150" cy="74" r="6" fill="#ec4899"/>'
+    + '<circle cx="100" cy="92" r="54" fill="#fcd34d"/>'
+    + '<circle cx="100" cy="100" r="44" fill="#ffe0bd"/>'
+    + '<path d="M57 108 Q55 58 100 54 Q145 58 143 108 Q136 84 122 86 Q116 72 100 74 Q84 72 78 86 Q64 84 57 108 Z" fill="#fcd34d"/>'
+    + '<path d="M126 50 L104 38 L106 62 Z" fill="#ec4899"/>'
+    + '<path d="M126 50 L148 38 L146 62 Z" fill="#ec4899"/>'
+    + '<circle cx="126" cy="50" r="6" fill="#db2777"/>'
+    + '<ellipse cx="82" cy="104" rx="7" ry="10" fill="#1e3a8a"/>'
+    + '<ellipse cx="118" cy="104" rx="7" ry="10" fill="#1e3a8a"/>'
+    + '<circle cx="84" cy="100" r="2.5" fill="#fff"/>'
+    + '<circle cx="120" cy="100" r="2.5" fill="#fff"/>'
+    + '<path d="M74 88 Q82 84 90 88" stroke="#b45309" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M110 88 Q118 84 126 88" stroke="#b45309" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="68" cy="120" r="6" fill="#fda4af" opacity="0.7"/>'
+    + '<circle cx="132" cy="120" r="6" fill="#fda4af" opacity="0.7"/>'
+    + '<path d="M94 124 Q100 130 106 124" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M80 148 L120 148 L134 204 L66 204 Z" fill="#f9a8d4"/>'
+    + '<path d="M84 148 L100 164 L116 148 L116 156 L100 170 L84 156 Z" fill="#fff"/>'
+    + '<path d="M80 152 Q64 170 66 186" stroke="#ffe0bd" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    + '<path d="M120 152 Q136 170 134 186" stroke="#ffe0bd" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    + '<ellipse cx="86" cy="206" rx="10" ry="5" fill="#f472b6"/>'
+    + '<ellipse cx="114" cy="206" rx="10" ry="5" fill="#f472b6"/>'
+    + '</svg>';
+}
+const CHEERS = ["好叻呀！🎉", "答啱喇！繼續加油！💪", "太勁喇！🌟", "叻叻！再下一城！🐰", "Usagi 都話你勁！✨"];
+function showCheer(){
+  const w = $("mascot-student"); if (!w) return;
+  const c = $("s-cheer"); if (!c) return;
+  c.textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+  c.style.display = "inline-block";
+  w.classList.remove("usagi-jump"); void w.offsetWidth; w.classList.add("usagi-jump");
+  clearTimeout(S.cheerTimer);
+  S.cheerTimer = setTimeout(function(){ c.style.display = "none"; }, 2200);
+}
+
+/* ---------- 名單解析 ---------- */
+function parseRoster(text){
+  const students = [];
+  const lines = text.split(/\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  lines.forEach(function(line, idx){
+    const clsM = line.match(/([1-6])\s*([A-Za-z])/);
+    const numM = line.match(/(\d+)\s*號/);
+    const nameM = line.replace(/[0-9A-Za-z號\s]/g, "");
+    const cls = clsM ? (clsM[1] + clsM[2].toUpperCase()) : "";
+    const num = numM ? parseInt(numM[1], 10) : (idx + 1);
+    const name = nameM || ("學生" + (idx + 1));
+    students.push({ cls: cls || "—", num: num, name: name, codename: codenameFor(cls || "—", num) });
+  });
+  return students;
+}
+
+/* ---------- 題目產生器（答案由運算得出） ---------- */
+function makeOptions(rng, correct, distractorFns){
+  let opts = [correct];
+  for (const fn of distractorFns){ const v = fn(); if (v !== correct && opts.indexOf(v) === -1) opts.push(v); }
+  // 備用干擾項，確保有 4 個不同選項
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 50){
+    const v = String(parseInt(correct, 10) + ri(rng, -5, 5));
+    if (opts.indexOf(v) === -1) opts.push(v);
+  }
+  opts = shuffle(rng, opts);
+  return { opts: opts, ans: opts.indexOf(correct) };
+}
+function genIntAddSub(rng){
+  const a = ri(rng, -20, 20) || 5, b = ri(rng, -20, 20) || -3;
+  const op = pick(rng, ["+", "−"]);
+  const val = op === "+" ? a + b : a - b;
+  const q = paren(a) + " " + op + " " + paren(b) + " = ?";
+  const o = makeOptions(rng, String(val), [
+    function(){ return String(-val); },
+    function(){ return String(op === "+" ? a - b : a + b); },
+    function(){ return String(val + (rng() < 0.5 ? 2 : -2)); }
+  ]);
+  return { q: q, opts: o.opts, ans: o.ans, exp: "計法：" + paren(a) + " " + op + " " + paren(b) + " = " + val + "。" };
+}
+function genIntMulDiv(rng){
+  const a = ri(rng, -12, 12) || 4, b = pick(rng, [-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]);
+  if (rng() < 0.5){
+    const val = a * b;
+    const q = paren(a) + " × " + paren(b) + " = ?";
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(-val); },
+      function(){ return String(val + b); },
+      function(){ return String(a + b); }
+    ]);
+    return { q: q, opts: o.opts, ans: o.ans, exp: "負負得正，負正得負：" + paren(a) + " × " + paren(b) + " = " + val + "。" };
+  }
+  const prod = a * b;
+  const q = paren(prod) + " ÷ " + paren(b) + " = ?";
+  const o = makeOptions(rng, String(a), [
+    function(){ return String(-a); },
+    function(){ return String(a + 1); },
+    function(){ return String(a - 1); }
+  ]);
+  return { q: q, opts: o.opts, ans: o.ans, exp: paren(prod) + " ÷ " + paren(b) + " = " + a + "。" };
+}
+function genIntMixed(rng){
+  const nz = function(lo, hi){ let v = 0; while (v === 0 || v === 1 || v === -1) v = ri(rng, lo, hi); return v; };
+  const a = ri(rng, -9, 9) || 3, b = nz(-9, 9), c = nz(-6, 6);
+  const kind = ri(rng, 0, 2);
+  let q, val, exp;
+  if (kind === 0){ val = a + b * c; q = paren(a) + " + " + paren(b) + " × " + paren(c) + " = ?"; exp = "先乘後加：" + paren(b) + " × " + paren(c) + " = " + (b * c) + "，再加 " + paren(a) + " 得 " + val + "。"; }
+  else if (kind === 1){ val = (a - b) * c; q = "(" + paren(a) + " − " + paren(b) + ") × " + paren(c) + " = ?"; exp = "先計括號：" + paren(a) + " − " + paren(b) + " = " + (a - b) + "，再乘 " + paren(c) + " 得 " + val + "。"; }
+  else { val = a - b * c; q = paren(a) + " − " + paren(b) + " × " + paren(c) + " = ?"; exp = "先乘後減：" + paren(b) + " × " + paren(c) + " = " + (b * c) + "，再減得 " + val + "。"; }
+  const o = makeOptions(rng, String(val), [
+    function(){ return String(-val); },
+    function(){ return String(val + 2); },
+    function(){ return String(a + b + c); }
+  ]);
+  return { q: q, opts: o.opts, ans: o.ans, exp: exp };
+}
+function genRationalCompare(rng){
+  const pool = [-2.5, -1.2, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1.25, 1.5, 2, -3, 3.5];
+  const vals = shuffle(rng, pool).slice(0, 4);
+  const askMax = rng() < 0.5;
+  const target = askMax ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+  const fmt = function(v){ return v === 0 ? "0" : (v < 0 ? "−" + Math.abs(v) : String(v)); };
+  const opts = shuffle(rng, vals.map(fmt));
+  return { q: "下列哪個數" + (askMax ? "最大" : "最小") + "？", opts: opts, ans: opts.indexOf(fmt(target)), exp: "由小至大排列：" + vals.slice().sort(function(x, y){ return x - y; }).map(fmt).join(" ＜ ") + "。" };
+}
+function genOpposite(rng){
+  // 相反數只用文字問
+  const a = ri(rng, 2, 15);
+  if (rng() < 0.5){
+    const o = makeOptions(rng, String(a), [
+      function(){ return String(-a); },
+      function(){ return String(a + 1); },
+      function(){ return String(a - 1); }
+    ]);
+    return { q: "−" + a + " 的相反數是？", opts: o.opts, ans: o.ans, exp: "−" + a + " 的相反數是 " + a + "。" };
+  }
+  const o = makeOptions(rng, String(a), [
+    function(){ return String(-a); },
+    function(){ return String(a + 1); },
+    function(){ return String(a - 1); }
+  ]);
+  return { q: "−(−" + a + ") = ?", opts: o.opts, ans: o.ans, exp: "−(−" + a + ") 係 −" + a + " 嘅相反數，即 " + a + "。" };
+}
+function randFrac(rng, maxD){
+  const d = pick(rng, [2, 3, 4, 5, 6, 8, 10, 12].filter(function(x){ return x <= maxD; }));
+  const n = ri(rng, 1, d - 1);
+  return { n: n, d: d };
+}
+function genFracAddSub(rng){
+  const a = randFrac(rng, 12);
+  let b = randFrac(rng, 12);
+  let guard0 = 0;
+  while (fracVal(a) === fracVal(b) && guard0++ < 20) b = randFrac(rng, 12);
+  const op = pick(rng, ["+", "−"]);
+  let res = fracAdd(a, b, op === "+" ? 1 : -1);
+  if (res.n < 0){ const t = { n: a.n, d: a.d }; a.n = b.n; a.d = b.d; b.n = t.n; b.d = t.d; res = fracAdd(a, b, -1); }
+  const correct = fmtFrac(res.n, res.d);
+  const wrong1 = fmtFrac(a.n + b.n, a.d + b.d);
+  const wrong2 = fmtFrac(res.n + 1, res.d);
+  const wrong3 = fmtFrac(a.n + b.n, a.d * b.d);
+  let opts = uniqOpts(correct, [wrong1, wrong2, wrong3]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 40){ const v = fmtFrac(res.n + ri(rng, 1, 3), res.d); if (opts.indexOf(v) === -1) opts.push(v); }
+  opts = shuffle(rng, opts);
+  const q = fmtFrac(a.n, a.d) + " " + op + " " + fmtFrac(b.n, b.d) + " = ?";
+  return { q: q, opts: opts, ans: opts.indexOf(correct), exp: "先通分母再計：答案係 " + correct + "（已約簡）。" };
+}
+function genFracMulDiv(rng){
+  const a = randFrac(rng, 9), b = randFrac(rng, 9);
+  if (rng() < 0.5){
+    const res = { n: a.n * b.n, d: a.d * b.d };
+    const correct = fmtFrac(res.n, res.d);
+    let opts = uniqOpts(correct, [fmtFrac(a.n * b.d, a.d * b.n), fmtFrac(res.n + 1, res.d), fmtFrac(a.n + b.n, a.d + b.d)]);
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 40){ const v = fmtFrac(res.n + ri(rng, 1, 3), res.d); if (opts.indexOf(v) === -1) opts.push(v); }
+    opts = shuffle(rng, opts);
+    return { q: fmtFrac(a.n, a.d) + " × " + fmtFrac(b.n, b.d) + " = ?", opts: opts, ans: opts.indexOf(correct), exp: "分子乘分子，分母乘分母，再約簡：答案係 " + correct + "。" };
+  }
+  const res = { n: a.n * b.d, d: a.d * b.n };
+  const correct = fmtFrac(res.n, res.d);
+  let opts = uniqOpts(correct, [fmtFrac(a.n * b.n, a.d * b.d), fmtFrac(res.n + 1, res.d), fmtFrac(a.n * b.d + 1, a.d * b.n)]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 40){ const v = fmtFrac(res.n + ri(rng, 1, 3), res.d); if (opts.indexOf(v) === -1) opts.push(v); }
+  opts = shuffle(rng, opts);
+  return { q: fmtFrac(a.n, a.d) + " ÷ " + fmtFrac(b.n, b.d) + " = ?", opts: opts, ans: opts.indexOf(correct), exp: "除以一個分數，即乘以佢嘅倒數，再約簡：答案係 " + correct + "。" };
+}
+function genFracDecimal(rng){
+  const pairs = [[0.25, "1/4"], [0.5, "1/2"], [0.75, "3/4"], [0.2, "1/5"], [0.4, "2/5"], [0.6, "3/5"], [0.8, "4/5"], [0.125, "1/8"], [0.375, "3/8"], [0.625, "5/8"], [0.1, "1/10"], [0.3, "3/10"]];
+  const p = pick(rng, pairs);
+  if (rng() < 0.5){
+    const others = shuffle(rng, pairs.filter(function(x){ return x[0] !== p[0]; })).slice(0, 3).map(function(x){ return x[1]; });
+    const opts = shuffle(rng, [p[1]].concat(others));
+    return { q: p[0] + " = ?", opts: opts, ans: opts.indexOf(p[1]), exp: p[0] + " = " + p[1] + "。" };
+  }
+  const others = shuffle(rng, pairs.filter(function(x){ return x[0] !== p[0]; })).slice(0, 3).map(function(x){ return String(x[0]); });
+  const opts = shuffle(rng, [String(p[0])].concat(others));
+  return { q: p[1] + " = ?", opts: opts, ans: opts.indexOf(String(p[0])), exp: p[1] + " = " + p[0] + "。" };
+}
+function genMixedNum(rng){
+  let p1 = { w: ri(rng, 1, 3), f: randFrac(rng, 6) };
+  let p2 = { w: ri(rng, 1, 3), f: randFrac(rng, 6) };
+  let guard0 = 0;
+  while ((p1.w * p1.f.d + p1.f.n) * p2.f.d === (p2.w * p2.f.d + p2.f.n) * p1.f.d && guard0++ < 20) p2 = { w: ri(rng, 1, 3), f: randFrac(rng, 6) };
+  const op = pick(rng, ["+", "−"]);
+  let a = { n: p1.w * p1.f.d + p1.f.n, d: p1.f.d }, b = { n: p2.w * p2.f.d + p2.f.n, d: p2.f.d };
+  if (op === "−" && fracVal(a) < fracVal(b)){ const t = a; a = b; b = t; const tp = p1; p1 = p2; p2 = tp; }
+  const res = fracAdd(a, b, op === "+" ? 1 : -1);
+  const correct = fmtFrac(res.n, res.d);
+  const disp = function(p){ return p.w + " " + fmtFrac(p.f.n, p.f.d); };
+  const q = disp(p1) + " " + op + " " + disp(p2) + " = ?";
+  let opts = uniqOpts(correct, [fmtFrac(res.n + 1, res.d), fmtFrac(res.n, res.d + 1), fmtFrac(Math.abs(res.n - 2), res.d)]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 40){ const v = fmtFrac(res.n + ri(rng, 1, 3), res.d); if (opts.indexOf(v) === -1) opts.push(v); }
+  opts = shuffle(rng, opts);
+  return { q: q, opts: opts, ans: opts.indexOf(correct), exp: "先化做假分數，通分母再計，答案約簡後係 " + correct + "。" };
+}
+const GENERATORS = [genIntAddSub, genIntMulDiv, genIntMixed, genRationalCompare, genOpposite, genFracAddSub, genFracMulDiv, genFracDecimal, genMixedNum];
+function buildQuestions(seed, count){
+  const rng = mulberry32(seed);
+  const qs = [];
+  // 題型順序固定用 60 題嚟洗牌，唔理今次要幾多條——咁無論老師要 5 條定學生拎 60 條，頭 N 條都係一樣，兩邊先會見到同一題序
+  const order = [];
+  for (let i = 0; i < 60; i++) order.push(GENERATORS[i % GENERATORS.length]);
+  const shuffled = shuffle(rng, order);
+  for (let i = 0; i < count; i++) qs.push(shuffled[i](rng));
+  return qs;
+}
+
+/* ---------- 自由作答：難度自適應產生器（第 1–7 級，由淺入深） ---------- */
+function fmtDec(n){
+  const v = parseFloat(n.toFixed(2));
+  return v < 0 ? "−" + Math.abs(v) : String(v);
+}
+function fracFromDec(x){ return { n: Math.round(x * 100), d: 100 }; }
+function fracMul(a, b){ return { n: a.n * b.n, d: a.d * b.d }; }
+function fracDiv(a, b){ return { n: a.n * b.d, d: a.d * b.n }; }
+function genFreeL1(rng){
+  // 第 1 級：一位整數，兩個數，只用加法（例如 4+7）
+  const a = ri(rng, 1, 9), b = ri(rng, 1, 9);
+  const val = a + b;
+  const o = makeOptions(rng, String(val), [
+    function(){ return String(val + 1); },
+    function(){ return String(val - 1); },
+    function(){ return String(Math.abs(a - b)); }
+  ]);
+  return { q: a + " + " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " + " + b + " = " + val + "。" };
+}
+function genFreeL2(rng){
+  // 第 2 級：一位整數，兩個數，加減法（例如 9−4）
+  const a = ri(rng, 1, 9), b = ri(rng, 1, 9);
+  if (rng() < 0.5){
+    const val = a + b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(val + 1); },
+      function(){ return String(val - 1); },
+      function(){ return String(Math.abs(a - b)); }
+    ]);
+    return { q: a + " + " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " + " + b + " = " + val + "。" };
+  }
+  const val = a - b;
+  const o = makeOptions(rng, String(val), [
+    function(){ return String(a + b); },
+    function(){ return String(val + 1); },
+    function(){ return String(val - 1); }
+  ]);
+  return { q: a + " − " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " − " + b + " = " + val + "。" };
+}
+function genFreeL3(rng){
+  // 第 3 級：一位整數，兩個數，加減乘除四種齊（例如 6×7、8÷2）
+  const kind = ri(rng, 0, 3);
+  const a = ri(rng, 1, 9), b = ri(rng, 1, 9);
+  if (kind === 0){ return genFreeL1(rng); }
+  if (kind === 1){
+    const val = a - b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(a + b); },
+      function(){ return String(val + 1); },
+      function(){ return String(val - 1); }
+    ]);
+    return { q: a + " − " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " − " + b + " = " + val + "。" };
+  }
+  if (kind === 2){
+    const val = a * b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(val + 2); },
+      function(){ return String(val - 2); },
+      function(){ return String(a + b); }
+    ]);
+    return { q: a + " × " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " × " + b + " = " + val + "。" };
+  }
+  const div = ri(rng, 2, 9), quo = ri(rng, 2, 9);
+  const dividend = div * quo;
+  const o = makeOptions(rng, String(quo), [
+    function(){ return String(quo + 1); },
+    function(){ return String(quo - 1); },
+    function(){ return String(div); }
+  ]);
+  return { q: dividend + " ÷ " + div + " = ?", opts: o.opts, ans: o.ans, exp: dividend + " ÷ " + div + " = " + quo + "。" };
+}
+function genFreeL4(rng){
+  // 第 4 級：兩位整數，兩個數，四則齊（例如 24+19、52−27、13×5、84÷7）
+  const kind = ri(rng, 0, 3);
+  if (kind === 0){
+    const a = ri(rng, 10, 99), b = ri(rng, 10, 99);
+    const val = a + b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(val + 10); },
+      function(){ return String(val - 10); },
+      function(){ return String(Math.abs(a - b)); }
+    ]);
+    return { q: a + " + " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " + " + b + " = " + val + "。" };
+  }
+  if (kind === 1){
+    const a = ri(rng, 20, 99), b = ri(rng, 10, a - 5);
+    const val = a - b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(a + b); },
+      function(){ return String(val + 10); },
+      function(){ return String(val - 10); }
+    ]);
+    return { q: a + " − " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " − " + b + " = " + val + "。" };
+  }
+  if (kind === 2){
+    const a = ri(rng, 11, 19), b = ri(rng, 2, 9);
+    const val = a * b;
+    const o = makeOptions(rng, String(val), [
+      function(){ return String(val + 10); },
+      function(){ return String(val - 10); },
+      function(){ return String(val + b); }
+    ]);
+    return { q: a + " × " + b + " = ?", opts: o.opts, ans: o.ans, exp: a + " × " + b + " = " + val + "。" };
+  }
+  const div = ri(rng, 3, 12), quo = ri(rng, 3, 12);
+  const dividend = div * quo;
+  const o = makeOptions(rng, String(quo), [
+    function(){ return String(quo + 1); },
+    function(){ return String(quo - 1); },
+    function(){ return String(div); }
+  ]);
+  return { q: dividend + " ÷ " + div + " = ?", opts: o.opts, ans: o.ans, exp: dividend + " ÷ " + div + " = " + quo + "。" };
+}
+function genFreeL5(rng){
+  // 第 5 級：兩位整數，三個數，混合運算，先乘除後加減（例如 15+6×3、40−12÷4）
+  const kind = ri(rng, 0, 3);
+  let q, val, exp, mistake;
+  if (kind === 0){
+    const a = ri(rng, 10, 99), b = ri(rng, 2, 9), c = ri(rng, 2, 9);
+    val = a + b * c; mistake = a + b + c;
+    q = a + " + " + b + " × " + c + " = ?";
+    exp = "先乘除後加減：" + b + " × " + c + " = " + (b * c) + "，" + a + " + " + (b * c) + " = " + val + "。";
+  } else if (kind === 1){
+    let a, b, c, guard = 0;
+    do {
+      a = ri(rng, 30, 99); b = ri(rng, 4, 12); c = ri(rng, 2, 9);
+      val = a - b * c; guard++;
+    } while (val <= 0 && guard < 30);
+    if (val <= 0){ a = 50; b = 3; c = 4; val = 38; }
+    mistake = a - b - c;
+    q = a + " − " + b + " × " + c + " = ?";
+    exp = "先乘除後加減：" + b + " × " + c + " = " + (b * c) + "，" + a + " − " + (b * c) + " = " + val + "。";
+  } else if (kind === 2){
+    const b = ri(rng, 3, 12), c = ri(rng, 2, 9), d = ri(rng, 10, 60);
+    const a = b * c;
+    val = a + d; mistake = a + c + d;
+    q = b + " × " + c + " + " + d + " = ?";
+    exp = "先乘除後加減：" + b + " × " + c + " = " + a + "，" + a + " + " + d + " = " + val + "。";
+  } else {
+    const b = ri(rng, 4, 12), c = ri(rng, 2, 9), a = b * c;
+    const d = ri(rng, 5, 40);
+    val = a + d;
+    mistake = a - c + d;
+    q = b + " × " + c + " + " + d + " = ?";
+    exp = "先乘除後加減：" + b + " × " + c + " = " + a + "，" + a + " + " + d + " = " + val + "。";
+  }
+  const o = makeOptions(rng, String(val), [
+    function(){ return String(mistake); },
+    function(){ return String(val + 10); },
+    function(){ return String(val - 10); }
+  ]);
+  return { q: q, opts: o.opts, ans: o.ans, exp: exp };
+}
+function genFreeDecimal(rng){
+  // 小數四則（第 6 級用）：兩個數，答案由程式計出
+  const kind = ri(rng, 0, 3);
+  let q, correct, exp;
+  if (kind === 0){
+    const d1 = ri(rng, 2, 29) / 10, d2 = ri(rng, 2, 29) / 10;
+    const cv = (d1 * 10 + d2 * 10) / 10;
+    correct = fmtDec(cv);
+    q = fmtDec(d1) + " + " + fmtDec(d2) + " = ?";
+    exp = fmtDec(d1) + " + " + fmtDec(d2) + " = " + correct + "。";
+    let opts = uniqOpts(correct, [fmtDec(cv + 0.1), fmtDec(cv - 0.1), fmtDec(cv + 1)]);
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 40){ const v = fmtDec(cv + (guard + 1) * 0.1); if (opts.indexOf(v) === -1) opts.push(v); }
+    opts = shuffle(rng, opts);
+    return { q: q, opts: opts, ans: opts.indexOf(correct), exp: exp };
+  }
+  if (kind === 1){
+    const d1 = ri(rng, 2, 29) / 10, d2 = ri(rng, 2, 29) / 10;
+    const cv = (d1 * 10 - d2 * 10) / 10;
+    correct = fmtDec(cv);
+    q = fmtDec(d1) + " − " + fmtDec(d2) + " = ?";
+    exp = fmtDec(d1) + " − " + fmtDec(d2) + " = " + correct + "。";
+    let opts = uniqOpts(correct, [fmtDec(-cv), fmtDec(cv + 0.1), fmtDec(cv - 0.1)]);
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 40){ const v = fmtDec(cv + (guard + 1) * 0.1); if (opts.indexOf(v) === -1) opts.push(v); }
+    opts = shuffle(rng, opts);
+    return { q: q, opts: opts, ans: opts.indexOf(correct), exp: exp };
+  }
+  if (kind === 2){
+    const d = ri(rng, 2, 29) / 10, k = ri(rng, 2, 9);
+    const val = (Math.round(d * 10) * k) / 10;
+    correct = fmtDec(val);
+    q = fmtDec(d) + " × " + k + " = ?";
+    exp = fmtDec(d) + " × " + k + " = " + correct + "。";
+    let opts = uniqOpts(correct, [fmtDec(val + 0.1 * k), fmtDec(val - 0.1 * k), fmtDec(val + 1)]);
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 40){ const v = fmtDec(val + (guard + 1) * 0.1); if (opts.indexOf(v) === -1) opts.push(v); }
+    opts = shuffle(rng, opts);
+    return { q: q, opts: opts, ans: opts.indexOf(correct), exp: exp };
+  }
+  const k = ri(rng, 2, 9), qt = ri(rng, 2, 9);
+  const dvd = (k * qt) / 10;
+  const cv2 = qt / 10;
+  correct = fmtDec(cv2);
+  q = fmtDec(dvd) + " ÷ " + k + " = ?";
+  exp = fmtDec(dvd) + " ÷ " + k + " = " + correct + "。";
+  let opts = uniqOpts(correct, [fmtDec(cv2 + 0.1), fmtDec(cv2 - 0.1), fmtDec(cv2 + 1)]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 40){ const v = fmtDec(cv2 + (guard + 1) * 0.1); if (opts.indexOf(v) === -1) opts.push(v); }
+  opts = shuffle(rng, opts);
+  return { q: q, opts: opts, ans: opts.indexOf(correct), exp: exp };
+}
+function genFreeL6(rng){
+  // 第 6 級：分數／小數，兩個數，四則齊（例如 1/2+1/4、0.6×5、3/4÷1/2）
+  if (rng() < 0.5) return genFreeDecimal(rng);
+  const kind = rng() < 0.5 ? "add" : "mul";
+  if (kind === "add") return genFracAddSub(rng);
+  return genFracMulDiv(rng);
+}
+function genFreeL7(rng){
+  // 第 7 級：混合（整數＋分數＋小數），三個數，四則齊（例如 1.5+1/2×4）
+  const fracs = [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 5 }, { n: 2, d: 5 }, { n: 1, d: 3 }, { n: 2, d: 3 }];
+  const decs = [0.5, 1.5, 2.5, 0.25, 0.75, 0.2, 0.4, 1.2];
+  let q, val = null, exp, mistake;
+  for (let guard = 0; guard < 40 && !val; guard++){
+    const kind = ri(rng, 0, 2);
+    if (kind === 0){
+      const a = ri(rng, 2, 9), f = fracs[ri(rng, 0, fracs.length - 1)], k = ri(rng, 2, 6);
+      const fk = fracMul(f, { n: k, d: 1 });
+      val = fracAdd({ n: a, d: 1 }, fk, 1);
+      mistake = { n: a + f.n, d: f.d };
+      q = a + " + " + fmtFrac(f.n, f.d) + " × " + k + " = ?";
+      exp = "先乘除後加減：" + fmtFrac(f.n, f.d) + " × " + k + " = " + fmtFrac(fk.n, fk.d) + "，" + a + " + " + fmtFrac(fk.n, fk.d) + " = " + fmtFrac(val.n, val.d) + "。";
+    } else if (kind === 1){
+      const d = decs[ri(rng, 0, decs.length - 1)], f = fracs[ri(rng, 0, fracs.length - 1)], k = ri(rng, 2, 6);
+      const df = fracFromDec(d), fk = fracMul(f, { n: k, d: 1 });
+      val = fracAdd(df, fk, 1);
+      mistake = { n: 1, d: 1 };
+      q = fmtDec(d) + " + " + fmtFrac(f.n, f.d) + " × " + k + " = ?";
+      exp = "先乘除後加減：" + fmtFrac(f.n, f.d) + " × " + k + " = " + fmtFrac(fk.n, fk.d) + "，" + fmtDec(d) + " + " + fmtFrac(fk.n, fk.d) + " = " + fmtFrac(val.n, val.d) + "。";
+    } else {
+      const d = decs[ri(rng, 0, decs.length - 1)], f = fracs[ri(rng, 0, fracs.length - 1)], k = ri(rng, 2, 6);
+      const df = fracFromDec(d), fk = fracDiv(f, { n: k, d: 1 });
+      val = fracAdd(df, fk, 1);
+      mistake = { n: 1, d: 1 };
+      q = fmtDec(d) + " + " + fmtFrac(f.n, f.d) + " ÷ " + k + " = ?";
+      exp = "先乘除後加減：" + fmtFrac(f.n, f.d) + " ÷ " + k + " = " + fmtFrac(fk.n, fk.d) + "，" + fmtDec(d) + " + " + fmtFrac(fk.n, fk.d) + " = " + fmtFrac(val.n, val.d) + "。";
+    }
+    if (val && (val.n <= 0 || val.d <= 0 || isNaN(fracVal(val)))) val = null;
+  }
+  if (!val){
+    val = { n: 7, d: 2 }; mistake = { n: 8, d: 1 };
+    q = "1.5 + 1/2 × 4 = ?";
+    exp = "先乘除後加減：1/2 × 4 = 2，1.5 + 2 = 3 1/2。";
+  }
+  const correct = fmtFrac(val.n, val.d);
+  const mStr = fmtFrac(mistake.n, mistake.d);
+  const plus1 = fmtFrac(val.n + val.d, val.d);
+  const minus1 = fracVal(val) > 1 ? fmtFrac(val.n - val.d, val.d) : fmtFrac(val.n + 2 * val.d, val.d);
+  let opts = uniqOpts(correct, [mStr, plus1, minus1]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 40){ const v = fmtFrac(val.n + (guard + 1) * val.d, val.d); if (opts.indexOf(v) === -1) opts.push(v); }
+  opts = shuffle(rng, opts);
+  return { q: q, opts: opts, ans: opts.indexOf(correct), exp: exp };
+}
+function genFreeQuestion(level, rng){
+  switch (level){
+    case 1: return genFreeL1(rng);
+    case 2: return genFreeL2(rng);
+    case 3: return genFreeL3(rng);
+    case 4: return genFreeL4(rng);
+    case 5: return genFreeL5(rng);
+    case 6: return genFreeL6(rng);
+    default: return genFreeL7(rng);
+  }
+}
+
+/* ---------- 狀態 ---------- */
+const T = { students: [], red: [], blue: [], questions: [], qIndex: -1, timer: null, timeLeft: 10, revealed: false, redScore: 0, blueScore: 0, redCorrect: 0, blueCorrect: 0, cntRed: 0, cntBlue: 0, points: 10, winMode: "target", winValue: 100, matchEndsAt: 0, matchTimer: null, over: false, advanceMode: "manual", scoreApplied: false, autoTimer: null, autoLeft: 0 };
+const S = { code: "", cls: "", num: 0, codename: "", questions: [], qIndex: 0, timer: null, timeLeft: 10, answered: false, myScore: 0, myCorrect: 0, advanceMode: "manual", totalQ: 10, perQ: 10, qStartAt: 0, autoTimer: null, autoInt: null, autoLeft: 0, durationMin: 10, freeLevel: 1, freeWrongStreak: 0, freeQCount: 0, freeMaxLevel: 1, freeRng: null, freeCurrentQ: null, freeEndsAt: 0, freeTimer: null, freeTimerStarted: false, freeNextTimer: null, cheerTimer: null };
+
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(el){ el.classList.remove("active"); });
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+/* ================= 自動計分（PeerJS）＋學生紀錄 =================
+   設計：老師裝置係 host（權威計分），學生只傳選擇＋時間；
+   host 核對正確答案、限時、重複作答，先加分再廣播。
+   冇 server、冇帳戶。連唔到就自動轉做手動加分模式，遊戲唔會停。
+   ?sim=1 用 BroadcastChannel，同一瀏覽器兩個分頁可以測試同步。 */
+const SIM = new URLSearchParams(location.search).has("sim");
+const PEER_PREFIX = "lmc-battle-";
+const LS_LATEST_KEY = "lmc-class-battle-auto-latest";
+function lsKey(code){ return "lmc-class-battle-auto-" + code; }
+const NET = { mode: "manual", transport: null, connected: false, simStudent: null };
+S.syncMode = "manual"; S.syncConnected = false; S.pendingUid = null; S.pendingQKey = null;
+S.joinTimer = null; S.ackTimer = null; S.team = ""; S.transport = null;
+S.lastTeamScores = null; S.startedQ = false;
+function peerAvailable(){ return SIM || (typeof Peer !== "undefined"); }
+function setSyncStatus(text, kind){
+  const el = $("t-sync-status"); if (!el) return;
+  el.textContent = text;
+  el.style.color = kind === "bad" ? "#b91c1c" : kind === "warn" ? "#92400e" : "#166534";
+}
+function setStudentSyncStatus(text, kind){
+  const el = $("s-sync-status"); if (!el) return;
+  el.textContent = text;
+  el.style.color = kind === "bad" ? "#b91c1c" : kind === "warn" ? "#92400e" : "#166534";
+}
+function updateSyncUI(){
+  const sp = $("t-sim-panel"); if (sp) sp.style.display = SIM ? "block" : "none";
+  const mn = $("t-mode-note");
+  if (mn) mn.textContent = NET.mode === "manual" ? "手動加分模式：學生答完舉起手機畀老師睇，老師手動加分。" : (NET.mode === "sim" ? "模擬模式：自動計分進行中（?sim=1，同一瀏覽器測試）。" : "自動計分進行中：學生答啱會即時傳返大螢幕加分。");
+  const tc = $("t-total-count"); if (tc) tc.textContent = T.students.length;
+}
+
+/* ---------- 傳輸層：PeerJS（真實同步）或 ?sim=1（BroadcastChannel 模擬） ---------- */
+function createHostTransport(code, onMessage){
+  if (SIM){
+    const bc = new BroadcastChannel("cb-auto-" + code);
+    bc.onmessage = function(e){
+      const d = e.data;
+      if (!d || d.from !== "student") return;
+      onMessage(d.msg, d.clientId);
+    };
+    return {
+      send: function(m, key){
+        if (key) bc.postMessage({from: "host", to: key, msg: m});
+        else bc.postMessage({from: "host", to: "*", msg: m});
+      },
+      close: function(){ bc.close(); }
+    };
+  }
+  const peer = new Peer(PEER_PREFIX + code);
+  const conns = {};
+  peer.on("connection", function(conn){
+    conn.on("open", function(){
+      conns[conn.peer] = conn;
+      onMessage({t: "__connected"}, conn.peer);
+    });
+    conn.on("data", function(d){ onMessage(d, conn.peer); });
+    conn.on("close", function(){ delete conns[conn.peer]; });
+    conn.on("error", function(){ delete conns[conn.peer]; });
+  });
+  return {
+    peer: peer,
+    send: function(m, key){
+      if (key){ const c = conns[key]; if (c && c.open) c.send(m); }
+      else { for (const k in conns){ const c = conns[k]; if (c && c.open) c.send(m); } }
+    },
+    close: function(){ try{ peer.destroy(); }catch(e){} }
+  };
+}
+function createStudentTransport(code, onMessage){
+  if (SIM){
+    const clientId = "c" + Math.random().toString(36).slice(2, 9);
+    const bc = new BroadcastChannel("cb-auto-" + code);
+    bc.onmessage = function(e){
+      const d = e.data;
+      if (!d || d.from !== "host") return;
+      if (d.to === "*" || d.to === clientId) onMessage(d.msg);
+    };
+    return {
+      send: function(m){ bc.postMessage({from: "student", clientId: clientId, msg: m}); },
+      close: function(){ bc.close(); },
+      ready: Promise.resolve()
+    };
+  }
+  const peer = new Peer();
+  let conn = null, openResolve;
+  const ready = new Promise(function(r){ openResolve = r; });
+  peer.on("open", function(){
+    conn = peer.connect(PEER_PREFIX + code, {reliable: true});
+    conn.on("open", function(){ openResolve(); });
+    conn.on("data", function(d){ onMessage(d); });
+    conn.on("close", function(){ onMessage({t: "error", msg: "同老師嘅連線中斷咗，請重新加入，或者轉用手動模式。"}); });
+    conn.on("error", function(){ onMessage({t: "error", msg: "連線失敗，請檢查房間碼同網絡。"}); });
+  });
+  peer.on("error", function(err){
+    const msg = (err && err.type === "peer-unavailable") ? "搵唔到呢個房間，請檢查房間碼，或者老師未開好主機。" : "連線失敗，請檢查網絡再試。";
+    onMessage({t: "error", msg: msg});
+  });
+  return {
+    peer: peer,
+    send: function(m){ if (conn && conn.open) conn.send(m); },
+    close: function(){ try{ peer.destroy(); }catch(e){} },
+    ready: ready
+  };
+}
+
+/* ---------- 學生紀錄（老師主機） ---------- */
+function studentKey(cls, num){ return cls + "-" + num; }
+function initRecords(){
+  T.records = []; T.recordByKey = {};
+  T.students.forEach(function(st){
+    const team = T.red.indexOf(st) !== -1 ? "red" : "blue";
+    const rec = {key: studentKey(st.cls, st.num), cls: st.cls, num: st.num, name: st.name, codename: st.codename, team: team, score: 0, correct: 0, answered: 0, answers: [], answeredIds: {}, freeUids: {}, freeCount: 0, joined: false, connKey: null};
+    T.records.push(rec); T.recordByKey[rec.key] = rec;
+  });
+  renderRecords(); renderJoinedChips();
+}
+function getRecord(cls, num){ return T.recordByKey ? T.recordByKey[studentKey(cls, num)] : null; }
+function renderRecords(){
+  const body = $("t-records-body"); if (!body || !T.records) return;
+  if (!T.records.length){ body.innerHTML = '<tr><td colspan="9">未有紀錄</td></tr>'; return; }
+  body.innerHTML = T.records.map(function(r){
+    return "<tr><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + esc(r.name) + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + (r.joined ? "✅" : "—") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
+  }).join("");
+}
+function renderJoinedChips(){
+  const el = $("t-joined-chips"); if (!el || !T.records) return;
+  const joined = T.records.filter(function(r){ return r.joined; });
+  const jc = $("t-joined-count"); if (jc) jc.textContent = joined.length;
+  el.innerHTML = joined.map(function(r){ return "<span class='chip'>" + (r.team === "red" ? "🔴" : "🔵") + " " + esc(r.codename) + "</span>"; }).join("") || "<span class='note'>未有人加入…</span>";
+}
+function renderEndRecords(){
+  const body = $("end-records-body"); if (!body || !T.records) return;
+  const sorted = T.records.slice().sort(function(a, b){ return b.score - a.score || b.correct - a.correct; });
+  body.innerHTML = sorted.map(function(r, i){
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + esc(r.name) + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
+  }).join("") || '<tr><td colspan="9">未有紀錄</td></tr>';
+}
+
+/* ---------- Autosave（localStorage，淨係喺老師呢部機） ---------- */
+function saveState(){
+  if (!T.code || !T.records) return;
+  try{
+    const state = {code: T.code, savedAt: Date.now(), rosterText: T.rosterText || "", settings: {durationMin: T.durationMin, perQSec: T.perQSec, totalQ: T.totalQ, advanceMode: T.advanceMode, winMode: T.winMode, winValue: T.winValue, points: T.points, redName: $("t-red-name") ? $("t-red-name").textContent : "紅組", blueName: $("t-blue-name") ? $("t-blue-name").textContent : "藍組", splitMode: T.splitMode || "auto"}, scores: {red: T.redScore, blue: T.blueScore, redCorrect: T.redCorrect, blueCorrect: T.blueCorrect}, qIndex: T.qIndex, over: T.over, remainingMs: T.matchEndsAt ? Math.max(0, T.matchEndsAt - Date.now()) : (T.durationMin || 10) * 60000, records: T.records};
+    localStorage.setItem(lsKey(T.code), JSON.stringify(state));
+    localStorage.setItem(LS_LATEST_KEY, JSON.stringify({code: T.code, savedAt: state.savedAt}));
+  }catch(e){}
+}
+function loadLatestSaved(){
+  try{
+    const latest = JSON.parse(localStorage.getItem(LS_LATEST_KEY) || "null");
+    if (!latest || !latest.code) return null;
+    return JSON.parse(localStorage.getItem(lsKey(latest.code)) || "null");
+  }catch(e){ return null; }
+}
+function updateRestoreBox(){
+  const box = $("restore-box"); if (!box) return;
+  const saved = loadLatestSaved();
+  if (!saved){ box.style.display = "none"; return; }
+  const d = new Date(saved.savedAt);
+  $("restore-info").textContent = "搵到上次嘅紀錄：房間碼 " + saved.code + "，儲存於 " + d.toLocaleString("zh-HK") + "，紅組 " + saved.scores.red + " 分、藍組 " + saved.scores.blue + " 分，共 " + saved.records.length + " 位學生。";
+  box.style.display = "block";
+}
+function clearSavedGame(){
+  try{
+    const latest = JSON.parse(localStorage.getItem(LS_LATEST_KEY) || "null");
+    if (latest && latest.code) localStorage.removeItem(lsKey(latest.code));
+    localStorage.removeItem(LS_LATEST_KEY);
+  }catch(e){}
+  updateRestoreBox();
+  alert("已清除呢部機儲存嘅呢局紀錄。");
+}
+function restoreSavedGame(){
+  const saved = loadLatestSaved();
+  if (!saved){ alert("搵唔到已儲存嘅紀錄。"); return; }
+  $("roster-input").value = saved.rosterText || "";
+  $("room-code-input").value = saved.code;
+  $("duration-input").value = String(saved.settings.durationMin || 10);
+  $("perq-input").value = String(saved.settings.perQSec || 10);
+  $("totalq-input").value = String(saved.settings.totalQ || 10);
+  $("advance-input").value = saved.settings.advanceMode || "manual";
+  $("win-mode").value = saved.settings.winMode || "target";
+  if (saved.settings.winValue) $("target-score-input").value = saved.settings.winValue;
+  if (saved.settings.points) $("points-input").value = saved.settings.points;
+  if (saved.settings.redName) $("team-red-name").value = saved.settings.redName;
+  if (saved.settings.blueName) $("team-blue-name").value = saved.settings.blueName;
+  if (saved.settings.splitMode) $("split-mode").value = saved.settings.splitMode;
+  onWinModeChange();
+  window.__RESTORE__ = saved;
+  startTeacherGame();
+  const s = window.__RESTORE__; window.__RESTORE__ = null;
+  if (!s) return;
+  T.records = s.records || T.records; T.recordByKey = {};
+  T.records.forEach(function(r){ T.recordByKey[r.key] = r; });
+  T.redScore = s.scores.red; T.blueScore = s.scores.blue;
+  T.redCorrect = s.scores.redCorrect; T.blueCorrect = s.scores.blueCorrect;
+  T.qIndex = (typeof s.qIndex === "number") ? s.qIndex : -1;
+  T.matchEndsAt = Date.now() + Math.max(0, s.remainingMs || 0);
+  updateTeacherScores(); renderRecords(); renderJoinedChips();
+  $("btn-next-q").textContent = "出第 " + (T.qIndex + 2) + " 題 ▶";
+  if (s.over){ teacherEndGame(); }
+  saveState();
+}
+
+/* ---------- 下載紀錄：CSV（UTF-8 BOM，Excel 開到唔亂碼）＋ JSON 備份 ---------- */
+function csvEscape(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function fmtDate(d){ const p = function(n){ return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function buildCSV(){
+  const head = ["代號", "班別", "座號", "姓名", "組別", "總分", "答啱題數", "答題總數", "每題紀錄"];
+  const lines = [head.map(csvEscape).join(",")];
+  (T.records || []).forEach(function(r){
+    const detail = (r.answers || []).map(function(a){
+      return "第" + a.n + "題：" + (a.correct ? "答啱" : "答錯") + " +" + a.points + "分（" + a.seconds + "秒）";
+    }).join("；");
+    lines.push([r.codename, r.cls, r.num, r.name, r.team === "red" ? "紅組" : "藍組", r.score, r.correct, r.answered, detail].map(csvEscape).join(","));
+  });
+  return "\ufeff" + lines.join("\r\n");
+}
+function downloadText(filename, text, mime){
+  const blob = new Blob([text], {type: mime});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function downloadCSV(){
+  if (!T.records || !T.records.length){ alert("未有學生紀錄可以下載。"); return; }
+  const code = T.code || "----";
+  downloadText("class-battle-records_" + fmtDate(new Date()) + "_room" + code + ".csv", buildCSV(), "text/csv;charset=utf-8");
+}
+function downloadJSON(){
+  if (!T.records || !T.records.length){ alert("未有學生紀錄可以下載。"); return; }
+  const code = T.code || "----";
+  const data = {exportedAt: new Date().toISOString(), roomCode: code, title: "全班挑戰賽 — 正負數、有理數、分數（自動計分版）", settings: {durationMin: T.durationMin, perQSec: T.perQSec, totalQ: T.totalQ, advanceMode: T.advanceMode, winMode: T.winMode, winValue: T.winValue, points: T.points}, scores: {red: T.redScore, blue: T.blueScore, redCorrect: T.redCorrect, blueCorrect: T.blueCorrect}, students: T.records};
+  downloadText("class-battle-backup_" + fmtDate(new Date()) + "_room" + code + ".json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+}
+
+/* ---------- Host：開房間＋權威計分 ---------- */
+function hostSend(key, msg){ if (NET.transport) NET.transport.send(msg, key); }
+function broadcastToStudents(msg){ if (NET.transport && NET.mode !== "manual") NET.transport.send(msg); }
+function currentQuestionMsg(){
+  return {t: "question", i: T.qIndex, total: T.questions.length};
+}
+function broadcastScores(){
+  let answeredCount = 0;
+  (T.records || []).forEach(function(r){ if (r.answeredIds && r.answeredIds[T.qIndex] !== undefined) answeredCount++; });
+  broadcastToStudents({t: "scores", red: T.redScore, blue: T.blueScore, redCorrect: T.redCorrect, blueCorrect: T.blueCorrect, answered: answeredCount, joined: (T.records || []).filter(function(r){ return r.joined; }).length});
+}
+function startHostSync(code){
+  if (NET.transport){ try{ NET.transport.close(); }catch(e){} NET.transport = null; }
+  NET.mode = "manual"; NET.connected = false;
+  if (!peerAvailable()){
+    setSyncStatus("⚠️ 未能載入連線元件（PeerJS），已轉做手動加分模式：學生答完舉起手機畀老師睇，老師手動加分。遊戲照常進行。", "warn");
+    updateSyncUI(); return;
+  }
+  NET.mode = SIM ? "sim" : "auto";
+  NET.transport = createHostTransport(code, onHostMessage);
+  if (NET.transport.peer){
+    NET.transport.peer.on("open", function(){
+      NET.connected = true;
+      setSyncStatus("✅ 自動計分已連線：學生答啱會即時傳返大螢幕加分。", "ok");
+      updateSyncUI();
+    });
+    NET.transport.peer.on("error", function(err){
+      if (err && err.type === "unavailable-id"){
+        NET.mode = "manual";
+        setSyncStatus("⚠️ 呢個房間碼已被其他人佔用，已轉做手動加分模式。請換一個房間碼再開局。", "bad");
+        updateSyncUI();
+      }
+    });
+    setTimeout(function(){
+      if (!NET.connected && NET.mode !== "manual"){
+        setSyncStatus("⏳ 連線準備中…如果一直停喺呢度，請檢查網絡；學生可以先用手動模式答題。", "warn");
+        updateSyncUI();
+      }
+    }, 4000);
+  } else {
+    NET.connected = true;
+    setSyncStatus("🧪 模擬模式（?sim=1）：同一瀏覽器開兩個分頁測試同步，唔使上網。", "ok");
+  }
+  updateSyncUI();
+}
+function onHostMessage(msg, key){
+  if (!msg) return;
+  if (msg.t === "__connected") return;
+  if (msg.t === "join"){
+    let rec = getRecord(msg.cls, msg.num);
+    if (!rec){
+      const team = (msg.num % 2 === 1) ? "red" : "blue";
+      rec = {key: studentKey(msg.cls, msg.num), cls: msg.cls, num: msg.num, name: msg.codename, codename: msg.codename, team: team, score: 0, correct: 0, answered: 0, answers: [], answeredIds: {}, freeUids: {}, freeCount: 0, joined: false, connKey: null};
+      T.records.push(rec); T.recordByKey[rec.key] = rec;
+    }
+    rec.joined = true; rec.connKey = key;
+    renderRecords(); renderJoinedChips(); saveState();
+    hostSend(key, {t: "joined", student: {key: rec.key, cls: rec.cls, num: rec.num, name: rec.name, codename: rec.codename, team: rec.team}, myScore: rec.score, myCorrect: rec.correct, red: T.redScore, blue: T.blueScore});
+    if (T.over){
+      const winnerTeam = T.redScore > T.blueScore ? "red" : T.blueScore > T.redScore ? "blue" : "tie";
+      hostSend(key, {t: "end", red: T.redScore, blue: T.blueScore, winner: winnerTeam});
+    } else if (T.revealed && T.qIndex >= 0){
+      hostSend(key, {t: "reveal", i: T.qIndex, correct: T.questions[T.qIndex].ans, scores: {red: T.redScore, blue: T.blueScore}});
+    } else if (T.qIndex >= 0 && T.advanceMode !== "free"){
+      hostSend(key, currentQuestionMsg());
+    }
+    return;
+  }
+  if (msg.t === "answer"){
+    const rec = (T.records || []).find(function(r){ return r.connKey === key; });
+    if (rec) handleStudentAnswer(rec, msg, key);
+    return;
+  }
+  if (msg.t === "free-answer"){
+    const rec = (T.records || []).find(function(r){ return r.connKey === key; });
+    if (rec) handleFreeAnswer(rec, msg, key);
+    return;
+  }
+}
+function handleStudentAnswer(rec, msg, key){
+  if (NET.mode === "manual" || T.over) return;
+  if (T.advanceMode === "free") return;
+  if (T.qIndex < 0 || !T.questions[T.qIndex]) return;
+  if (msg.i !== T.qIndex) return;
+  if (rec.answeredIds[T.qIndex] !== undefined){ hostSend(key, {t: "dup", i: msg.i}); return; }
+  const q = T.questions[T.qIndex];
+  const now = Date.now();
+  if (T.qEndsAt && now > T.qEndsAt + 3000){ hostSend(key, {t: "late", i: msg.i}); return; }
+  const elapsed = Math.max(0, (now - (T.qStartedAt || now)) / 1000);
+  const timeLeft = Math.max(0, (T.perQSec || 10) - elapsed);
+  const correct = (msg.choice === q.ans);
+  const bonus = correct ? Math.min(5, Math.ceil(timeLeft / 2)) : 0;
+  const points = correct ? ((T.points || 10) + bonus) : 0;
+  rec.answeredIds[T.qIndex] = {choice: msg.choice, correct: correct, points: points, seconds: Math.round(elapsed * 10) / 10, q: q.q};
+  rec.answers.push({n: T.qIndex + 1, q: q.q, choice: msg.choice, correct: correct, points: points, seconds: Math.round(elapsed * 10) / 10});
+  rec.answered++; if (correct) rec.correct++;
+  rec.score += points;
+  if (correct){
+    if (rec.team === "red"){ T.redScore += points; T.redCorrect++; }
+    else { T.blueScore += points; T.blueCorrect++; }
+  }
+  updateTeacherScores(); renderRecords(); broadcastScores(); saveState();
+  hostSend(key, {t: "ack", uid: msg.uid || null, i: msg.i, correct: correct, points: points, myScore: rec.score, myCorrect: rec.correct});
+}
+function handleFreeAnswer(rec, msg, key){
+  if (NET.mode === "manual" || T.over) return;
+  if (T.advanceMode !== "free") return;
+  if (!msg.uid || rec.freeUids[msg.uid]){ hostSend(key, {t: "dup", uid: msg.uid || null}); return; }
+  rec.freeUids[msg.uid] = 1;
+  const correct = (msg.choice === msg.ans);
+  const el = msg.elapsed || 0;
+  const bonus = correct ? (el <= 5 ? 5 : el <= 10 ? 4 : el <= 15 ? 3 : el <= 20 ? 2 : el <= 30 ? 1 : 0) : 0;
+  const points = correct ? ((T.points || 10) + bonus) : 0;
+  rec.freeCount++;
+  rec.answers.push({n: "自由" + rec.freeCount, q: msg.q, choice: msg.choice, correct: correct, points: points, seconds: Math.round(el * 10) / 10});
+  rec.answered++; if (correct) rec.correct++;
+  rec.score += points;
+  if (correct){
+    if (rec.team === "red"){ T.redScore += points; T.redCorrect++; }
+    else { T.blueScore += points; T.blueCorrect++; }
+  }
+  updateTeacherScores(); renderRecords(); broadcastScores(); saveState();
+  hostSend(key, {t: "ack", uid: msg.uid, correct: correct, points: points, myScore: rec.score, myCorrect: rec.correct, free: true});
+}
+
+/* ---------- Student：連接主機＋接收 host 廣播 ---------- */
+function connectToHost(){
+  S.syncConnected = false; S.syncMode = "manual";
+  if (!peerAvailable()){
+    setStudentSyncStatus("⚠️ 未能載入連線元件（PeerJS），已轉做手動模式：答完舉起手機畀老師睇，老師會手動加分。", "warn");
+    return;
+  }
+  setStudentSyncStatus("⏳ 連接緊老師主機…", "warn");
+  S.transport = createStudentTransport(S.code, onStudentMessage);
+  S.transport.ready.then(function(){
+    S.transport.send({t: "join", cls: S.cls, num: S.num, codename: S.codename});
+    setStudentSyncStatus("⏳ 已連接，等老師確認加入…", "warn");
+  });
+  clearTimeout(S.joinTimer);
+  S.joinTimer = setTimeout(function(){
+    if (!S.syncConnected){
+      S.syncMode = "manual";
+      setStudentSyncStatus("⚠️ 連唔到老師主機（可能房間碼錯、老師未開好主機，或者網絡問題），已轉做手動模式：答完舉起手機畀老師睇，老師會手動加分。", "bad");
+    }
+  }, 8000);
+}
+function onStudentMessage(msg){
+  if (!msg) return;
+  if (msg.t === "joined"){
+    S.syncConnected = true; S.syncMode = SIM ? "sim" : "auto";
+    S.team = msg.student.team;
+    S.myScore = msg.myScore; S.myCorrect = msg.myCorrect;
+    $("s-myscore").textContent = S.myScore;
+    $("s-mycorrect").textContent = S.myCorrect;
+    setStudentSyncStatus("✅ 已連接：自動計分進行中（你係" + msg.student.codename + "）", "ok");
+    return;
+  }
+  if (msg.t === "error"){
+    S.syncConnected = false; S.syncMode = "manual";
+    setStudentSyncStatus("⚠️ " + msg.msg + " 已轉做手動模式：答完舉起手機畀老師睇。", "bad");
+    return;
+  }
+  if (msg.t === "ack"){
+    S.myScore = msg.myScore; S.myCorrect = msg.myCorrect;
+    $("s-myscore").textContent = S.myScore;
+    $("s-mycorrect").textContent = S.myCorrect;
+    clearTimeout(S.ackTimer);
+    if (S.pendingUid === msg.uid){ S.pendingUid = null; }
+    return;
+  }
+  if (msg.t === "dup" || msg.t === "late"){
+    clearTimeout(S.ackTimer); S.pendingUid = null;
+    $("s-timertext").textContent = msg.t === "dup" ? "呢題已經計過分，唔會重複計分。" : "呢題太遲交，唔會計分。";
+    return;
+  }
+  if (msg.t === "question"){
+    if (S.advanceMode === "free") return;
+    if (msg.i === S.qIndex && S.startedQ) return;
+    S.startedQ = true;
+    $("s-qnum-input").value = msg.i + 1;
+    studentStartQuestion();
+    return;
+  }
+  if (msg.t === "reveal"){
+    if (S.advanceMode === "free") return;
+    if (!S.answered){
+      const q = S.questions[msg.i];
+      if (q){
+        S.qIndex = msg.i; S.answered = true; clearInterval(S.timer);
+        const letters = ["A", "B", "C", "D"];
+        $("s-qnum").textContent = "第 " + (msg.i + 1) + " 題（共 " + S.totalQ + " 題）";
+        $("s-qtext").textContent = q.q;
+        $("s-opts").innerHTML = q.opts.map(function(o, i){ return "<button class='opt" + (i === msg.correct ? " correct" : " dim") + "' disabled>" + letters[i] + ". " + esc(o) + "</button>"; }).join("");
+        const ex = $("s-explain");
+        ex.textContent = "⏰ 你今題無作答。正確答案係 " + letters[msg.correct] + "（" + q.opts[msg.correct] + "）。" + q.exp;
+        ex.style.display = "block";
+      }
+    }
+    $("s-timertext").textContent = "答案已公佈";
+    return;
+  }
+  if (msg.t === "scores"){
+    S.lastTeamScores = {red: msg.red, blue: msg.blue};
+    const el = $("s-team-scores");
+    if (el) el.textContent = "紅組 " + msg.red + " 分 · 藍組 " + msg.blue + " 分 · 已答 " + msg.answered + " 人";
+    return;
+  }
+  if (msg.t === "end"){
+    showStudentEndPanel(msg);
+    return;
+  }
+}
+function showStudentEndPanel(msg){
+  const p = $("s-end-panel"); if (!p) return;
+  const red = msg ? msg.red : (S.lastTeamScores ? S.lastTeamScores.red : 0);
+  const blue = msg ? msg.blue : (S.lastTeamScores ? S.lastTeamScores.blue : 0);
+  const winner = msg ? msg.winner : (red > blue ? "red" : blue > red ? "blue" : "tie");
+  $("s-end-title").textContent = winner === "tie" ? "🤝 打和！兩隊一樣叻！" : (S.team && winner === S.team ? "🎉 你嗰隊贏咗！" : "🏆 " + (winner === "red" ? "紅組" : "藍組") + "勝出！");
+  $("s-end-myscore").textContent = "我嘅總分：" + S.myScore + " 分 · 答啱 " + S.myCorrect + " 題";
+  $("s-end-teamscores").textContent = "紅組 " + red + " 分 — 藍組 " + blue + " 分";
+  p.style.display = "block";
+}
+
+/* ---------- ?sim=1 模擬學生（同一瀏覽器測試用） ---------- */
+function startSimStudent(){
+  if (!SIM) return;
+  if (!T.students.length){ alert("請先貼上學生名單。"); return; }
+  const st = T.students[0];
+  const code = $("t-roomcode").textContent;
+  const simT = createStudentTransport(code, function(msg){
+    if (msg.t === "joined"){ const el = $("t-sim-status"); if (el) el.textContent = "模擬學生已加入：" + st.codename + "（會自動答題）"; }
+    if (msg.t === "question"){
+      setTimeout(function(){
+        const qs = buildQuestions(parseInt(code, 10), 60);
+        const q = qs[msg.i];
+        if (!q) return;
+        const choice = Math.random() < 0.7 ? q.ans : (q.ans + 1) % 4;
+        simT.send({t: "answer", i: msg.i, choice: choice, at: Date.now(), uid: "sim-" + msg.i + "-" + Date.now()});
+      }, 1200);
+    }
+  });
+  NET.simStudent = simT;
+  simT.ready.then(function(){
+    simT.send({t: "join", cls: st.cls, num: st.num, codename: st.codename});
+    const el = $("t-sim-status"); if (el) el.textContent = "模擬學生連接緊…";
+  });
+}
+
+
+/* ---------- 設定摘要 ---------- */
+function updateSettingsSummary(){
+  const dur = $("duration-input").value;
+  const perq = $("perq-input").value;
+  const total = $("totalq-input").value;
+  const mode = $("win-mode").value;
+  let winText;
+  if (mode === "target") winText = "先到 " + ($("target-score-input").value || 100) + " 分勝出";
+  else if (mode === "questions") winText = total + " 條做完後高分勝出";
+  else winText = "限時內高分勝出";
+  const adv = $("advance-input").value;
+  const advText = adv === "auto" ? "自動出題（答案顯示 8 秒後自動出下一題）" : adv === "free" ? "自由作答（學生自己不停答，答完即跳下一題）" : "手動出題（等老師撳「下一題」先出）";
+  $("settings-summary").textContent = adv === "free"
+    ? "而家設定：全場 " + dur + " 分鐘，共 " + total + " 條；" + winText + "；" + advText + "。"
+    : "而家設定：全場 " + dur + " 分鐘，每題 " + perq + " 秒，共 " + total + " 條；" + winText + "；" + advText + "。";
+  // 自由作答唔限每題時間：隱藏「每條題目幾耐」嗰格，改顯示說明
+  const pw = $("perq-wrap"); if (pw) pw.style.display = adv === "free" ? "none" : "";
+  const pn = $("perq-free-note"); if (pn) pn.style.display = adv === "free" ? "" : "none";
+}
+function onWinModeChange(){
+  const mode = $("win-mode").value;
+  $("target-score-wrap").style.display = (mode === "target") ? "" : "none";
+  $("win-mode-note").textContent = mode === "target" ? "先到目標分數嗰隊勝出。未到目標分數，全場時間到或者題目做完都會完場。" : mode === "questions" ? "做完上面設定嘅題目總數嗰陣，高分嗰隊勝出。全場時間到會提早完場。" : "全場時間到嗰陣，高分嗰隊勝出。";
+  updateSettingsSummary();
+}
+
+/* ---------- 老師 ---------- */
+function startTeacherGame(){
+  const text = $("roster-input").value.trim();
+  if (!text){ alert("請先貼上學生名單。"); return; }
+  T.rosterText = text; T.splitMode = $("split-mode").value;
+  T.students = parseRoster(text);
+  if (T.students.length < 2){ alert("名單最少要有兩位學生。"); return; }
+  T.advanceMode = $("advance-input").value || "manual";
+  T.durationMin = parseInt($("duration-input").value, 10) || 10;
+  T.perQSec = parseInt($("perq-input").value, 10) || 10;
+  T.totalQ = parseInt($("totalq-input").value, 10) || 10;
+  let codeNum = parseInt(($("room-code-input").value.trim() || ""), 10);
+  if (isNaN(codeNum) || codeNum < 1000 || codeNum > 9999) codeNum = 1000 + Math.floor(Math.random() * 9000);
+  // 房間碼同時係「遊戲設定」：千位數字 1–3 代表全場 5／10／15 分鐘；百位數字 0–4 代表題數 5／10／15／20／30；十位數字 0–2 代表每題限時 10／15／20 秒；最尾一位除以 3 嘅餘數代表出題方式（0 = 手動、1 = 自動、2 = 自由作答）。學生裝置憑房間碼就知設定，唔使另外問老師。
+  const durMap = { 5: 1, 10: 2, 15: 3 };
+  const durDigit = durMap[T.durationMin] !== undefined ? durMap[T.durationMin] : 2;
+  const totalQMap = { 5: 0, 10: 1, 15: 2, 20: 3, 30: 4 };
+  const hundredsDigit = totalQMap[T.totalQ] !== undefined ? totalQMap[T.totalQ] : 1;
+  const perQMap = { 10: 0, 15: 1, 20: 2 };
+  const tensDigit = perQMap[T.perQSec] !== undefined ? perQMap[T.perQSec] : 0;
+  const modeDigit = T.advanceMode === "auto" ? 1 : T.advanceMode === "free" ? 2 : 0;
+  const origUnits = codeNum % 10;
+  const candidates = [modeDigit, modeDigit + 3, modeDigit + 6, modeDigit + 9].filter(function(v){ return v <= 9; });
+  let unitsDigit = candidates[0];
+  candidates.forEach(function(v){ if (Math.abs(v - origUnits) < Math.abs(unitsDigit - origUnits)) unitsDigit = v; });
+  codeNum = durDigit * 1000 + hundredsDigit * 100 + tensDigit * 10 + unitsDigit;
+  const code = String(codeNum);
+  const seed = codeNum;
+  $("room-code-input").value = code;
+  const mode = $("split-mode").value;
+  const classes = [];
+  T.students.forEach(function(s){ if (classes.indexOf(s.cls) === -1) classes.push(s.cls); });
+  T.red = []; T.blue = [];
+  T.students.forEach(function(s, i){
+    let team;
+    if (mode === "byclass") team = (classes.indexOf(s.cls) === 0) ? "red" : "blue";
+    else if (mode === "alternate") team = (i % 2 === 0) ? "red" : "blue";
+    else team = (classes.length >= 2) ? ((classes.indexOf(s.cls) === 0) ? "red" : "blue") : ((s.num % 2 === 1) ? "red" : "blue");
+    (team === "red" ? T.red : T.blue).push(s);
+  });
+  if (!T.red.length || !T.blue.length){ // 後備：單雙號分隊
+    T.red = []; T.blue = [];
+    T.students.forEach(function(s, i){ (i % 2 === 0 ? T.red : T.blue).push(s); });
+  }
+  T.points = parseInt($("points-input").value, 10) || 10;
+  T.winMode = $("win-mode").value;
+  T.winValue = T.winMode === "target" ? (parseInt($("target-score-input").value, 10) || 100) : 0;
+  T.questions = buildQuestions(seed, T.totalQ);
+  T.qIndex = -1; T.redScore = 0; T.blueScore = 0; T.redCorrect = 0; T.blueCorrect = 0; T.over = false;
+  $("t-red-name").textContent = $("team-red-name").value || "紅組";
+  $("t-blue-name").textContent = $("team-blue-name").value || "藍組";
+  $("t-red-name2").textContent = $("team-red-name").value || "紅組";
+  $("t-blue-name2").textContent = $("team-blue-name").value || "藍組";
+  $("t-red-count").textContent = T.red.length + " 人";
+  $("t-blue-count").textContent = T.blue.length + " 人";
+  $("t-roomcode").textContent = code;
+  $("t-roomcode2").textContent = code;
+  T.code = code;
+  initRecords();
+  startHostSync(code);
+  $("t-roster-chips").innerHTML = T.students.map(function(s){
+    return "<span class='chip'>" + esc(s.codename) + "（" + esc(s.cls) + " " + s.num + "號）</span>";
+  }).join("");
+  updateTeacherScores();
+  $("t-qtext").textContent = "撳「出第 1 題 ▶」開始";
+  $("t-opts").innerHTML = "";
+  $("t-explain").style.display = "none";
+  $("btn-next-q").textContent = "出第 1 題 ▶";
+  $("btn-next-q").disabled = false;
+  $("btn-reveal").disabled = true;
+  $("t-scoring").style.display = "none";
+  $("t-autoinfo").style.display = "none";
+  T.scoreApplied = false;
+  clearInterval(T.autoTimer);
+  if (T.advanceMode === "free"){
+    // 自由作答：老師唔出題，學生自己不停答。「下一題」大掣唔適用，收起；顯示自由作答狀態＋加分步進器＋結束掣
+    $("t-controls").style.display = "none";
+    $("t-free-panel").style.display = "block";
+    if (NET.mode === "manual"){ $("t-scoring").style.display = "block"; $("btn-apply-free").style.display = ""; }
+    else { $("t-scoring").style.display = "none"; $("btn-apply-free").style.display = "none"; }
+    $("t-scoring-title").textContent = "自由作答加分（學生舉機顯示個人分數，按答啱人次加分）：";
+    $("t-scoring-note").textContent = "設定好人數後撳「加分」就會加分。";
+    $("btn-end-early").style.display = "none";
+    $("t-qnum").textContent = "自由作答模式";
+    $("t-qtext").textContent = "自由作答進行中 🐰";
+    $("t-timertext").textContent = "全場剩 " + T.durationMin + "分00秒";
+    $("t-timerfill").style.width = "100%";
+    $("t-timerfill").classList.remove("low");
+  } else {
+    $("t-controls").style.display = "";
+    $("t-free-panel").style.display = "none";
+    $("btn-apply-free").style.display = "none";
+    $("btn-end-early").style.display = "";
+    $("t-scoring-title").textContent = "今題答啱人數（學生舉起手機畀老師睇 ✅）：";
+    $("t-scoring-note").textContent = "設定好答啱人數後，撳上面「下一題 ▶」就會加分並出下一題。";
+  }
+  T.matchInfoBase = T.winMode === "target" ? ("先到 " + T.winValue + " 分勝出") : T.winMode === "questions" ? ("做完 " + T.totalQ + " 題後高分勝出") : "限時內高分勝出";
+  T.matchInfoBase += (T.advanceMode === "auto" ? " · 自動出題" : T.advanceMode === "free" ? " · 自由作答" : " · 手動出題");
+  clearInterval(T.matchTimer);
+  clearInterval(T.timer);
+  T.matchEndsAt = Date.now() + T.durationMin * 60000;
+  T.matchTimer = setInterval(teacherMatchTick, 1000);
+  teacherMatchTick();
+  saveState();
+  showScreen("screen-teacher-main");
+}
+function updateTeacherScores(){
+  $("t-red-score").textContent = T.redScore;
+  $("t-blue-score").textContent = T.blueScore;
+  $("t-red-correct").textContent = "答啱 " + T.redCorrect + " 人次";
+  $("t-blue-correct").textContent = "答啱 " + T.blueCorrect + " 人次";
+  renderRecords();
+  saveState();
+}
+function teacherMatchTick(){
+  if (T.over) return;
+  const left = T.matchEndsAt - Date.now();
+  if (left <= 0){ teacherEndGame(); return; }
+  const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+  $("t-matchinfo").textContent = (T.matchInfoBase || "") + " · 全場剩 " + m + "分" + (s < 10 ? "0" : "") + s + "秒";
+  if (T.advanceMode === "free"){
+    // 自由作答模式：老師畫面題目框顯示全場剩餘時間倒數
+    $("t-timertext").textContent = "全場剩 " + m + "分" + (s < 10 ? "0" : "") + s + "秒";
+    $("t-timerfill").style.width = Math.max(0, left / (T.durationMin * 60000) * 100) + "%";
+    $("t-timerfill").classList.toggle("low", left <= 30000);
+  }
+}
+function teacherApplyScoreFree(){
+  // 自由作答模式用：老師按學生舉機顯示嘅分數手動加分（每人次加 10 分）
+  if (T.over) return;
+  T.redScore += T.cntRed * T.points; T.blueScore += T.cntBlue * T.points;
+  T.redCorrect += T.cntRed; T.blueCorrect += T.cntBlue;
+  T.cntRed = 0; T.cntBlue = 0;
+  $("cnt-red").textContent = "0"; $("cnt-blue").textContent = "0";
+  updateTeacherScores();
+  if (T.winMode === "target" && (T.redScore >= T.winValue || T.blueScore >= T.winValue)){ teacherEndGame(); }
+}
+
+function teacherNextQuestion(){
+  if (T.over) return;
+  clearInterval(T.autoTimer);
+  $("t-autoinfo").style.display = "none";
+  if (T.revealed && !T.scoreApplied && NET.mode === "manual"){ if (!teacherApplyScore()) return; }
+  clearInterval(T.timer);
+  T.qIndex++;
+  if (T.qIndex >= T.questions.length){ teacherEndGame(); return; }
+  const q = T.questions[T.qIndex];
+  T.revealed = false; T.scoreApplied = false; T.timeLeft = T.perQSec || 10;
+  $("t-qnum").textContent = "第 " + (T.qIndex + 1) + " 題（共 " + T.questions.length + " 題）";
+  $("t-qtext").textContent = q.q;
+  $("t-explain").style.display = "none";
+  $("t-scoring").style.display = "none";
+  const letters = ["A", "B", "C", "D"];
+  $("t-opts").innerHTML = q.opts.map(function(o, i){
+    return "<button class='opt' disabled>" + letters[i] + ". " + esc(o) + "</button>";
+  }).join("");
+  $("btn-next-q").textContent = "下一題 ▶";
+  $("btn-next-q").disabled = true;
+  $("btn-reveal").disabled = false;
+  teacherTick();
+  T.timer = setInterval(teacherTick, 1000);
+  T.qStartedAt = Date.now();
+  T.qEndsAt = T.qStartedAt + (T.perQSec || 10) * 1000;
+  T.answeredIds = {};
+  broadcastToStudents({t:"question", i:T.qIndex, total:T.questions.length});
+}
+function teacherTick(){
+  T.timeLeft--;
+  const fill = $("t-timerfill");
+  fill.style.width = Math.max(0, T.timeLeft / (T.perQSec || 10) * 100) + "%";
+  fill.classList.toggle("low", T.timeLeft <= 3);
+  $("t-timertext").textContent = T.timeLeft > 0 ? T.timeLeft + " 秒" : "時間到！";
+  if (T.timeLeft <= 0){ clearInterval(T.timer); teacherReveal(); }
+}
+function teacherReveal(){
+  if (T.revealed || T.qIndex < 0) return;
+  clearInterval(T.timer);
+  T.revealed = true;
+  const q = T.questions[T.qIndex];
+  const letters = ["A", "B", "C", "D"];
+  $("t-opts").innerHTML = q.opts.map(function(o, i){
+    const cls = i === q.ans ? "opt correct" : "opt dim";
+    return "<button class='" + cls + "' disabled>" + letters[i] + ". " + esc(o) + (i === q.ans ? " ✓" : "") + "</button>";
+  }).join("");
+  const ex = $("t-explain");
+  ex.textContent = "答案：" + letters[q.ans] + "（" + q.opts[q.ans] + "）。" + q.exp;
+  ex.style.display = "block";
+  $("btn-reveal").disabled = true;
+  T.cntRed = 0; T.cntBlue = 0;
+  $("cnt-red").textContent = "0"; $("cnt-blue").textContent = "0";
+  if (NET.mode === "manual") $("t-scoring").style.display = "block";
+  broadcastToStudents({t:"reveal", i:T.qIndex, correct:q.ans, scores:{red:T.redScore, blue:T.blueScore}});
+  // 出題方式：手動就等老師撳「下一題」；自動就 8 秒後自動出下一題（老師可隨時撳掣提早跳過）
+  if (T.advanceMode === "auto"){
+    $("btn-next-q").textContent = "下一題 ▶";
+    $("btn-next-q").disabled = false;
+    T.autoLeft = 8;
+    $("t-autoinfo").style.display = "block";
+    $("t-autoinfo").textContent = "8 秒後自動出下一題（可撳「下一題 ▶」提早跳過）";
+    clearInterval(T.autoTimer);
+    T.autoTimer = setInterval(function(){
+      T.autoLeft--;
+      if (T.autoLeft <= 0){ clearInterval(T.autoTimer); teacherNextQuestion(); return; }
+      $("t-autoinfo").textContent = T.autoLeft + " 秒後自動出下一題（可撳「下一題 ▶」提早跳過）";
+    }, 1000);
+  } else {
+    $("btn-next-q").textContent = NET.mode === "manual" ? "加分，下一題 ▶" : "下一題 ▶";
+    $("btn-next-q").disabled = false;
+  }
+}
+function stepCount(team, d){
+  if (team === "red"){ T.cntRed = Math.max(0, Math.min(T.red.length, T.cntRed + d)); $("cnt-red").textContent = T.cntRed; }
+  else { T.cntBlue = Math.max(0, Math.min(T.blue.length, T.cntBlue + d)); $("cnt-blue").textContent = T.cntBlue; }
+}
+function teacherApplyScore(){
+  T.redScore += T.cntRed * T.points; T.blueScore += T.cntBlue * T.points;
+  T.redCorrect += T.cntRed; T.blueCorrect += T.cntBlue;
+  T.scoreApplied = true;
+  updateTeacherScores();
+  $("t-scoring").style.display = "none";
+  if (T.winMode === "target" && (T.redScore >= T.winValue || T.blueScore >= T.winValue)){ teacherEndGame(); return false; }
+  if (T.qIndex + 1 >= T.questions.length){ teacherEndGame(); return false; }
+  return true;
+}
+function teacherEndGame(){
+  if (T.over) return;
+  T.over = true;
+  clearInterval(T.timer); clearInterval(T.matchTimer); clearInterval(T.autoTimer);
+  $("t-autoinfo").style.display = "none";
+  $("btn-next-q").disabled = true;
+  const rn = $("t-red-name").textContent, bn = $("t-blue-name").textContent;
+  let w;
+  if (T.redScore > T.blueScore) w = "🎉 " + rn + "勝出！";
+  else if (T.blueScore > T.redScore) w = "🎉 " + bn + "勝出！";
+  else w = "🤝 打和！兩隊一樣叻！";
+  $("end-winner").textContent = w;
+  $("end-scores").textContent = rn + " " + T.redScore + " 分 — " + bn + " " + T.blueScore + " 分";
+  $("end-detail").textContent = T.advanceMode === "free"
+    ? "自由作答模式 · " + rn + "答啱 " + T.redCorrect + " 人次 · " + bn + "答啱 " + T.blueCorrect + " 人次"
+    : "共出咗 " + (T.qIndex + 1) + " 題 · " + rn + "答啱 " + T.redCorrect + " 人次 · " + bn + "答啱 " + T.blueCorrect + " 人次";
+  const winnerTeam = T.redScore > T.blueScore ? "red" : T.blueScore > T.redScore ? "blue" : "tie";
+  broadcastToStudents({t:"end", red:T.redScore, blue:T.blueScore, winner:winnerTeam});
+  renderEndRecords();
+  saveState();
+  showScreen("screen-teacher-end");
+}
+function teacherRematch(){
+  const code = String(1000 + Math.floor(Math.random() * 9000));
+  $("room-code-input").value = code;
+  startTeacherGame();
+}
+
+/* ---------- 學生 ---------- */
+function studentJoin(){
+  const code = $("s-room-code").value.trim();
+  const cls = $("s-class").value.trim().toUpperCase();
+  const num = parseInt($("s-number").value, 10);
+  if (!/^\d{4}$/.test(code)){ alert("請輸入 4 位數字房間碼。"); return; }
+  if (!cls || !num){ alert("請輸入班別同座號。"); return; }
+  S.code = code; S.cls = cls; S.num = num;
+  S.codename = codenameFor(cls, num);
+  // 房間碼解碼：千位 1–3 = 全場 5／10／15 分鐘；百位 0–4 = 題數 5／10／15／20／30；十位 0–2 = 每題限時 10／15／20 秒；最尾一位除以 3 嘅餘數 = 出題方式（0 手動、1 自動、2 自由作答）
+  const codeNum = parseInt(code, 10);
+  S.durationMin = { 1: 5, 2: 10, 3: 15 }[Math.floor(codeNum / 1000)] || 10;
+  S.advanceMode = ["manual", "auto", "free"][(codeNum % 10) % 3];
+  S.totalQ = [5, 10, 15, 20, 30][Math.floor(codeNum / 100) % 10] || 10;
+  S.perQ = [10, 15, 20][Math.floor(codeNum / 10) % 10] || 10;
+  S.questions = buildQuestions(codeNum, 60);
+  S.qIndex = 0; S.myScore = 0; S.myCorrect = 0;
+  // 自由作答：每人獨立難度（由第 1 級開始），題目按自己進度即場生成
+  S.freeLevel = 1; S.freeWrongStreak = 0; S.freeQCount = 0; S.freeMaxLevel = 1;
+  let seedH = 0; for (let ci = 0; ci < cls.length; ci++) seedH = seedH * 31 + cls.charCodeAt(ci);
+  S.freeRng = mulberry32(codeNum * 100000 + (seedH % 1000) * 100 + num);
+  S.freeCurrentQ = null; S.freeTimerStarted = false; S.freeEndsAt = 0;
+  clearInterval(S.freeTimer); clearTimeout(S.freeNextTimer);
+  $("s-roomcode-show").textContent = code;
+  $("s-codename").textContent = "你係：" + S.codename;
+  $("s-mode-show").textContent = "出題方式：" + (S.advanceMode === "auto" ? "自動出題（答案顯示後自動去下一題）" : S.advanceMode === "free" ? "自由作答（自己不停答，答完即跳下一題）" : "手動出題（等老師出下一題）") + " · 共 " + S.totalQ + " 題";
+  $("s-perq-show").textContent = S.advanceMode === "free" ? "自由作答 · 無限時" : "限時 " + S.perQ + " 秒";
+  $("s-myscore").textContent = "0";
+  $("s-mycorrect").textContent = "0";
+  $("s-qnum-input").value = 1;
+  if (S.advanceMode === "free"){
+    $("s-manual-controls").style.display = "none";
+    $("s-free-controls").style.display = "block";
+    $("s-level-show").style.display = "block";
+    $("s-level-show").textContent = "難度：第 1 級";
+  } else {
+    $("s-manual-controls").style.display = "block";
+    $("s-free-controls").style.display = "none";
+    $("s-level-show").style.display = "none";
+  }
+  connectToHost();
+  showStudentWaiting();
+  showScreen("screen-student-play");
+}
+function showStudentWaiting(){
+  S.startedQ = false;
+  clearInterval(S.autoInt); clearTimeout(S.autoTimer);
+  $("s-qnum").textContent = "第 " + (S.qIndex + 1) + " 題（共 " + S.totalQ + " 題）";
+  if (S.advanceMode === "free"){
+    $("s-qtext").innerHTML = "自由作答模式<br><span style='font-size:22px'>撳下面「開始自由作答」，自己不停答，答完即跳下一題</span>";
+  } else {
+    $("s-qtext").innerHTML = "等老師出題…<br><span style='font-size:22px'>大螢幕顯示第幾題，你就喺下面揀第幾題</span>";
+  }
+  $("s-opts").innerHTML = "";
+  $("s-explain").style.display = "none";
+  $("s-timertext").textContent = "未開始";
+  $("s-timerfill").style.width = "100%";
+  $("btn-s-start").disabled = false;
+}
+function studentStartQuestion(){
+  const n = parseInt($("s-qnum-input").value, 10);
+  if (!n || n < 1 || n > S.questions.length){ alert("請輸入正確題號（大螢幕上面顯示嘅題號）。"); return; }
+  S.qIndex = n - 1;
+  S.startedQ = true;
+  const q = S.questions[S.qIndex];
+  S.answered = false; S.timeLeft = S.perQ;
+  S.qStartAt = Date.now();
+  clearInterval(S.autoInt); clearTimeout(S.autoTimer);
+  $("s-qnum").textContent = "第 " + n + " 題（共 " + S.totalQ + " 題）";
+  $("s-qtext").textContent = q.q;
+  $("s-explain").style.display = "none";
+  const letters = ["A", "B", "C", "D"];
+  $("s-opts").innerHTML = q.opts.map(function(o, i){
+    return "<button class='opt' onclick='studentAnswer(" + i + ")'>" + letters[i] + ". " + esc(o) + "</button>";
+  }).join("");
+  $("btn-s-start").disabled = true;
+  clearInterval(S.timer);
+  studentTick();
+  S.timer = setInterval(studentTick, 1000);
+}
+function studentTick(){
+  S.timeLeft--;
+  const fill = $("s-timerfill");
+  fill.style.width = Math.max(0, S.timeLeft / S.perQ * 100) + "%";
+  fill.classList.toggle("low", S.timeLeft <= 3);
+  $("s-timertext").textContent = S.timeLeft > 0 ? S.timeLeft + " 秒" : "時間到！";
+  if (S.timeLeft <= 0){ clearInterval(S.timer); studentLock(false); }
+}
+function currentStudentQ(){ return S.advanceMode === "free" ? S.freeCurrentQ : S.questions[S.qIndex]; }
+function studentAnswer(i){
+  if (S.answered) return;
+  S.answered = true;
+  clearInterval(S.timer);
+  const q = currentStudentQ();
+  const correct = (i === q.ans);
+  let bonus = 0;
+  if (correct){
+    if (S.advanceMode === "free"){
+      // 自由作答唔限每題時間：按作答速度計獎分（5 秒內 +5，之後每 5 秒減 1，最少 0）
+      const el = (Date.now() - S.qStartAt) / 1000;
+      bonus = el <= 5 ? 5 : el <= 10 ? 4 : el <= 15 ? 3 : el <= 20 ? 2 : el <= 30 ? 1 : 0;
+    } else {
+      bonus = Math.min(5, Math.ceil(Math.max(0, S.timeLeft) / 2));
+    }
+  }
+  const autoMode = (S.syncMode === "auto" || S.syncMode === "sim") && S.syncConnected && S.transport;
+  if (autoMode){
+    const uid = "a" + Date.now() + "-" + Math.floor(Math.random() * 100000);
+    S.pendingUid = uid;
+    S.pendingQKey = S.advanceMode === "free" ? ("free-" + S.freeQCount) : ("q-" + S.qIndex);
+    if (S.advanceMode === "free"){
+      S.transport.send({t:"free-answer", uid:uid, q:q.q, opts:q.opts, ans:q.ans, choice:i, elapsed:(Date.now() - S.qStartAt) / 1000});
+    } else {
+      S.transport.send({t:"answer", uid:uid, i:S.qIndex, choice:i, at:Date.now()});
+    }
+    if (correct && S.advanceMode === "free") showCheer();
+    clearTimeout(S.ackTimer);
+    S.ackTimer = setTimeout(function(){
+      if (S.pendingUid === uid){ $("s-timertext").textContent = "⚠️ 未收到老師確認分數，請舉起手機畀老師睇"; }
+    }, 4000);
+  } else {
+    if (correct){ S.myScore += 10 + bonus; S.myCorrect++; if (S.advanceMode === "free") showCheer(); }
+  }
+  $("s-myscore").textContent = S.myScore;
+  $("s-mycorrect").textContent = S.myCorrect;
+  studentLock(correct, autoMode ? null : bonus);
+}
+function studentLock(correct, bonus){
+  const q = currentStudentQ();
+  const letters = ["A", "B", "C", "D"];
+  const btns = document.querySelectorAll("#s-opts .opt");
+  btns.forEach(function(b, i){
+    b.disabled = true;
+    if (i === q.ans) b.classList.add("correct");
+    else b.classList.add("dim");
+  });
+  const ex = $("s-explain");
+  if (S.answered){
+    ex.textContent = correct ? (bonus === null ? ("✅ 答啱！已傳送畀老師，等確認分數。答案：" + letters[q.ans] + "。") : ("✅ 答啱！+10 分" + (bonus ? "，速度獎分 +" + bonus + " 分" : "") + "。答案：" + letters[q.ans] + "。")) : ("❌ 答錯咗，正確答案係 " + letters[q.ans] + "（" + q.opts[q.ans] + "）。");
+  } else {
+    ex.textContent = "⏰ 時間到！正確答案係 " + letters[q.ans] + "（" + q.opts[q.ans] + "）。";
+  }
+  ex.textContent += q.exp;
+  ex.style.display = "block";
+  if (S.advanceMode === "free"){
+    // 自由作答：難度自適應（答啱升一級，連錯 2 條降一級，答啱清零連錯次數），約 1 秒後自動跳下一題
+    ex.textContent += " 1 秒後自動出下一題。";
+    studentFreeLevelUpdate(correct);
+    S.freeQCount++;
+    clearTimeout(S.freeNextTimer);
+    S.freeNextTimer = setTimeout(function(){
+      if (S.freeQCount >= S.totalQ){ studentFreeEnd(); return; }
+      studentFreeStartQuestion();
+    }, 1000);
+  } else if (S.advanceMode === "auto"){
+    // 固定週期：由開始答題起計（每題限時 + 8 秒）後自動去下一題，唔會愈行愈快，同老師同步
+    const target = S.qStartAt + (S.perQ + 8) * 1000;
+    S.autoLeft = Math.max(2, Math.ceil((target - Date.now()) / 1000));
+    $("s-timertext").textContent = S.autoLeft + " 秒後自動去下一題";
+    clearInterval(S.autoInt);
+    S.autoInt = setInterval(function(){
+      S.autoLeft--;
+      if (S.autoLeft <= 0){ clearInterval(S.autoInt); studentAutoNext(); return; }
+      $("s-timertext").textContent = S.autoLeft + " 秒後自動去下一題";
+    }, 1000);
+  } else {
+    $("s-timertext").textContent = "請舉起手機畀老師睇 · 等老師出下一題";
+  }
+  $("btn-s-start").disabled = false;
+}
+function studentAutoNext(){
+  clearInterval(S.autoInt); clearTimeout(S.autoTimer);
+  if (S.qIndex + 1 >= S.totalQ){ $("s-timertext").textContent = "已經做完 " + S.totalQ + " 題，等老師公佈賽果"; return; }
+  S.qIndex++;
+  $("s-qnum-input").value = S.qIndex + 1;
+  studentStartQuestion();
+}
+function studentNextQ(){
+  clearInterval(S.autoInt); clearTimeout(S.autoTimer);
+  S.qIndex = Math.min(S.questions.length - 1, S.qIndex + 1);
+  $("s-qnum-input").value = S.qIndex + 1;
+  showStudentWaiting();
+}
+
+/* ---------- 自由作答模式 ---------- */
+function studentFreeLevelUpdate(correct){
+  // 答啱升一級（最高第 7 級），連續答錯 2 條降一級（最低第 1 級）；答啱一次即清零連錯次數
+  if (correct){ S.freeLevel = Math.min(7, S.freeLevel + 1); S.freeWrongStreak = 0; }
+  else { S.freeWrongStreak++; if (S.freeWrongStreak >= 2){ S.freeLevel = Math.max(1, S.freeLevel - 1); S.freeWrongStreak = 0; } }
+  if (S.freeLevel > S.freeMaxLevel) S.freeMaxLevel = S.freeLevel;
+  $("s-level-show").textContent = "難度：第 " + S.freeLevel + " 級";
+}
+function studentFreeStartQuestion(){
+  if (S.freeQCount >= S.totalQ){ studentFreeEnd(); return; }
+  $("s-free-controls").style.display = "none";
+  const q = genFreeQuestion(S.freeLevel, S.freeRng);
+  S.freeCurrentQ = q;
+  S.answered = false;
+  S.qStartAt = Date.now();
+  if (!S.freeTimerStarted){
+    S.freeTimerStarted = true;
+    S.freeEndsAt = Date.now() + (S.durationMin || 10) * 60000;
+    clearInterval(S.freeTimer);
+    S.freeTimer = setInterval(studentFreeTick, 1000);
+  }
+  $("s-qnum").textContent = "第 " + (S.freeQCount + 1) + " 題（共 " + S.totalQ + " 題）";
+  $("s-qtext").textContent = q.q;
+  $("s-explain").style.display = "none";
+  const letters = ["A", "B", "C", "D"];
+  $("s-opts").innerHTML = q.opts.map(function(o, i){
+    return "<button class='opt' onclick='studentAnswer(" + i + ")'>" + letters[i] + ". " + esc(o) + "</button>";
+  }).join("");
+  $("s-level-show").textContent = "難度：第 " + S.freeLevel + " 級";
+  studentFreeTick();
+}
+function studentFreeTick(){
+  const left = S.freeEndsAt - Date.now();
+  if (left <= 0){ studentFreeEnd(); return; }
+  const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+  $("s-timertext").textContent = "全場剩 " + m + "分" + (s < 10 ? "0" : "") + s + "秒";
+  $("s-timerfill").style.width = Math.max(0, left / ((S.durationMin || 10) * 60000) * 100) + "%";
+  $("s-timerfill").classList.toggle("low", left <= 30000);
+}
+function studentFreeEnd(){
+  clearInterval(S.freeTimer);
+  clearTimeout(S.freeNextTimer);
+  clearInterval(S.timer);
+  $("s-opts").innerHTML = "";
+  $("s-qtext").textContent = "🎉 完成自由作答！";
+  $("s-timertext").textContent = "已完成";
+  $("s-timerfill").style.width = "100%";
+  $("s-qnum").textContent = "自由作答完成（共 " + S.totalQ + " 題）";
+  const ex = $("s-explain");
+  ex.textContent = "你嘅最終分數：" + S.myScore + " 分 · 答啱 " + S.myCorrect + " 題（共 " + S.freeQCount + " 題）· 最高難度：第 " + S.freeMaxLevel + " 級。舉起手機畀老師睇！";
+  ex.style.display = "block";
+  showStudentEndPanel(null);
+}
+
+/* ---------- 初始化 ---------- */
+if (typeof document !== "undefined" && document.getElementById){
+  $("room-code-input").value = String(1000 + Math.floor(Math.random() * 9000));
+  onWinModeChange();
+  const mh = document.getElementById("mascot-home"); if (mh) mh.innerHTML = usagiSVG(150);
+  const mt = document.getElementById("mascot-teacher"); if (mt) mt.innerHTML = usagiSVG(72);
+  const ms = document.getElementById("mascot-student"); if (ms) ms.innerHTML = usagiSVG(84);
+  updateRestoreBox();
+  if (typeof Peer === "undefined" && !SIM){
+    const nn = document.getElementById("net-note");
+    if (nn){ nn.textContent = "⚠️ 未能載入連線元件（PeerJS），即係呢部裝置暫時上網有問題。自動計分需要上網；連唔到會自動轉做手動加分模式，遊戲唔會停。"; nn.style.display = "block"; }
+  }
+  if (SIM){
+    const sn = document.getElementById("sim-note");
+    if (sn) sn.style.display = "block";
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    if ($("room-code-input") && !$("room-code-input").value) $("room-code-input").value = String(1000 + Math.floor(Math.random() * 9000));
+  });
+}
+</script>
+</body>
+</html>
