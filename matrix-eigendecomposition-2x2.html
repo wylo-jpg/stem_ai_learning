@@ -35,6 +35,8 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-dir
 .decomp{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
   font-size:20px;padding:16px;background:#f8fafc;border-radius:10px;margin:12px 0}
 .decomp .eq{font-size:28px;color:var(--muted)}
+.dmat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.dlabel{font-size:13px;color:var(--muted);font-weight:700}
 .mat{display:inline-block;vertical-align:middle}
 .steps .step{background:#f8fafc;border-left:4px solid var(--blue);padding:10px 16px;margin:10px 0;border-radius:0 8px 8px 0}
 .steps .step.green{border-color:var(--green)}
@@ -80,7 +82,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-dir
     <button class="preset" data-m="4,1,2,3">基本例</button>
     <button class="preset" data-m="2,0,0,3">對角陣</button>
     <button class="preset" data-m="0,-1,1,0">旋轉90°</button>
-    <button class="preset" data-m="5,4,1,2">重特徵值?</button>
+    <button class="preset" data-m="5,4,1,2">一般例 2</button>
     <button class="preset" data-m="1,2,3,4">一般例</button>
   </div>
 </div>
@@ -104,7 +106,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-dir
   <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
     <label style="font-size:13px">動畫：<input type="range" id="animSlider" min="0" max="100" value="100" style="width:200px;accent-color:#2563eb"></label>
     <button id="playBtn">▶ 播放</button>
-    <span id="animLabel" style="font-size:13px;color:var(--muted)">完整變換 A</span>
+    <span id="animLabel" style="font-size:13px;color:var(--muted)">變換後</span>
   </div>
   <div class="legend">
     <span><span class="swatch" style="background:#d1d5db"></span> 原圖（unit square）</span>
@@ -118,7 +120,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-dir
   <h2>💡 教學要點</h2>
   <ul style="font-size:14.5px;line-height:1.9;margin:0;padding-left:20px">
     <li><b>點解叫 decomposition：</b>A 嘅作用可以拆做三步：先用 P⁻¹ 轉去 eigenvector basis，再用 D 沿 eigenvector 方向拉長／縮短（就係乘 eigenvalue），最後用 P 轉返原本 basis。</li>
-    <li><b>Eigenvector 嘅特別之處：</b>沿 eigenvector 方向嘅 vector 經 A 變換後方向不變，只係長度乘咗 λ 倍。喺動畫入面，紅綠兩條線方向唔會轉，只會伸長縮短。</li>
+    <li><b>Eigenvector 嘅特別之處：</b>沿 eigenvector 方向嘅 vector 經 A 變換後仍然喺同一條直線上面，只係長度乘咗 λ 倍（λ &lt; 0 嗰陣會反向；λ = 0 嗰陣會縮到一點）。喺動畫入面，紅綠兩條箭嘴會跟住伸長、縮短或者反向。</li>
     <li><b>幾時分唔到：</b>如果兩個 eigenvalue 相同但得一條獨立 eigenvector（defective），或者 eigenvalue 係複數，實數範圍內就做唔到 PDP⁻¹。上面個「旋轉90°」預設就係複數 eigenvalue 嘅例子。</li>
     <li><b>用途：</b>Aⁿ = PDⁿP⁻¹（Dⁿ 好易計，對角線各自 n 次方），所以 decomposition 係計 matrix powers 嘅快捷方法。</li>
   </ul>
@@ -137,10 +139,8 @@ function calcEigendecomp(a,b,c,d){
   const disc = tr*tr - 4*det;
   if(disc < -1e-9){
     const re = tr/2, im = Math.sqrt(-disc)/2;
-    const [rn,rd] = toFrac(re), [in_,id_] = toFrac(im);
-    const reS = rd===1? rn.toString() : `\\frac{${rn}}{${rd}}`;
-    const imS = id_===1? in_.toString() : `\\frac{${in_}}{${id_}}`;
-    return {complex:true, l1:`${reS}+${imS}i`, l2:`${reS}-${imS}i`, tr, det, disc};
+    // Irrational parts shown as decimals (4 dp), never as rational approximations.
+    return {complex:true, l1:`${decLatex(re)}+${decLatex(im)}i`, l2:`${decLatex(re)}-${decLatex(im)}i`, tr, det, disc};
   }
   const sq = Math.sqrt(Math.max(0,disc));
   const l1 = (tr+sq)/2, l2 = (tr-sq)/2;
@@ -156,48 +156,52 @@ function calcEigendecomp(a,b,c,d){
     return [x/n, y/n];
   }
   const v1 = evec(l1), v2 = evec(l2);
-  // P = [v1 v2], Pinv = adj/det
-  const pdet = v1[0]*v2[1] - v1[1]*v2[0];
+  // Repeated eigenvalue (disc = 0): A = λI is NOT defective. If A − λI is the
+  // zero matrix, every non-zero vector is an eigenvector, so take e1, e2
+  // (P = I, D = λI, P⁻¹ = I). Otherwise (e.g. [[2,1],[0,2]]) there is only
+  // one independent eigenvector and P is genuinely singular.
+  let scalar = false;
+  let vv1 = v1, vv2 = v2;
+  if(Math.abs(l1-l2) < 1e-9
+     && Math.abs(a-l1) < 1e-9 && Math.abs(b) < 1e-9
+     && Math.abs(c) < 1e-9 && Math.abs(d-l1) < 1e-9){
+    scalar = true;
+    vv1 = [1,0]; vv2 = [0,1];
+  }
+  // P = [v1 v2], Pinv = adj(P)/det(P).
+  // For P = [[p11,p12],[p21,p22]], P⁻¹ = (1/det)[[p22,-p12],[-p21,p11]]
+  // with p11=v1[0], p12=v2[0], p21=v1[1], p22=v2[1].
+  const pdet = vv1[0]*vv2[1] - vv1[1]*vv2[0];
   let Pinv = null;
   if(Math.abs(pdet) > 1e-9){
-    Pinv = [[v2[1]/pdet, -v1[1]/pdet],[-v2[0]/pdet, v1[0]/pdet]];
+    Pinv = [[vv2[1]/pdet, -vv2[0]/pdet],[-vv1[1]/pdet, vv1[0]/pdet]];
   }
-  return {complex:false, l1, l2, v1, v2, tr, det, disc, Pinv, pdet};
+  return {complex:false, l1, l2, v1: vv1, v2: vv2, tr, det, disc, Pinv, pdet, scalar};
 }
 function r2(x){ return Math.round(x*100)/100; }
 function fmt(x){
   const r = r2(x);
   return (Object.is(r,-0)?0:r).toString();
 }
-// Fraction helpers — Leo: 要分數唔要小數，LaTeX form
-function toFrac(x, maxDen=100){
-  if(!isFinite(x)) return [x,1];
-  const neg = x < 0; x = Math.abs(x);
-  let bestN=0, bestD=1, bestErr=Infinity;
-  for(let d=1; d<=maxDen; d++){
-    const n = Math.round(x*d);
-    const err = Math.abs(x - n/d);
-    if(err < bestErr){ bestErr=err; bestN=n; bestD=d; }
-    if(err < 1e-9) break;
-  }
-  // reduce
-  const g = gcd(bestN,bestD);
-  return [(neg?-1:1)*bestN/g, bestD/g];
-}
-function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
-function fracLatex(x){
-  const [n,d] = toFrac(x);
-  if(d===1) return n.toString();
-  if(n===0) return "0";
-  return `\\frac{${n}}{${d}}`;
+// Number display: exact integers as-is; anything else as a decimal to 4 dp
+// (trailing zeros trimmed). Irrational values are NEVER shown as rational
+// approximations with "=" — e.g. 1/√2 is shown as 0.7071, not 7071/10000.
+// The returned string is plain text, usable in KaTeX and in canvas labels.
+function decLatex(x){
+  if(!isFinite(x)) return '?';
+  const r = Math.round(x);
+  if(Math.abs(x-r) < 1e-9) return r.toString();
+  let s = x.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  if(s === '-0' || s === '') s = '0';
+  return s;
 }
 
-// ===== KaTeX rendering (分數 LaTeX) =====
+// ===== KaTeX rendering (小數 LaTeX，見 decLatex) =====
 function mat2(m){
-  return `\\begin{pmatrix}${fracLatex(m[0][0])} & ${fracLatex(m[0][1])} \\\\ ${fracLatex(m[1][0])} & ${fracLatex(m[1][1])} \\end{pmatrix}`;
+  return `\\begin{pmatrix}${decLatex(m[0][0])} & ${decLatex(m[0][1])} \\\\ ${decLatex(m[1][0])} & ${decLatex(m[1][1])} \\end{pmatrix}`;
 }
 function vec2(v){
-  return `\\begin{pmatrix}${fracLatex(v[0])} \\\\ ${fracLatex(v[1])} \\end{pmatrix}`;
+  return `\\begin{pmatrix}${decLatex(v[0])} \\\\ ${decLatex(v[1])} \\end{pmatrix}`;
 }
 
 // ===== Main calculation =====
@@ -208,6 +212,11 @@ function calculate(){
   const d = parseFloat(document.getElementById('a22').value)||0;
   A = [[a,b],[c,d]];
   eig = calcEigendecomp(a,b,c,d);
+  // Reset the animation to the full transform (t = 1) whenever a preset is
+  // chosen or a new matrix is calculated.
+  animT = 1; animating = false;
+  document.getElementById('animSlider').value = 100;
+  document.getElementById('playBtn').textContent = '▶ 播放';
   renderDecomp(); renderSteps(); drawCanvas();
 }
 
@@ -220,22 +229,24 @@ function renderDecomp(){
     katex.render("A = \\text{（複數 eigenvalue，無實數 PDP}^{-1}\\text{）}", el, {throwOnError:false});
     return;
   }
-  note.innerHTML = '';
+  note.innerHTML = '<div class="note" style="margin:0">註：下面矩陣入面嘅非整數值係四捨五入至 4 位小數嘅近似值（≈），整數除外。</div>';
   const P = [[eig.v1[0], eig.v2[0]],[eig.v1[1], eig.v2[1]]];
   const D = [[eig.l1,0],[0,eig.l2]];
-  let html = `<span class="mat" id="kA"></span><span class="eq">=</span>`;
-  html += `<span class="mat" id="kP"></span><span class="eq">·</span>`;
-  html += `<span class="mat" id="kD"></span><span class="eq">·</span>`;
-  html += `<span class="mat" id="kPinv"></span>`;
+  // Each matrix carries its own label above it — no chained "P = … · D = …"
+  // (A ≠ P, so "A = P = …" would be a false equality).
+  let html = `<span class="dmat"><span class="dlabel">A</span><span id="kA"></span></span><span class="eq">=</span>`;
+  html += `<span class="dmat"><span class="dlabel">P</span><span id="kP"></span></span><span class="eq">·</span>`;
+  html += `<span class="dmat"><span class="dlabel">D</span><span id="kD"></span></span><span class="eq">·</span>`;
+  html += `<span class="dmat"><span class="dlabel">P<sup>-1</sup></span><span id="kPinv"></span></span>`;
   el.innerHTML = html;
   katex.render(mat2(A), document.getElementById('kA'), {throwOnError:false});
-  katex.render("P="+mat2(P), document.getElementById('kP'), {throwOnError:false});
-  katex.render("D="+mat2(D), document.getElementById('kD'), {throwOnError:false});
+  katex.render(mat2(P), document.getElementById('kP'), {throwOnError:false});
+  katex.render(mat2(D), document.getElementById('kD'), {throwOnError:false});
   if(eig.Pinv){
-    katex.render("P^{-1}="+mat2(eig.Pinv), document.getElementById('kPinv'), {throwOnError:false});
+    katex.render(mat2(eig.Pinv), document.getElementById('kPinv'), {throwOnError:false});
   } else {
     document.getElementById('kPinv').innerHTML = `<span style="color:red">P 不可逆（defective！）</span>`;
-    note.innerHTML = `<div class="warn">⚠️ 兩個 eigenvector 線性相關（或重合），P 唔可逆，做唔到分解。呢個叫 defective matrix。</div>`;
+    note.innerHTML += `<div class="warn">⚠️ 兩個 eigenvector 線性相關（或重合），P 唔可逆，做唔到分解。呢個叫 defective matrix。</div>`;
   }
 }
 
@@ -243,23 +254,29 @@ function renderSteps(){
   const el = document.getElementById('stepsDisplay');
   const [a,b,c,d] = [A[0][0],A[0][1],A[1][0],A[1][1]];
   let html = '';
-  html += `<div class="step"><b>Step 1：寫 characteristic equation</b><br><span id="s1"></span></div>`;
+  html += `<div class="step"><b>Step 1：寫 characteristic equation</b><br><span id="s1"></span><br><span id="s1b" style="font-size:13.5px;color:var(--muted)"></span></div>`;
   html += `<div class="step"><b>Step 2：解 eigenvalue</b><br><span id="s2"></span></div>`;
   if(!eig.complex){
-    html += `<div class="step green"><b>Step 3：搵 eigenvector</b><br><span id="s3"></span></div>`;
+    let s3note = `<div style="font-size:13px;color:var(--muted)">註：上面嘅 eigenvector 已經單位化（unit-normalised），即長度 = 1。</div>`;
+    if(eig.scalar){
+      s3note += `<div style="font-size:13px;color:var(--muted)">λ 重複而且 A − λI = 0（即 A = λI），所以任何非零 vector 都係 eigenvector；呢度取 e₁、e₂，所以 P = I。</div>`;
+    }
+    html += `<div class="step green"><b>Step 3：搵 eigenvector</b><br><span id="s3"></span>${s3note}</div>`;
     html += `<div class="step amber"><b>Step 4：砌 P 同 D</b><br><span id="s4"></span></div>`;
     html += `<div class="step purple"><b>Step 5：驗算 PDP⁻¹ = A</b><br><span id="s5"></span></div>`;
   }
   el.innerHTML = html;
-  katex.render(`\\det(A-\\lambda I)=\\begin{vmatrix}${fracLatex(a)}-\\lambda & ${fracLatex(b)} \\\\ ${fracLatex(c)} & ${fracLatex(d)}-\\lambda\\end{vmatrix}=\\lambda^2-(${fracLatex(eig.tr)})\\lambda+(${fracLatex(eig.det)})=0`, document.getElementById('s1'), {throwOnError:false});
+  katex.render(`\\det(A-\\lambda I)=\\begin{vmatrix}${decLatex(a)}-\\lambda & ${decLatex(b)} \\\\ ${decLatex(c)} & ${decLatex(d)}-\\lambda\\end{vmatrix}=\\lambda^2-(${decLatex(eig.tr)})\\lambda+(${decLatex(eig.det)})=0`, document.getElementById('s1'), {throwOnError:false});
+  document.getElementById('s1b').textContent = `其中 tr(A) = ${decLatex(eig.tr)}，det(A) = ${decLatex(eig.det)}；判別式 Δ = tr² − 4·det = ${decLatex(eig.disc)}`;
   if(eig.complex){
-    katex.render(`\\Delta=${fracLatex(eig.tr)}^2-4(${fracLatex(eig.det)})=${fracLatex(eig.disc)}<0 \\Rightarrow \\lambda=${eig.l1},\\;${eig.l2}`, document.getElementById('s2'), {throwOnError:false});
+    katex.render(`\\Delta=${decLatex(eig.tr)}^2-4(${decLatex(eig.det)})=${decLatex(eig.disc)}<0 \\Rightarrow \\lambda=${eig.l1},\\;${eig.l2}`, document.getElementById('s2'), {throwOnError:false});
   } else {
-    katex.render(`\\lambda=\\frac{${fracLatex(eig.tr)}\\pm\\sqrt{${fracLatex(eig.disc)}}}{2} \\Rightarrow \\lambda_1=${fracLatex(eig.l1)},\\; \\lambda_2=${fracLatex(eig.l2)}`, document.getElementById('s2'), {throwOnError:false});
-    katex.render(`\\mathbf{v}_1=${vec2(eig.v1)}\\;(A\\mathbf{v}_1=${fracLatex(eig.l1)}\\mathbf{v}_1),\\quad \\mathbf{v}_2=${vec2(eig.v2)}\\;(A\\mathbf{v}_2=${fracLatex(eig.l2)}\\mathbf{v}_2)`, document.getElementById('s3'), {throwOnError:false});
+    katex.render(`\\lambda=\\frac{${decLatex(eig.tr)}\\pm\\sqrt{${decLatex(eig.disc)}}}{2} \\Rightarrow \\lambda_1=${decLatex(eig.l1)},\\; \\lambda_2=${decLatex(eig.l2)}`, document.getElementById('s2'), {throwOnError:false});
+    katex.render(`\\mathbf{v}_1=${vec2(eig.v1)}\\;(A\\mathbf{v}_1=${decLatex(eig.l1)}\\mathbf{v}_1),\\quad \\mathbf{v}_2=${vec2(eig.v2)}\\;(A\\mathbf{v}_2=${decLatex(eig.l2)}\\mathbf{v}_2)`, document.getElementById('s3'), {throwOnError:false});
     const P = [[eig.v1[0],eig.v2[0]],[eig.v1[1],eig.v2[1]]];
-    katex.render(`P=[\\mathbf{v}_1\\;\\mathbf{v}_2]=${mat2(P)},\\quad D=\\begin{pmatrix}${fracLatex(eig.l1)}&0\\\\0&${fracLatex(eig.l2)}\\end{pmatrix}`, document.getElementById('s4'), {throwOnError:false});
-    // Verify: compute P*D*Pinv
+    katex.render(`P=[\\mathbf{v}_1\\;\\mathbf{v}_2]=${mat2(P)},\\quad D=\\begin{pmatrix}${decLatex(eig.l1)}&0\\\\0&${decLatex(eig.l2)}\\end{pmatrix}`, document.getElementById('s4'), {throwOnError:false});
+    // Verify: compute P*D*Pinv and check it against A for real —
+    // the ✓ is shown only if the largest entry-wise difference is < 0.01.
     if(eig.Pinv){
       const D = [[eig.l1,0],[0,eig.l2]];
       const PD = [[P[0][0]*D[0][0], P[0][1]*D[1][1]],[P[1][0]*D[0][0], P[1][1]*D[1][1]]];
@@ -267,7 +284,14 @@ function renderSteps(){
         [PD[0][0]*eig.Pinv[0][0]+PD[0][1]*eig.Pinv[1][0], PD[0][0]*eig.Pinv[0][1]+PD[0][1]*eig.Pinv[1][1]],
         [PD[1][0]*eig.Pinv[0][0]+PD[1][1]*eig.Pinv[1][0], PD[1][0]*eig.Pinv[0][1]+PD[1][1]*eig.Pinv[1][1]]
       ];
-      katex.render(`PD=${mat2(PD)},\\quad PDP^{-1}=${mat2(R)}\\approx A \\;\\checkmark`, document.getElementById('s5'), {throwOnError:false});
+      let maxDiff = 0;
+      for(let i=0;i<2;i++) for(let j=0;j<2;j++) maxDiff = Math.max(maxDiff, Math.abs(R[i][j]-A[i][j]));
+      if(maxDiff < 0.01){
+        katex.render(`PD=${mat2(PD)},\\quad PDP^{-1}=${mat2(R)}\\approx A \\;\\checkmark\\;\\text{(max error }\\approx ${maxDiff.toFixed(4)} < 0.01\\text{)}`, document.getElementById('s5'), {throwOnError:false});
+      } else {
+        katex.render(`PD=${mat2(PD)},\\quad PDP^{-1}=${mat2(R)}\\ne A`, document.getElementById('s5'), {throwOnError:false});
+        el.insertAdjacentHTML('beforeend', `<div class="warn">⚠️ 驗算唔通過：PDP⁻¹ 同 A 最大相差 ${maxDiff.toFixed(4)}（超過 0.01），請檢查計算。</div>`);
+      }
     } else {
       document.getElementById('s5').textContent = 'P 不可逆，無法驗算。';
     }
@@ -325,32 +349,39 @@ function drawCanvas(){
   if(eig && !eig.complex){
     const cols = ['#ef4444','#059669'];
     [eig.v1, eig.v2].forEach((v,i)=>{
-      const tip = [v[0]*3, v[1]*3];
-      const [x1,y1] = px([0,0]), [x2,y2] = px(tip);
-      // Also show transformed direction
+      // Interpolated vector (1−t)v + t·Av — the same M as the square above.
+      // Since Av = λv, the arrow scales with |λ|, flips when λ < 0, and
+      // collapses to a dot at the origin when λ = 0 (at t = 1).
       const tv = [M[0][0]*v[0]+M[0][1]*v[1], M[1][0]*v[0]+M[1][1]*v[1]];
-      const [tx,ty] = px([tv[0]*3/Math.hypot(tv[0],tv[1])*Math.hypot(v[0],v[1]), tv[1]*3/Math.hypot(tv[0],tv[1])*Math.hypot(v[0],v[1])]);
+      const tip = [tv[0]*3, tv[1]*3];
+      const [x1,y1] = px([0,0]), [x2,y2] = px(tip);
       ctx.strokeStyle = cols[i]; ctx.lineWidth = 2.5;
       ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-      // arrowhead
-      const ang = Math.atan2(y2-y1, x2-x1);
-      ctx.beginPath();
-      ctx.moveTo(x2,y2);
-      ctx.lineTo(x2-12*Math.cos(ang-0.4), y2-12*Math.sin(ang-0.4));
-      ctx.lineTo(x2-12*Math.cos(ang+0.4), y2-12*Math.sin(ang+0.4));
-      ctx.closePath(); ctx.fillStyle = cols[i]; ctx.fill();
-      // label — 用分數顯示 λ
+      if(Math.hypot(tip[0],tip[1]) > 0.05){
+        // arrowhead at the tip
+        const ang = Math.atan2(y2-y1, x2-x1);
+        ctx.beginPath();
+        ctx.moveTo(x2,y2);
+        ctx.lineTo(x2-12*Math.cos(ang-0.4), y2-12*Math.sin(ang-0.4));
+        ctx.lineTo(x2-12*Math.cos(ang+0.4), y2-12*Math.sin(ang+0.4));
+        ctx.closePath(); ctx.fillStyle = cols[i]; ctx.fill();
+      } else {
+        // λ = 0 at full transform: the arrow collapses to a dot
+        ctx.beginPath(); ctx.arc(x1,y1,4,0,7); ctx.fillStyle = cols[i]; ctx.fill();
+      }
+      // label — λ 用小數顯示；位置夾喺畫布入面，唔會飛出邊
       ctx.fillStyle = cols[i]; ctx.font = 'bold 14px sans-serif';
-      const lamFrac = toFrac(i==0?eig.l1:eig.l2);
-      const lamStr = lamFrac[1]===1 ? lamFrac[0].toString() : lamFrac[0]+'/'+lamFrac[1];
-      ctx.fillText(`v${i+1} (λ=${lamStr})`, x2+6, y2-6);
+      const lamStr = decLatex(i==0?eig.l1:eig.l2);
+      let lx = Math.max(8, Math.min(W-90, x2+6));
+      let ly = Math.max(16, Math.min(H-8, y2-6));
+      ctx.fillText(`v${i+1} (λ=${lamStr})`, lx, ly);
     });
   }
 
   // Labels
   ctx.fillStyle = '#6b7280'; ctx.font = '13px sans-serif';
-  const labels = t < 0.5 ? '原圖 → 變緊…' : (t < 1 ? '變換緊…' : 'A 嘅完整作用');
+  const labels = t <= 0.001 ? '原圖' : (t >= 0.999 ? '變換後' : '變換緊…');
   document.getElementById('animLabel').textContent = labels;
 }
 

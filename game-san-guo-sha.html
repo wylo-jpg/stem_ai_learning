@@ -361,6 +361,7 @@ body.in-game header.topbar .btn{min-height:1.5rem;padding:.06rem .4rem;font-size
 <header class="topbar">
 <h1>三國殺</h1>
 <span class="sub" id="headSub">標準版 · 身份局 · 五人場</span>
+<a class="btn" href="games.html" style="text-decoration:none">← 返回遊戲列表</a>
 <div class="hud hud-left" role="group" aria-label="對局工具">
 <button class="btn hudbtn" id="optBtn" type="button">選項</button>
 <button class="btn hudbtn" id="pauseBtn" type="button">暫停</button>
@@ -955,7 +956,7 @@ log("由你率先行動。所有對手都會攻擊任何人——包括你。");
 // 主公先行：將回合次序設為主公
 G.turn = G.lordSeat;
 log("對局開始！" + players[G.lordSeat].gen.name + "（" + players[G.lordSeat].gen.kname + "）為主公，率先行動。");
-log("你的身份是，武將——" + chosen.skill + "。");
+log("你的身份是【" + IDNAME[players[0].identity] + "】，武將是" + chosen.name + "（" + chosen.skill + "）。");
 }
 }
 

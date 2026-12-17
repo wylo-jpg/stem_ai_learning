@@ -11,6 +11,7 @@ header{background:linear-gradient(135deg,#0369a1,#0284c7);padding:16px;text-alig
 header h1{margin:0;font-size:22px}
 .hud{display:flex;justify-content:space-around;background:#082f49;padding:12px;font-size:16px;font-weight:700}
 .hud span{color:#fbbf24}
+.back{display:block;text-align:center;padding:8px;background:#082f49;color:#7dd3fc;text-decoration:none;font-size:14px}
 .timerbar{height:12px;background:#082f49;border-radius:6px;margin:12px 16px 0;overflow:hidden}
 .timerbar .fill{height:100%;background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);width:100%;transition:width .1s linear}
 main{max-width:600px;margin:0 auto;padding:8px 16px 16px}
@@ -35,6 +36,7 @@ main{max-width:600px;margin:0 auto;padding:8px 16px 16px}
 </head>
 <body>
 <header><h1>⚡ 介詞快打</h1></header>
+<a class="back" href="games.html">← 返回遊戲列表</a>
 <div class="hud"><div>⏱ <span id="time">60.0</span>s</div><div>⭐ <span id="score">0</span> 分</div><div>✅ <span id="cnt">0</span> 題</div></div>
 <div class="timerbar"><div class="fill" id="tfill"></div></div>
 <main>

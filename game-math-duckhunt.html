@@ -126,7 +126,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:none}
     <div class="conceptbox">💡 <b>數學概念欄</b><br>
     🌱 初階：乘法表同四則運算——練到滾瓜爛熟，係代數嘅基本功！<br>
     🌿 中階：三角比特殊角（30°、45°、60°）嘅準確值，答案係分數／根式，記熟佢哋！<br>
-    🌳 高階：對數 log<sub>a</sub>b = c 即係 a<sup>c</sup> = b；例如 log 5 + log 2 = log 10 = 1！</div>
+    🌳 高階：對數 log<sub>a</sub>b = c 即係 a<sup>c</sup> = b；例如 log<sub>10</sub> 5 + log<sub>10</sub> 2 = log<sub>10</sub> 10 = 1（log 冇寫底，即係以 10 為底）！</div>
     <button class="diffbtn" data-diff="easy">🌱 初階<small>中一至中二 · 乘法表與四則（如 7×8、96÷12）</small></button>
     <button class="diffbtn" data-diff="mid">🌿 中階<small>中三至中四 · 三角比特殊角（如 sin 30°，答案係 1/2、√3/2）</small></button>
     <button class="diffbtn" data-diff="hard">🌳 高階<small>中五至中六 · 對數（如 log₂32、ln e³，答案係整數）</small></button>
@@ -214,7 +214,7 @@ function genHard(){
 var CONCEPTS={
   easy:'💡 數學概念：乘法表同四則運算——練到滾瓜爛熟，係代數嘅基本功！',
   mid:'💡 數學概念：三角比特殊角（30°、45°、60°）嘅準確值——sin 30° = 1/2、sin 45° = √2/2、sin 60° = √3/2，記熟佢哋！',
-  hard:'💡 數學概念：對數 logₐb = c 即係 aᶜ = b；log 5 + log 2 = log(5×2) = log 10 = 1！'
+  hard:'💡 數學概念：對數 logₐb = c 即係 aᶜ = b；log 5 + log 2 = log(5×2) = log 10 = 1（log 冇寫底，即係以 10 為底）！'
 };
 function genQuestion(){
   if(diff==='mid')return genMid();

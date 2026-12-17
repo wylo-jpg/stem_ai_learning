@@ -53,8 +53,9 @@ footer{text-align:center;color:#9db8a8;font-size:12px;margin-top:24px}
 <div class="topnav"><a href="ai.html">← AI 專區</a><a href="games.html">← 遊戲區</a><a href="index.html">🏠 首頁</a></div>
 <header><h1>🤖 聊天機器人訓練師</h1><p>教識隻 Bot 聽得明人話</p></header>
 <div class="intro">
-<b>🎮 玩法：</b>隻 Bot 收到一句訊息，你要幫佢判斷係咩<b>意圖</b>（問功課／閒聊／投訴／問天氣）。判斷啱，Bot 就學識咗，聰明度上升！有啲題目好鬼刁鑽，要睇清楚。<br>
-<b>💡 AI 概念：</b>意圖識別（Intent Classification）係聊天機械人嘅核心——先要聽得明「你想點」，先識得答。AI 靠大量標記好嘅對話數據嚟學，你而家就係做緊標記員嘅工作！
+<b>🎮 玩法：</b>隻 Bot 收到一句訊息，你要幫佢判斷係咩<b>意圖</b>（問功課／閒聊／投訴／問天氣）。判斷啱，遊戲入面個 Bot 就「學識咗」，聰明度上升！有啲題目好鬼刁鑽，要睇清楚。<br>
+<b>💡 AI 概念：</b>意圖識別（Intent Classification）係聊天機械人其中一個重要部分——先要聽得明「你想點」，先識得答。AI 靠大量標記好嘅對話數據嚟學，你而家就係做緊標記員嘅工作！<br>
+⚠️ 呢個係模擬／簡化：標記一個例子並唔會直接令個模型學識；現實中要靠成千上萬句標記好嘅數據，再經過訓練，模型先真正學識。
 </div>
 <div class="hud">
 <div class="box"><div class="v" id="qN">1/10</div><div class="l">題目</div></div>
@@ -121,7 +122,7 @@ function answer(i){
     fb.className='fb right';
     fb.innerHTML='<b>✅ 答啱！+'+(10+Math.min((streak-1)*2,10))+' 分</b><br>'+M.w;
     document.getElementById('face').textContent='🤩';
-    document.getElementById('mood').textContent='Bot：學識咗！多謝師傅！';
+    document.getElementById('mood').textContent='Bot：喺遊戲入面學識咗！多謝師傅！';
   }else{
     streak=0;
     fb.className='fb wrong';
@@ -151,7 +152,7 @@ document.getElementById('nextBtn').onclick=function(){
     var acc=Math.round(correct/10*100);
     document.getElementById('fE').textContent=acc>=90?'🏆':(acc>=70?'🎉':'🤖');
     document.getElementById('fT').textContent='訓練完成！Bot 聰明度 '+acc+'%';
-    document.getElementById('fD').innerHTML='你做咗 AI 訓練員嘅核心工作：<b>數據標記</b>（data labeling）。<br>現實中嘅 Siri、小愛同學都係靠成千上萬個人手標記嘅對話學識聽人話㗎！<br>記住：AI 幾聰明，取決於人類教得幾好。';
+    document.getElementById('fD').innerHTML='你做咗 AI 訓練員嘅其中一項重要工作：<b>數據標記</b>（data labeling）。<br>現實中嘅 Siri、小愛同學都係靠成千上萬個人手標記嘅對話學識聽人話㗎！不過要記住：標記一個例子唔等於訓練咗個模型，現實要靠大量標記數據再訓練先得。<br>記住：AI 幾聰明，取決於人類教得幾好。';
     document.getElementById('face').textContent=acc>=70?'🤖':'🫠';
     document.getElementById('mood').textContent=acc>=70?'Bot：我出師喇，多謝師傅！':'Bot：我仲要努力…';
   }

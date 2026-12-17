@@ -8,6 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);color:#fff;min-height:100vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .wrap{max-width:560px;margin:0 auto;padding:10px 12px 20px}
+.back{display:inline-block;color:#9be9ff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:7px 16px;border-radius:999px}
 h1{font-size:20px;text-align:center;margin:8px 0 2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
 .sub{text-align:center;font-size:13px;color:#aee9ff;margin-bottom:8px}
 .hud{display:flex;gap:8px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
@@ -35,8 +36,10 @@ canvas{width:100%;display:block;border-radius:16px;background:linear-gradient(18
 </head>
 <body>
 <div class="wrap">
+<a class="back" href="games.html">← 返回遊戲列表</a>
 <h1>🎯 三角神射手</h1>
 <div class="sub">先用三角比計出發射角 θ，再拖曳彈弓瞄準發射（±2° 命中）</div>
+<div class="sub">🎯 計分：射中 +10 分，射失不扣分；一局 8 題，計總分。</div>
 <div class="hud">
 <span class="pill">第 <b id="qnum">1</b>/8 題</span>
 <span class="pill">分數 <b id="score">0</b></span>

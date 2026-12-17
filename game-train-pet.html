@@ -89,7 +89,7 @@ footer{text-align:center;color:#c8e6c9;font-size:12px;margin-top:24px;opacity:.8
 </div>
 
 <div class="concept">
-<b>💡 睇真啲：</b>阿 Q 揀行動用 <b>ε-greedy</b>：有 <span id="epsT">100%</span> 機會亂試（探索），否則揀暫時最高分嘅行動（利用）。你每畀一次讚/彈，Q 值就會更新：<b>Q ← Q + 0.5×(獎勵 − Q)</b>。探索率會隨回合下降——就好似細路大個咗，唔再亂嚟。
+<b>💡 睇真啲：</b>阿 Q 揀行動用 <b>ε-greedy</b>：開頭亂試率係 <span id="epsT">100%</span>（即係頭幾回合幾乎一定亂試，唔會跟住 Q 值揀），之後隨住回合下降，慢慢多啲揀暫時最高分嘅行動（利用）。你每畀一次讚/彈，Q 值就會更新：<b>Q ← Q + 0.5×(獎勵 − Q)</b>。<br>⚠️ 呢個係大大簡化版更新——佢淨係將獎勵平均落 Q 值度；真正嘅 Q-learning 仲會計埋下一步狀態最好嘅 Q 值同埋折扣因子 γ。探索率會隨回合下降——就好似細路大個咗，唔再亂嚟。
 </div>
 
 <div class="log" id="log"></div>

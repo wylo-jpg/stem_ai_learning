@@ -138,6 +138,7 @@ background:#241611; border:1px solid #8a5a2a; border-radius:10px; padding:4px 10
 <button class="btn" id="btn-continue" onclick="loadGame()" style="display:none;">📜 繼續征戰</button>
 <button class="btn" onclick="show('scr-select')">⚔️ 開創新傳奇</button>
 <button class="btn secondary" onclick="show('scr-how')">📖 玩法說明</button>
+<a class="btn secondary" href="games.html" style="text-decoration:none;text-align:center;">← 返回遊戲列表</a>
 </div>
 
 <!-- 玩法說明 -->
@@ -149,7 +150,7 @@ background:#241611; border:1px solid #8a5a2a; border-radius:10px; padding:4px 10
 📖 <b>問答：</b>每章開頭有一題三國問答，答啱獎 50 銀兩。<br>
 ⚔️ <b>戰鬥：</b>5v5回合制，速度快先出手。輪到邊個，公仔會金框標示，由你揀行動。<br>
 🎯 <b>點選目標：</b>揀好攻擊／技能／道具後，直接撳敵方或我方公仔指定目標。<br>
-📈 <b>升級：</b>打贏全軍一齊升級；裝備只對主將生效。<br>
+📈 <b>升級：</b>打贏全軍一齊升級；裝備全員獨立，每人可配武器防具。<br>
 🛒 <b>營地：</b>每章之間可休息（免費回滿）、買藥買裝備。<br>
 💾 <b>存檔：</b>自動儲存，隨時離開返嚟繼續。<br>
 💠 <b>小貼士：</b>劉備識補血，記得帶埋佢！九轉還魂丹會自動救返瀕死嘅武將。
@@ -714,7 +715,7 @@ battles:[
 pre:['呂布：「曹孟德，你竟用水淹！」','你：「多行不義，今日授首！」'], drop:{ gold:150}},
 { intro:'斬殺車冑，奪回徐州！', faction:'曹軍', party:['a','a','e3','b','b']},
 { intro:'曹操親征，張遼、許褚為先鋒，夜劫不成反被圍！', boss:true, faction:'曹軍', party:['b','e4','bzhangliao','b','a'],
-pre:['張遼：「合肥之威，今日再現！」','你：「死戰突圍，殺出一條血路！」']}
+pre:['張遼：「今日便取你首級！」','你：「死戰突圍，殺出一條血路！」']}
 ],
 outro:'徐州兵敗，關羽被圍降曹（約法三章），張飛失散。劉備單騎走青州，投奔袁紹。'});
 
@@ -1051,7 +1052,7 @@ explain:'張飛醉酒鞭打士卒，被部下張達、范彊刺殺，劉備痛�
 
 /* ================= 每章小遊戲・決戰時機 ================= */
 const MINIGAMES = [
-{ name:'🎯 轅門射戟', desc:'劉備親自彎弓搭箭——在金色標記移到綠色區域時按下「射！」'},
+{ name:'🎯 一箭破敵', desc:'劉備親自彎弓搭箭——在金色標記移到綠色區域時按下「射！」'},
 { name:'🥁 擂鼓助威', desc:'兩軍對壘，擂鼓助威——在最佳時機擊鼓！'},
 { name:'⚔️ 突圍', desc:'呂布親自斷後——趁敵軍空隙，殺出重圍！'},
 { name:'🌙 夜劫曹營', desc:'月黑風高——在守衛最鬆懈的時機劫營！'},
@@ -1236,9 +1237,21 @@ showStory(lines, afterJoins);
 showStory(CHAPTERS[ci].story, afterIntro);
 }
 /* ================= 每章一題・三國問答 ================= */
-let quizCb = null;
+/* 洗牌選項（修正：以往全部答案永遠係甲）：每次出題先將選項順序打亂，
+   正確答案位置隨機，並將打亂後嘅副本存起，同一題顯示期間唔會再洗牌；
+   原始題庫 QUIZ / PLOT_QUIZ 唔會被改動。 */
+function shuffledQuiz(q){
+const order = q.options.map(function(_, i){ return i; });
+for (let i = order.length - 1; i > 0; i--){
+const j = Math.floor(Math.random() * (i + 1));
+const t = order[i]; order[i] = order[j]; order[j] = t;
+}
+return { q: q.q, options: order.map(function(i){ return q.options[i]; }),
+answer: order.indexOf(q.answer), explain: q.explain };
+}
+let quizCb = null, quizQ = null;
 function showQuiz(ci, cb){
-const q = QUIZ[ci];
+const q = quizQ = shuffledQuiz(QUIZ[ci]);
 quizCb = cb;
 $('quiz-q').innerHTML = `第${['一','二','三','四','五','六','七','八','九','十'][ci]}章・三國問答<br><b style="color:#f5c542">${q.q}</b>`;
 $('quiz-opts').innerHTML = q.options.map((op,i)=>
@@ -1248,7 +1261,7 @@ $('quiz-next').style.display = 'none';
 show('scr-quiz');
 }
 function answerQuiz(i, ci){
-const q = QUIZ[ci];
+const q = quizQ || QUIZ[ci];
 const correct = (i===q.answer);
 let punishMsg='';
 if(correct){ S.gold += 50; save(); sfx.win(); }
@@ -1266,8 +1279,8 @@ function quizNextBtn(){ if(plotQuizQ) plotQuizNext(); else quizNext(); }
 /* ---- 劇情推進問答（每章第2、4戰前） ---- */
 let plotQuizCb = null, plotQuizQ = null;
 function showPlotQuiz(ci, qi, cb){
-const q = PLOT_QUIZ[ci][qi];
-plotQuizQ = q; plotQuizCb = cb;
+const q = plotQuizQ = shuffledQuiz(PLOT_QUIZ[ci][qi]);
+plotQuizCb = cb;
 const chName = ['一','二','三','四','五','六','七','八','九','十'][ci];
 $('quiz-q').innerHTML = `第${chName}章・劇情問答<br><b style="color:#f5c542">${q.q}</b>`;
 $('quiz-opts').innerHTML = q.options.map((op,i)=>

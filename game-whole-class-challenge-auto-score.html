@@ -93,9 +93,9 @@
   <p class="sub">正負數四則運算 · 有理數 · 分數（中一程度）</p>
   <div class="mascot-wrap" id="mascot-home"></div>
   <div class="card">
-    <p><b>玩法：</b>全班分紅組、藍組兩隊。老師喺大螢幕出題，學生用自己手機／平板答題，每題限時由老師設定（10／15／20 秒），答啱自動加分，即時傳返大螢幕。自由作答模式下，學生自己不停答，答完即跳下一題，難度會按表現自動調整。大螢幕即時顯示兩隊分數，先到目標分數，或者限時內高分嗰隊勝出。</p>
-    <p><b>代號：</b>每位學生會獲派一個動物代號（例如：小鸚鵡·1H），大螢幕只顯示代號，唔顯示真名。</p>
-    <p class="note">自動計分版：學生答題後分數會即時傳返老師大螢幕，自動加分；老師主機同時會記低每位學生嘅答題紀錄（每題答咗咩、啱定錯、得分、用咗幾多秒），完場可以下載 CSV／JSON 備份。紀錄只係 save 喺老師嗰部機，唔會上雲端。</p>
+    <p><b>玩法：</b>全班分紅組、藍組兩隊。老師喺大螢幕出題，學生用自己手機／平板答題，每題限時由老師設定（10／15／20 秒），答啱自動加分，即時傳返大螢幕。自由作答模式下，學生自己不停答，答完即跳下一題，難度會按表現自動調整。大螢幕即時顯示兩隊分數。完場規則：達到目標分數嗰隊即時勝出；未到目標分數，就以全場限時到（或題目做完）嗰陣高分嗰隊勝出。自由作答模式唔設每題限時，「一共幾多條」係每位學生自己嘅答題上限，唔係全班一齊做嘅題數。</p>
+    <p><b>代號：</b>每位學生會獲派一個動物代號（例如：小鸚鵡·1H·3號），代號由班別加座號決定，每位學生都唔同。大螢幕只顯示代號，唔顯示真名；姓名只會喺老師設定嘅名單同老師下載嘅紀錄入面，老師自己先睇到。</p>
+    <p class="note">自動計分版：學生答題後分數會經 PeerJS 即時點對點傳返老師大螢幕，自動加分，傳送過程唔會儲存喺雲端伺服器；老師主機同時會記低每位學生嘅答題紀錄（每題答咗咩、啱定錯、得分、用咗幾多秒），完場可以下載 CSV／JSON 備份。紀錄只係 save 喺老師嗰部機，唔會上雲端。</p>
     <p class="note">自動計分需要老師同學生裝置都上網。如果連唔到（例如學校 Wi-Fi 有問題），會自動轉做手動加分模式：學生答完舉起手機畀老師睇，老師手動加分，遊戲唔會停。</p>
     <p class="note" id="net-note" style="display:none"></p>
     <p class="note" id="sim-note" style="display:none">🧪 模擬模式（?sim=1）：同一瀏覽器開兩個分頁，一個做老師、一個做學生，即可測試同步流程，唔使上網。老師畫面亦有「加入模擬學生」掣，可以喺同一頁自動答題測試。</p>
@@ -144,6 +144,7 @@
         <input id="target-score-input" type="number" value="100" min="10" max="999" onchange="updateSettingsSummary()">
       </div>
       <p class="note" id="win-mode-note"></p>
+      <p class="note">完場先後次序：達到目標分數即時結束；否則全場限時到或者題目做完嗰陣，以高分嗰隊勝出。自由作答模式唔設每題限時，「一共幾多條」只係每位學生自己嘅答題上限，唔係全班一齊做嘅題數。</p>
     </div>
     <div class="setting-block">
       <h3>比賽設定（請揀四樣）</h3>
@@ -172,7 +173,7 @@
         <option value="20">20 條</option>
         <option value="30">30 條</option>
       </select>
-      <p class="note">做完呢個數目就完場。</p>
+      <p class="note">做完呢個數目就完場（自由作答模式：每位學生答夠呢個數目就自己完場）。</p>
       <label>④ 出題方式 — 答完一題之後點出下一題</label>
       <select id="advance-input" onchange="updateSettingsSummary()">
         <option value="manual" selected>手動出題（等老師撳「下一題」先出）</option>
@@ -190,7 +191,7 @@
     <p class="note">自動計分需要老師同學生裝置都上網；如果連唔到，會自動轉做手動加分模式，遊戲唔會停。</p>
     <button class="btn green" onclick="startTeacherGame()">開波 — 去大螢幕主畫面</button>
     <button class="btn grey" onclick="showScreen('screen-home')">返回</button>
-    <p class="note">分組提示：名單有兩個班別（例如 1H 同 2H）會按班別分隊；得一個班別就按座號單雙分隊。代號由班別加座號決定（例如 1H 3號 → 小鸚鵡·1H），學生喺手機入返班別同座號就會攞到同一個代號。</p>
+    <p class="note">分組提示：名單有兩個班別（例如 1H 同 2H）會按班別分隊；得一個班別就按座號單雙分隊。代號由班別加座號決定（例如 1H 3號 → 小鸚鵡·1H·3號），學生喺手機入返班別同座號就會攞到同一個代號。</p>
   </div>
 </div>
 
@@ -260,9 +261,9 @@
   <div class="card" id="t-records-card">
     <h3 style="text-align:center">📋 學生紀錄（即時更新）</h3>
     <div style="overflow-x:auto">
-    <table class="records"><thead><tr><th>代號</th><th>班別</th><th>座號</th><th>姓名</th><th>組別</th><th>已加入</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="t-records-body"><tr><td colspan="9">未有紀錄</td></tr></tbody></table>
+    <table class="records"><thead><tr><th>代號</th><th>班別</th><th>座號</th><th>組別</th><th>已加入</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="t-records-body"><tr><td colspan="8">未有紀錄</td></tr></tbody></table>
     </div>
-    <p class="note">紀錄會即時 autosave 去呢部機（localStorage），每收到一個已計分答案就 save 一次。完場後可以下載 CSV／JSON 備份。</p>
+    <p class="note">紀錄會即時 autosave 去呢部機（localStorage），每收到一個已計分答案就 save 一次。完場後可以下載 CSV／JSON 備份。呢個表唔顯示姓名（姓名只喺老師設定嘅名單同下載嘅 CSV／JSON 入面）。</p>
   </div>
   <div class="card">
     <div class="mascot-wrap" id="mascot-teacher"></div>
@@ -281,7 +282,7 @@
   </div>
   <div class="card light" id="end-records-card">
     <h3>每位學生總分（按總分排）</h3>
-    <div style="overflow-x:auto"><table class="records"><thead><tr><th>排名</th><th>代號</th><th>班別</th><th>座號</th><th>姓名</th><th>組別</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="end-records-body"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="records"><thead><tr><th>排名</th><th>代號</th><th>班別</th><th>座號</th><th>組別</th><th>答啱</th><th>答題</th><th>總分</th></tr></thead><tbody id="end-records-body"></tbody></table></div>
   </div>
   <div class="controls">
     <button class="btn green small" onclick="downloadCSV()">⬇ 下載紀錄 CSV</button>
@@ -347,7 +348,7 @@
   <div class="controls">
     <button class="btn grey small" onclick="showScreen('screen-home')">離開</button>
   </div>
-  <p class="sub">答啱 10 分，答得快有速度獎分（最多 +5 分），分數會自動傳返大螢幕。如果顯示未連接，答完舉起手機畀老師睇，老師會手動幫你加分。</p>
+  <p class="sub">答啱分數及速度獎分由老師設定（速度獎分最多 +5 分），分數會自動傳返大螢幕。如果顯示未連接，答完舉起手機畀老師睇，老師會手動幫你加分。</p>
 </div>
 
 <script>
@@ -391,7 +392,7 @@ function uniqOpts(correct, distractors){
 const ANIMALS = ["小鸚鵡","大笨象","飛天豬","懶樹熊","快閃兔","慢吞龜","機靈猴","威猛獅","溫柔羊","跳跳蛙","勤力蟻","雪白鵝","花斑豹","棕熊仔","企鵝仔","海豚仔","鯊魚仔","章魚哥","蝸牛仔","蜜蜂仔","蝴蝶仔","獨角獸","小龍仔","鳳凰仔","熊貓仔","考拉仔","袋鼠仔","駱駝仔","斑馬仔","長頸鹿","河馬仔","犀牛仔","鱷魚仔","眼鏡蛇","孔雀仔","貓頭鷹"];
 function codenameFor(cls, num){
   const animal = ANIMALS[(num - 1) % ANIMALS.length];
-  return animal + "·" + cls;
+  return animal + "·" + cls + "·" + num + "號";
 }
 
 /* ---------- 吉祥物 Usagi（原創 SVG：金髮雙馬尾少女＋兔耳，唔係官方圖片） ---------- */
@@ -1030,9 +1031,9 @@ function initRecords(){
 function getRecord(cls, num){ return T.recordByKey ? T.recordByKey[studentKey(cls, num)] : null; }
 function renderRecords(){
   const body = $("t-records-body"); if (!body || !T.records) return;
-  if (!T.records.length){ body.innerHTML = '<tr><td colspan="9">未有紀錄</td></tr>'; return; }
+  if (!T.records.length){ body.innerHTML = '<tr><td colspan="8">未有紀錄</td></tr>'; return; }
   body.innerHTML = T.records.map(function(r){
-    return "<tr><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + esc(r.name) + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + (r.joined ? "✅" : "—") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
+    return "<tr><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + (r.joined ? "✅" : "—") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
   }).join("");
 }
 function renderJoinedChips(){
@@ -1045,8 +1046,8 @@ function renderEndRecords(){
   const body = $("end-records-body"); if (!body || !T.records) return;
   const sorted = T.records.slice().sort(function(a, b){ return b.score - a.score || b.correct - a.correct; });
   body.innerHTML = sorted.map(function(r, i){
-    return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + esc(r.name) + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
-  }).join("") || '<tr><td colspan="9">未有紀錄</td></tr>';
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.codename) + "</td><td>" + esc(r.cls) + "</td><td>" + r.num + "</td><td>" + (r.team === "red" ? "🔴 紅組" : "🔵 藍組") + "</td><td>" + r.correct + "</td><td>" + r.answered + "</td><td><b>" + r.score + "</b></td></tr>";
+  }).join("") || '<tr><td colspan="8">未有紀錄</td></tr>';
 }
 
 /* ---------- Autosave（localStorage，淨係喺老師呢部機） ---------- */
@@ -1409,7 +1410,7 @@ function updateSettingsSummary(){
   const adv = $("advance-input").value;
   const advText = adv === "auto" ? "自動出題（答案顯示 8 秒後自動出下一題）" : adv === "free" ? "自由作答（學生自己不停答，答完即跳下一題）" : "手動出題（等老師撳「下一題」先出）";
   $("settings-summary").textContent = adv === "free"
-    ? "而家設定：全場 " + dur + " 分鐘，共 " + total + " 條；" + winText + "；" + advText + "。"
+    ? "而家設定：全場 " + dur + " 分鐘，每位學生最多答 " + total + " 條；" + winText + "；" + advText + "。"
     : "而家設定：全場 " + dur + " 分鐘，每題 " + perq + " 秒，共 " + total + " 條；" + winText + "；" + advText + "。";
   // 自由作答唔限每題時間：隱藏「每條題目幾耐」嗰格，改顯示說明
   const pw = $("perq-wrap"); if (pw) pw.style.display = adv === "free" ? "none" : "";
@@ -1812,7 +1813,7 @@ function studentLock(correct, bonus){
   });
   const ex = $("s-explain");
   if (S.answered){
-    ex.textContent = correct ? (bonus === null ? ("✅ 答啱！已傳送畀老師，等確認分數。答案：" + letters[q.ans] + "。") : ("✅ 答啱！+10 分" + (bonus ? "，速度獎分 +" + bonus + " 分" : "") + "。答案：" + letters[q.ans] + "。")) : ("❌ 答錯咗，正確答案係 " + letters[q.ans] + "（" + q.opts[q.ans] + "）。");
+    ex.textContent = correct ? (bonus === null ? ("✅ 答啱！已傳送畀老師，等確認分數。答案：" + letters[q.ans] + "。") : ("✅ 答啱！已加分" + (bonus ? "（速度獎分 +" + bonus + " 分）" : "") + "。答案：" + letters[q.ans] + "。")) : ("❌ 答錯咗，正確答案係 " + letters[q.ans] + "（" + q.opts[q.ans] + "）。");
   } else {
     ex.textContent = "⏰ 時間到！正確答案係 " + letters[q.ans] + "（" + q.opts[q.ans] + "）。";
   }

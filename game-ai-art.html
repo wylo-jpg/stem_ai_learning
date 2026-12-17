@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>AI畫風配對</title>
+<title>AI畫風配對 | AI小遊戲</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;background:#1c1917;color:#e7e5e4;touch-action:manipulation;line-height:1.6}
@@ -51,8 +51,8 @@ footer{text-align:center;color:#78716c;font-size:12px;padding:16px}
 <div class="overlay" id="intro">
 <div class="panel">
 <h2>🎨 AI畫風配對</h2>
-<p><b>玩法：</b>每回合有 4 幅唔同風格嘅畫（印象派、立體派、水彩、AI風），<b>估邊一幅係 AI 生成</b>！AI 畫有啲破綻：過度平滑、對稱得太完美、細節融化、手指出奇嘅多…估中 +20 分，連續估中仲有獎勵。</p>
-<div class="concept"><b>💡 AI概念 — 生成式 AI：</b>AI 畫圖工具（如擴散模型）係由幾百萬幅畫學返嚟嘅。佢哋好叻模仿風格，但有時會整出唔合理嘅細節——例如 6 隻手指、融化咗嘅背景、左右完全對稱。學識睇穿呢啲破綻，就係理解 AI 點樣「諗嘢」嘅第一步。</div>
+<p><b>玩法：</b>每回合有 4 幅唔同風格嘅畫（印象派、立體派、水彩、AI風），<b>估邊一幅係 AI 生成</b>！AI 畫有啲破綻：過度平滑、有時過度對稱、細節融化、手指出奇嘅多…估中 +20 分，連續估中仲有獎勵。</p>
+<div class="concept"><b>💡 AI概念 — 生成式 AI：</b>AI 畫圖工具（如擴散模型）係由幾百萬幅畫學返嚟嘅。佢哋好叻模仿風格，但有時會整出唔合理嘅細節——例如 6 隻手指、融化咗嘅背景、有時過度對稱。學識睇穿呢啲破綻，就係理解 AI 點樣「諗嘢」嘅第一步。</div>
 <button class="big" onclick="startGame()">開始估畫</button>
 </div>
 </div>
@@ -115,7 +115,7 @@ function aistyle(r,artifact){
     return {svg:s,note:"<b>破綻：細節融化！</b>AI 生成嘅邊緣有時會糊埋一舊，物件之間嘅分界唔清晰，好似融緊咁。"};
   }else{ // perfect symmetry + extra eye
     s+=`<circle cx="150" cy="118" rx="7" ry="9" fill="#4c1d95"/><text x="150" y="275" text-anchor="middle" font-size="13" fill="#fde68a">👆 完美對稱 + 第三隻眼？</text>`;
-    return {svg:s,note:"<b>破綻：過度對稱 + 怪異特徵！</b>AI 好鍾意整到左右完全對稱，但真實世界好少咁完美；仲成日唔覺意加多隻眼、耳仔唔對稱。"};
+    return {svg:s,note:"<b>破綻：過度對稱 + 怪異特徵！</b>AI 有時會整到過度對稱，但真實世界好少咁完美；仲成日唔覺意加多隻眼、耳仔唔對稱。"};
   }
 }
 

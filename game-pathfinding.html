@@ -81,7 +81,7 @@ nav a{padding:12px 14px;text-decoration:none;color:var(--muted);font-weight:600;
       <li>比較下：你行咗幾多步？AI探索咗幾多格？</li>
       <li>共3個迷宮</li>
     </ul>
-    <div class="concept">💡 <b>AI概念：A* 搜尋算法</b><br>AI搵路唔係亂撞。A*算法每步都計分數：<b>已行距離 + 估計剩餘距離</b>（直線距離）。佢永遠先試分數最低嘅格，所以好快就搵到最短路。Google地圖、高德導航背後都係用類似原理！</div>
+    <div class="concept">💡 <b>AI概念：A* 搜尋算法</b><br>AI搵路唔係亂撞。A*算法每步都計分數：<b>已行距離 + 估計剩餘距離</b>（曼哈頓距離：由而家嗰格上、下、左、右行幾多格先到終點）。佢永遠先試分數最低嘅格，所以好快就搵到最短路。Google地圖、高德導航背後都係用類似原理！<br>💡 直線距離（歐氏距離）都係一個合理估計，不過曼哈頓距離先啱呢個只可以行上、下、左、右嘅格仔迷宮。</div>
     <button class="startbtn" id="startBtn">開始尋路</button>
   </div>
 </div>
