@@ -538,7 +538,8 @@
 "use strict";
 /* ================================================================
    中一紅藍隊即時競賽
-   老師裝置 = host，學生裝置 = clients，經 MQTT over secure WebSockets 通訊。
+   老師裝置 = host，學生裝置 = clients，經 MQTT over secure WebSockets 通訊，
+   開唔到就用 Nostr relay（同樣係 wss 443，免帳戶）做後備。
    Topic：hk-s1-redblue/v3/<PBKDF2 衍生值>/to-host（學生→老師）、to-student/<token>（老師→個別學生）、
           state（老師廣播隊分/階段/倒數）、to-all（老師上線/離線）、host-claim（房號佔用標記）。
    Topic 同 AES-GCM 金鑰都由房號經 PBKDF2（150,000 次）衍生（512 bit 分兩半），
@@ -556,6 +557,182 @@ var BROKERS = [
   { name:"Mosquitto", url:"wss://test.mosquitto.org:8081/mqtt" },
   { name:"Eclipse", url:"wss://mqtt.eclipseprojects.io:443/mqtt" }
 ];
+/* 嘗試次序：443 先（學校網絡通常只放行 443），之後先試非 443 MQTT。
+   老師同學生用同一張表、同一順序，邊個開到房學生就喺邊個搵到老師。 */
+var TRANSPORTS = [
+  { kind:"mqtt", name:"Eclipse", url:"wss://mqtt.eclipseprojects.io:443/mqtt" },
+  { kind:"nostr", name:"Nostr relay.damus.io", url:"wss://relay.damus.io" },
+  { kind:"nostr", name:"Nostr nos.lol", url:"wss://nos.lol" },
+  { kind:"nostr", name:"Nostr relay.nostr.band", url:"wss://relay.nostr.band" },
+  { kind:"nostr", name:"Nostr relay.primal.net", url:"wss://relay.primal.net" },
+  { kind:"nostr", name:"Nostr nostr.wine", url:"wss://nostr.wine" },
+  { kind:"mqtt", name:"EMQX", url:"wss://broker.emqx.io:8084/mqtt" },
+  { kind:"mqtt", name:"HiveMQ", url:"wss://broker.hivemq.com:8884/mqtt" },
+  { kind:"mqtt", name:"Mosquitto", url:"wss://test.mosquitto.org:8081/mqtt" }
+];
+/* ================================================================
+   Nostr 後備傳輸（wss 443，免帳戶、免 API key、手寫 inline，冇新 CDN）
+   原理：每一個 MQTT topic 對應一個 Nostr 標籤 "#t"，值就係 topic 本身
+   （topic 已經係 PBKDF2 衍生嘅 hash，唔含房號原文）；訊息內容就係原本
+   嗰段 AES-GCM 加密字串，一模一樣。host-claim 用 kind 1（relay 會
+   儲存，等遲啲開房嘅老師可以檢查房號有冇撞）；其他訊息用 kind 24133
+   ephemeral（relay 唔儲存，唔會重播舊訊息）。
+   注意：Nostr 事件照規格要有簽名，但呢度為咗免密鑰、免帳戶，用隨機
+   pubkey + 全零 sig；部分會驗簽嘅 relay 可能拒收，拒收就當呢個 relay
+   失敗，自動試下一個。Nostr 亦冇 MQTT 嘅 will（斷線遺言），正常離開
+   時程式會主動發 host-offline；突然斷線要靠學生端收唔到 state 廣播嚟判斷。
+   ================================================================ */
+var NOSTR_KIND_EPHEMERAL = 24133;
+var NOSTR_KIND_CLAIM = 1;
+function nostrRandomHex(nBytes){
+  var b = new Uint8Array(nBytes);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+  else for (var i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+  return bytesToHex(b);
+}
+function nostrSubId(topic){
+  /* 每個 topic 一個固定 subId：斷線重連再發同一 REQ 會取代舊訂閱，唔會重複 */
+  var h = 0;
+  for (var i = 0; i < topic.length; i++){ h = ((h << 5) - h + topic.charCodeAt(i)) | 0; }
+  return "s" + (h >>> 0).toString(36);
+}
+function nostrEventIdHex(serialized){
+  if (window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized)).then(function(d){
+      return bytesToHex(new Uint8Array(d));
+    });
+  }
+  return Promise.resolve(nostrRandomHex(32)); /* 無 WebCrypto：relay 好大機會拒收，當失敗轉下一個 */
+}
+function nostrTagOfEvent(evt){
+  if (!evt || !evt.tags) return "";
+  for (var i = 0; i < evt.tags.length; i++){
+    if (evt.tags[i] && evt.tags[i][0] === "t" && typeof evt.tags[i][1] === "string") return evt.tags[i][1];
+  }
+  return "";
+}
+function createNostrClient(url, opts){
+  var handlers = {};
+  var client = {
+    kind:"nostr", url:url, options:opts || {}, connected:false,
+    _ws:null, _ended:false, _subs:{}, _pubkey:nostrRandomHex(32), _reconnectTimer:null,
+    on:function(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); return client; },
+    removeListener:function(ev, fn){
+      var a = handlers[ev];
+      if (a){ var i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); }
+      return client;
+    },
+    off:function(ev, fn){ return client.removeListener(ev, fn); },
+    _emit:function(ev, a, b){
+      if (client._ended && (ev === "connect" || ev === "message")) return;
+      var list = (handlers[ev] || []).slice();
+      for (var i = 0; i < list.length; i++){ try { list[i](a, b); } catch(e){} }
+    },
+    _send:function(obj){
+      try { if (client._ws && client._ws.readyState === 1) client._ws.send(JSON.stringify(obj)); } catch(e){}
+    },
+    _sendReq:function(topic){
+      client._send(["REQ", nostrSubId(topic),
+        { kinds:[NOSTR_KIND_CLAIM, NOSTR_KIND_EPHEMERAL], "#t":[topic], limit:50 }]);
+    },
+    subscribe:function(topics, subOpts, cb){
+      var map = {};
+      if (typeof topics === "string"){ map[topics] = subOpts || {}; if (typeof cb !== "function") cb = null; }
+      else { map = topics || {}; cb = (typeof subOpts === "function") ? subOpts : cb; }
+      Object.keys(map).forEach(function(topic){
+        client._subs[topic] = true;
+        if (client.connected) client._sendReq(topic);
+      });
+      if (cb) cb(null);
+      return client;
+    },
+    publish:function(topic, payload, pubOpts){
+      if (payload === "" || payload == null) return; /* Nostr 無 retained：清 claim 唔使發 */
+      var content = String(payload);
+      var kind = (topic.slice(-10) === "host-claim") ? NOSTR_KIND_CLAIM : NOSTR_KIND_EPHEMERAL;
+      var created = Math.floor(Date.now() / 1000);
+      var tags = [["t", topic]];
+      var serialized = JSON.stringify([0, client._pubkey, created, kind, tags, content]);
+      nostrEventIdHex(serialized).then(function(id){
+        if (client._ended) return;
+        client._send(["EVENT", { id:id, pubkey:client._pubkey, created_at:created,
+          kind:kind, tags:tags, content:content,
+          sig:"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" }]);
+      }).catch(function(){});
+      return client;
+    },
+    end:function(force){
+      client._ended = true;
+      client.connected = false;
+      if (client._reconnectTimer){ clearTimeout(client._reconnectTimer); client._reconnectTimer = null; }
+      try {
+        if (client._ws){
+          client._ws.onopen = null; client._ws.onmessage = null;
+          client._ws.onerror = null; client._ws.onclose = null;
+          client._ws.close();
+        }
+      } catch(e){}
+      client._ws = null;
+      return client;
+    }
+  };
+  function scheduleReconnect(){
+    var period = client.options.reconnectPeriod || 0;
+    if (client._ended || !period) return;
+    if (client._reconnectTimer) return;
+    client._reconnectTimer = setTimeout(function(){
+      client._reconnectTimer = null;
+      if (!client._ended) connectSocket();
+    }, period);
+  }
+  function connectSocket(){
+    if (client._ended) return;
+    var ws;
+    try { ws = new WebSocket(url); }
+    catch(e){ client._emit("error", e); scheduleReconnect(); return; }
+    client._ws = ws;
+    ws.onopen = function(){
+      client.connected = true;
+      Object.keys(client._subs).forEach(function(topic){ client._sendReq(topic); });
+      client._emit("connect");
+    };
+    ws.onmessage = function(ev){
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch(e){ return; }
+      if (!msg || !Array.isArray(msg)) return;
+      if (msg[0] === "EVENT" && msg[2] && typeof msg[2].content === "string"){
+        var topic = nostrTagOfEvent(msg[2]);
+        if (topic && client._subs[topic]) client._emit("message", topic, msg[2].content);
+      } else if (msg[0] === "CLOSED" || msg[0] === "NOTICE"){
+        client._emit("error", new Error(String(msg[1] || msg[0])));
+      }
+      /* "EOSE"（訂閱生效）同 "OK"（發送成功）：唔使特別處理 */
+    };
+    ws.onerror = function(){ client._emit("error", new Error("websocket error")); };
+    ws.onclose = function(){
+      client.connected = false;
+      if (!client._ended){
+        client._emit("close");
+        client._emit("offline");
+        scheduleReconnect();
+      }
+    };
+  }
+  connectSocket();
+  return client;
+}
+/* 統一入口：MQTT 用 mqtt.js，Nostr 用上面嘅 adapter；回傳物件 API 相同 */
+function connectTransport(t, clientId, opts){
+  if (t.kind === "nostr") return createNostrClient(t.url, opts || {});
+  var mqttOpts = {
+    clientId:clientId, clean:true,
+    connectTimeout:(opts && opts.connectTimeout) || 7000,
+    reconnectPeriod:(opts && opts.reconnectPeriod) || 0,
+    keepalive:30
+  };
+  if (opts && opts.will) mqttOpts.will = opts.will;
+  return window.mqtt.connect(t.url, mqttOpts);
+}
 var TOPIC_BASE = "hk-s1-redblue/v3/";
 function mqttClientId(prefix){
   return prefix + "-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -842,7 +1019,8 @@ function hostSetStatus(text, dotClass){
 
 function createRoom(){
   if (host.connecting || host.opened) return;
-  if (!mqttReady()){
+  if (!mqttReady() && typeof WebSocket === "undefined"){
+    /* mqtt.js 載入失敗都仲可以用 Nostr 後備（只係要 WebSocket）；兩樣都無先報錯 */
     hostSetStatus("連線程式載入失敗", "off");
     setAlert($("host-alert"), "error", MQTT_LOAD_ERROR +
       ' <div style="margin-top:10px"><button type="button" class="btn-danger" onclick="location.reload()">重新整理頁面</button></div>');
@@ -883,20 +1061,20 @@ function publishHostClaim(){
 }
 
 function tryHostBroker(idx){
-  if (idx >= BROKERS.length){ startHostBrokerAttempt(idx, ""); return; }
+  if (idx >= TRANSPORTS.length){ startHostBrokerAttempt(idx, ""); return; }
   encryptJson(host.crypto.key, { type:"host-offline" }).then(function(willPayload){
     startHostBrokerAttempt(idx, willPayload);
   }).catch(function(){ startHostBrokerAttempt(idx, ""); });
 }
 function startHostBrokerAttempt(idx, willPayload){
-  if (idx >= BROKERS.length){
+  if (idx >= TRANSPORTS.length){
     host.connecting = false;
     host.opened = false;
     $("room-code").textContent = "------";
     hostSetStatus("開房失敗", "off");
     $("host-phase").textContent = "開唔到房，請檢查網絡後再試。";
     setAlert($("host-alert"), "error",
-      "<strong>連唔到即時伺服器，已經試晒 " + BROKERS.length + " 個。</strong>" +
+      "<strong>連唔到即時伺服器，已經試晒 " + TRANSPORTS.length + " 個（先試 443，再試其他端口）。</strong>" +
       "學校網絡可能封鎖即時連線，可以試下用手機熱點或另一網絡開房。" +
       (host.lastError ? '<div class="small muted" style="margin-top:6px">最後錯誤：' + escapeHtml(host.lastError) + "</div>" : "") +
       ' <div style="margin-top:10px"><button type="button" class="btn-danger" id="btn-host-retry">再試一次開房</button></div>');
@@ -905,18 +1083,21 @@ function startHostBrokerAttempt(idx, willPayload){
     renderHost();
     return;
   }
-  var broker = BROKERS[idx];
+  var broker = TRANSPORTS[idx];
+  if (broker.kind === "mqtt" && !mqttReady()){
+    /* mqtt.js 未載入：跳過呢個 MQTT broker，試下一個（Nostr 唔受影響） */
+    host.lastError = broker.name + "：連線程式未載入";
+    tryHostBroker(idx + 1);
+    return;
+  }
   host.brokerIndex = idx;
   host.brokerName = broker.name;
-  hostSetStatus("開房中… 連緊伺服器 " + (idx + 1) + "/" + BROKERS.length + "（" + broker.name + "）", "warn");
+  hostSetStatus("開房中… 連緊伺服器 " + (idx + 1) + "/" + TRANSPORTS.length + "（" + broker.name + "）", "warn");
   $("host-phase").textContent = "連緊即時伺服器，請稍等…";
 
-  var client = window.mqtt.connect(broker.url, {
-    clientId: mqttClientId("hk-host"),
-    clean: true,
+  var client = connectTransport(broker, mqttClientId("hk-host"), {
     connectTimeout: 7000,
-    reconnectPeriod: 0, /* 開房階段逐個 broker 試；成功後先開啟自動重連 */
-    keepalive: 30,
+    reconnectPeriod: 0, /* 開房階段逐個 transport 試；成功後先開啟自動重連 */
     will: {
       topic: hostTopic("to-all"),
       payload: willPayload,
@@ -972,7 +1153,7 @@ function startHostBrokerAttempt(idx, willPayload){
           try { client.end(true); } catch(e){}
           host.collisions++;
           host.code = genRoomCode(); /* 撞房號：自動換一個，喺同一個 broker 重試 */
-          if (host.collisions > 5){ host.lastError = "房號多次重複"; tryHostBroker(BROKERS.length); return; }
+          if (host.collisions > 5){ host.lastError = "房號多次重複"; tryHostBroker(TRANSPORTS.length); return; }
           getRoomCrypto(host.code).then(function(rc){
             host.crypto = rc;
             host.topicBase = rc.topicBase;
@@ -1857,7 +2038,8 @@ function publishJoin(client){
    老師喺邊個 broker，學生試到嗰個就會收到 ack。 */
 function connectAsStudent(isReconnect){
   if (stu.connecting) return;
-  if (!mqttReady()){
+  if (!mqttReady() && typeof WebSocket === "undefined"){
+    /* mqtt.js 載入失敗都仲可以用 Nostr 後備（只係要 WebSocket）；兩樣都無先報錯 */
     setAlert($("join-alert"), "error", MQTT_LOAD_ERROR);
     $("btn-join").disabled = false;
     $("btn-join").textContent = "加入房間";
@@ -1868,7 +2050,7 @@ function connectAsStudent(isReconnect){
   stu.sessionId = randomToken();
   var order = [];
   var startIdx = stu.brokerIndex >= 0 ? stu.brokerIndex : 0;
-  for (var i = 0; i < BROKERS.length; i++) order.push((startIdx + i) % BROKERS.length);
+  for (var i = 0; i < TRANSPORTS.length; i++) order.push((startIdx + i) % TRANSPORTS.length);
   if (!stu.joined){
     $("btn-join").textContent = "連線中…";
     setAlert($("join-alert"), "info", "準備加密連線…");
@@ -1905,7 +2087,7 @@ function connectAsStudent(isReconnect){
         "請核對房號有冇打錯、老師係咪已經成功開房（畫面顯示房號同「房間已開」）同保持頁面開住，然後再試。");
     } else {
       setAlert($("join-alert"), "error",
-        "<strong>連唔到即時伺服器，已經試晒 " + BROKERS.length + " 個。</strong>" +
+        "<strong>連唔到即時伺服器，已經試晒 " + TRANSPORTS.length + " 個（先試 443，再試其他端口）。</strong>" +
         "請檢查網絡再試；學校網絡可能封鎖即時連線，可以試下其他網絡或手機數據。" +
         (ctx.errors.length ? '<div class="small muted" style="margin-top:6px">' + escapeHtml(ctx.errors.join("；")) + "</div>" : ""));
     }
@@ -1920,20 +2102,18 @@ function connectAsStudent(isReconnect){
   }
   function startStudentAttempt(pos, ctx, willPayload){
     var idx = order[pos];
-    var broker = BROKERS[idx];
+    var broker = TRANSPORTS[idx];
+    if (broker.kind === "mqtt" && !mqttReady()){ failAttempt("連線程式未載入"); return; }
     if (stu.joined){
-      stuSetStatus("重新連線中… 伺服器 " + (pos + 1) + "/" + BROKERS.length + "（" + broker.name + "）", "warn");
+      stuSetStatus("重新連線中… 伺服器 " + (pos + 1) + "/" + TRANSPORTS.length + "（" + broker.name + "）", "warn");
     } else {
-      $("btn-join").textContent = "連線中… " + (pos + 1) + "/" + BROKERS.length;
+      $("btn-join").textContent = "連線中… " + (pos + 1) + "/" + TRANSPORTS.length;
       setAlert($("join-alert"), "info",
-        "連緊即時伺服器 " + (pos + 1) + "/" + BROKERS.length + "（" + broker.name + "），等老師確認加入…");
+        "連緊即時伺服器 " + (pos + 1) + "/" + TRANSPORTS.length + "（" + broker.name + "），等老師確認加入…");
     }
-    var client = window.mqtt.connect(broker.url, {
-      clientId: mqttClientId("hk-stu"),
-      clean: true,
+    var client = connectTransport(broker, mqttClientId("hk-stu"), {
       connectTimeout: 6000,
-      reconnectPeriod: 0, /* 加入階段逐個 broker 試；收到 ack 後先開啟自動重連 */
-      keepalive: 30,
+      reconnectPeriod: 0, /* 加入階段逐個 transport 試；收到 ack 後先開啟自動重連 */
       will: {
         topic: stuTopic("to-host"),
         payload: willPayload,
@@ -2636,7 +2816,7 @@ document.querySelectorAll("button[data-sort]").forEach(function(b){
 $("btn-csv").addEventListener("click", downloadCsv);
 
 /* 供測試核對計分邏輯（唔影響玩法） */
-window.__redBlueTest = { computePoints: computePoints, assignTeam: assignTeam, shouldAutoStart: shouldAutoStart, animalPool: animalPool, pickAnimal: pickAnimal, normalizeClassCode: normalizeClassCode, isValidClassCode: isValidClassCode, normalizeClassNo: normalizeClassNo, accuracyOf: accuracyOf, buildCsv: buildCsv, leaderboard: leaderboard, teamCap: TEAM_CAP, questionCount: QUESTIONS.length, brokers: BROKERS, getRoomCrypto: getRoomCrypto, mqttReady: mqttReady };
+window.__redBlueTest = { computePoints: computePoints, assignTeam: assignTeam, shouldAutoStart: shouldAutoStart, animalPool: animalPool, pickAnimal: pickAnimal, normalizeClassCode: normalizeClassCode, isValidClassCode: isValidClassCode, normalizeClassNo: normalizeClassNo, accuracyOf: accuracyOf, buildCsv: buildCsv, leaderboard: leaderboard, teamCap: TEAM_CAP, questionCount: QUESTIONS.length, brokers: BROKERS, transports: TRANSPORTS, getRoomCrypto: getRoomCrypto, mqttReady: mqttReady };
 </script>
 </body>
 </html>
